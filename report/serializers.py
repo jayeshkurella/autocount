@@ -1,0 +1,214 @@
+from dataclasses import fields
+from os import defpath
+from re import S
+from rest_framework import serializers
+from salescustomer.models import *
+from purchase.models import *
+
+from transaction .models import MasterTransaction
+
+#####################################################################
+# # Testing mode
+# # customer serializer to return customer name
+# class CustomerSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = SalesCustomer
+#         fields = ['customer_id', 'customer_name']        
+
+# #getcreditnoteshort      
+# class creditnoteshortbycompanyserializer(serializers.ModelSerializer):
+#     customer_data= CustomerSerializer(many=True)
+#     class Meta:
+#         model = CreditNote
+#         #fields = ['cn_id','customer_data', 'cn_status', 'cn_date', 'customer_note', 'total', 'balance_amount','company_id','branch_id']
+#         #depth=1
+#         fields=['cn_id', 'customer_data']
+#########################################################################
+
+#getcreditnoteshort      
+class creditnoteshortbycompanyserializer(serializers.ModelSerializer):    
+    class Meta:
+        model = CreditNote
+        fields = ['cn_id','cn_serial','customer_id', 'cn_status', 'cn_date', 'customer_note', 'total', 'balance_amount','company_id','branch_id']
+        depth=1        
+
+#prshortbycompanyid
+class prshortbycompanyserializer(serializers.ModelSerializer):
+    class Meta:
+        model = PR
+        fields = ['pr_id','payment_serial', 'notes', 'payment_ref_no','payment_mode','payment_date','customer_id','balance_amount','invoice_serial','notes','amount_received', 'amount_excess','pr_id','company_id','branch_id'] 
+        depth=1 
+        
+#invoiceshortbycompanyid
+class invoiceshortbycompanySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Invoice
+        fields = ['invoice_id','invoice_status', 'invoice_date', 'due_date', 'invoice_serial', 'order_no', 'customer_id', 'total', 'amount_due','company_id','branch_id']  
+        depth=1        
+
+#getsalesordershortbycompanyid      
+class ShortSalesOrderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SO
+        fields = ['so_id','so_status', 'so_date', 'expected_shipment_date', 'so_serial', 'customer_id', 'total','company_id','branch_id']
+        depth=1
+#Invoice Dc Serializer
+class InvoiceDCSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Invoice
+        fields=['invoice_status']
+        depth=1
+
+
+#getdeliverychallandetailsbycompanyid
+class dcshortbycompanySerializer(serializers.ModelSerializer):
+    invoice_dc=InvoiceDCSerializer(many=True, read_only=True)
+    class Meta:
+        model = DC
+        fields = ('dc_id','total','dc_serial', 'dc_date', 'dc_status', 'invoice_id', 'customer_id','company_id','branch_id','invoice_dc')
+        depth=1
+
+#getestimatedetailsbycompanyid      
+class ShortEstimateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Estimate
+        fields = ['est_id','company_id','branch_id','est_status', 'invoice_id','est_date', 'expiry_date', 'est_serial', 'est_ref_no', 'customer_id', 'total']
+        depth=1
+
+#getbilldetailsbycompanyid
+class billshortbycompanySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Bill
+        fields = ['bill_id', 'bill_date', 'bill_serial', 'vendor_id', 'bill_status', 'total', 'due_date', 'company_id','branch_id'] 
+        depth=1
+
+#getdebitnotedetailsbycompanyid      
+class debitnoteshortSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DebitNote
+        fields = ['dn_id','dn_date','dn_serial','vendor_id','dn_status','balance_amount','total','company_id','branch_id']
+        depth=1        
+
+#paymentmadeshortbycompanyid
+class paymadeshortbycompanySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentMade
+        fields=['pm_id','bill_serial','vendor_id','payment_date','payment_ref_no','payment_mode','paid_through','note', 'bill_amount','amount_excess','amount_payable']
+        depth=1              
+
+#getpurchaseordershortbycompanyid    
+class poshortbycompanySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PO
+        fields = ['po_id','vendor_id','total','expected_delivery_date','po_date','po_serial','po_status']
+        depth=1
+
+#payable summary by company id
+# class BillJTransSerializer(serializers.ModelSerializer):     
+#     class Meta:
+#         model = BillJournalTransaction
+#         fields = ['transaction_type']
+#         depth=1
+
+# class payablesummaryshortbycompanySerializer(serializers.ModelSerializer):
+#     bill_journal_trasaction = BillJTransSerializer(many=True)    
+#     class Meta:
+#         model = Bill
+#         fields = ['bill_id','vendor_id', 'bill_date', 'bill_serial', 'bill_status', 'total', 'amount_due','customer_id','company_id', 'bill_journal_trasaction']  
+#         depth=1
+
+# Expense details
+class ExpenseDetailsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ExpenseRecord
+        fields = ['er_id', 'company_id','coa_id', 'expense_date', 'expense_account', 'expense_ref_no' ,'vendor_id', 'customer_id','expense_status', 'amount']
+        depth = 1
+
+class MasterTransactionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=MasterTransaction
+        fields=['L1detail_id','L1detailstbl_name','debit','credit','L2detail_id','L2detailstbl_name','main_module',
+        'module','sub_module','transc_deatils','banking_module_type','journal_module_type','trans_date','trans_status','to_account','to_acc_name',
+        'to_acc_type','to_acc_head','to_acc_subhead','from_account','from_acc_type','from_acc_head','from_acc_subhead','from_acc_name','customer_id','vendor_id','company_id']
+        fields='__all__'
+        depth=1
+
+class MasterJournalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=MasterTransaction
+        fields='__all__'
+        depth=1
+        
+        
+        
+        
+        
+        
+####################### serializers for excel report##################
+class customerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=SalesCustomer
+        fields=['customer_name']
+
+class invoiceExcelReportSerializer(serializers.ModelSerializer):
+    customer_id=customerSerializer()
+    class Meta:
+        model = Invoice
+        fields = ['invoice_status', 'invoice_date', 'due_date', 'invoice_serial',  'total', 'amount_due','customer_id']
+
+        
+        # def create(self, validated_data):
+        #     tracks_data = validated_data.pop('customer_id')
+        #     cs = SalesCustomer.objects.create(**validated_data)
+        #     for track_data in tracks_data:
+        #         SalesCustomer.objects.create(cs=cs, **track_data)
+        #     return cs
+         
+class PrExlReportSerializer(serializers.ModelSerializer):
+    customer_id=customerSerializer()
+    class Meta:
+        model = PR
+        fields = [ 'payment_serial', 'amount_excess', 'payment_ref_no', 'invoice_serial', 'invoice_amount',
+                  'balance_amount', 'payment_date', 'payment_mode', 'amount_received', 'customer_id', 
+                  ]  
+class ven_dorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=Vendor
+        fields=['vendor_name']      
+class billExlReportSerializer(serializers.ModelSerializer):
+    vendor_id=ven_dorSerializer()
+    class Meta:
+        model = Bill
+        fields = [ 'bill_date', 'bill_serial', 'vendor_id', 'bill_status', 'total', 'due_date'] 
+            
+        
+class PMExlReportSerializer(serializers.ModelSerializer):
+    vendor_id=ven_dorSerializer()
+    class Meta:
+        model = PaymentMade
+        fields=['bill_serial','vendor_id','payment_date','payment_mode', 'bill_amount','amount_excess','amount_payable']
+                 
+        
+
+
+
+#Get Day Report
+
+
+class DaybookreportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=MasterTransaction
+        fields=['trans_date','from_acc_name','transc_deatils','journal_module_type','debit','credit',]   
+        
+        
+class CashbookreportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=MasterTransaction
+        fields=['trans_date','transc_deatils','debit','credit','from_acc_name']     
+        
+class BankbookreportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=MasterTransaction
+        fields=['trans_date','from_acc_name','transc_deatils','banking_module_type','debit','credit',] 
+        
+    

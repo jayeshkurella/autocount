@@ -1,0 +1,64 @@
+"""api URL Configuration
+
+The `urlpatterns` list routes URLs to views. For more information please see:
+    https://docs.djangoproject.com/en/3.1/topics/http/urls/
+Examples:
+Function views
+    1. Add an import:  from my_app import views
+    2. Add a URL to urlpatterns:  path('', views.home, name='home')
+Class-based views
+    1. Add an import:  from other_app.views import Home
+    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
+Including another URLconf
+    1. Import the include() function: from django.urls import include, path
+    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+"""
+from django.urls import include, path
+from rest_framework import routers
+from item.viewsets import *
+router = routers.SimpleRouter()
+# Cretaing the Item 
+router.register('additem', itemViewSet)
+#Creating the manual adjustment 
+#Inventory Item It can adjust means item stock item ,item rate etc
+router.register('addajustment', AdjustmentViewSet)
+
+
+
+urlpatterns = [
+    
+    path('', include(router.urls)),
+    # get the all item in item tabel
+    path('getitem', itemList.as_view()),
+    #path('getitem', views.itemCreation, name='item'),
+    #path('getitemshort', views.ShortItemDetails, name='item'),
+    path('getitemshortbycompanyid/<uuid:comp_id>/', getitemshortbycompanyid, name='item'),
+    
+    #get the item short by company id wise
+    path('getitemshortpaginationbycompanyid/<uuid:comp_id>/', getitemshortpaginationbycompanyid, name='item'),
+    # get the item in item id wise
+    path('getitembyid/<uuid:pk>/', itemDetail, name='getitembyid'),
+    #updating the a item by id wise
+    path('UpdateById/<uuid:pk>/', itemUpdate, name='UpdateById'),
+    #this is the basic inventory managemnt methods to check and exolre the methods
+    #Inventory item report in first item in firts out to check the item and stock tables
+    path('getfifostockdetailsbyitemid/<uuid:item_id>/', getFIFOstock_details, name='FIFOStock_Details'),
+    #Inventort item report in Last in first out check the item and stock tables 
+    path('getlifostockdetailsbyitemid/<uuid:item_id>/', getLIFOstock_details, name='LIFOStock_Details'),
+    #Weightd Avarage cost api its inventory methos in inventory section
+    path('getwacstockdetailsbyitemid/<uuid:item_id>/', getWACstock_details, name='WACStock_Details'),
+    #item stock report to chekc stock in and stock out
+    path('getitemstockreport/<from_date>/<to_date>/<uuid:comp_id>/', getitemstockreport, name='getitemstockreport'),
+    #geting the only item stock amount value
+    path('getitemamountvalue/<uuid:item_id>/', getstockitemamountvalue, name='getstockitemamountvalue'),
+    #addjustment short by company id wise
+    path('addjustmentshortbycompanyid/<uuid:company_id>/', adjustmentshortbycompanyid, name='adjustmentshortbycompanyid'),
+    #Stock adjustment full view 
+    path('fullviewadj/<uuid:adj_id>/',addjustmentfullview, name='addjustmentfullview'),
+    #Inventory valutiion 
+    path('getstockiteminventoyvalution/<uuid:item_id>/', getstockiteminventoyvalution, name='getstockiteminventoyvalution'),
+    path('getItemDetailsByItemName/<str:name>/', getItemDetailsByItemName, name='getItemDetailsByItemName'),
+    path('getItemDetailsByItemCatagory/<str:item_category>/', getItemDetailsByItemCatagory, name='getItemDetailsByItemCatagory'),
+    path('getAdjustmentDetailsByItemName/<str:name>/', getAdjustmentDetailsByItemName, name='getAdjustmentDetailsByItemName'),
+    path('getAdjustmentDetailsBystatus/<str:track_inventory>/', getAdjustmentDetailsBystatus, name='getAdjustmentDetailsBystatus'),
+]

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice</title>
+  </head>
+  
+ <body>
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR >
+     <TD>{{company_name}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{address}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{city}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{gst_in}}</TD>
+     <TD></TD>
+     <TD style="text-align: right;"><b>TAX INVOICE</b></TD>
+    </TR>
+   </TABLE>
+ 
+   <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR>
+     <TH style="width:25%; "></TH>
+     <TH style="width:25%" ></TH>
+     <TH style="width:25%"></TH>
+     <TH style="width:25%"></TH>
+    </TR>
+    <TR>
+     <TD >Invoice serial</TD>
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{invoice_serial}}</TD>
+     <TD >Place Of Supply</TD>
+     <TD >:&nbsp;&nbsp;&nbsp; {{place_of_supply}}</TD>
+     
+    </TR>
+    <TR>
+     <TD >Invoice Date</TD>
+     <TD style="border-right: 1px solid" >:&nbsp;&nbsp;&nbsp; {{invoice_date}}</TD>
+     <TD></TD>
+     <TD ></TD>         
+    </TR>
+    <TR>
+     <TD >Terms</TD>
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{terms}}</TD>
+     <TD></TD>
+     <TD ></TD>
+     
+    </TR>
+    <TR>
+     <TD >Due Date:</TD> 
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{due_date}} </TD>
+     <TD></TD>
+     <TD ></TD>
+    </TR>
+   </TABLE>
+    <!-- <TABLE  style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+        <TR>
+          <TH style="text-align: left; width: 50%; border-right: 1px solid; border-bottom: 1px solid;">Bill To</TH>
+          <TH style="text-align: left; width: 50%; border-bottom: 1px solid;">Ship To</TH>
+         </TR>
+         <TR>
+          <TD style="border-right: 1px solid">{{bill_to_customer_name}}coderize</TD>
+          <TD >{{ship_to_customer_address}}</TD>          
+         </TR>        
+                <TD style="border-right: 1px solid">{{bill_to_customer_address}}</TD>
+                <TD style="border-right: 1px solid">{{ship_to_city}}</TD>                
+               </TR>
+            <TR>
+                <TD style="border-right: 1px solid">{{bill_to_city}}</TD>
+                <TD style="border-right: 1px solid">{{ship_to_postal_code}}</TD>                     
+            </TR>
+            <TR>
+                <TD style="border-right: 1px solid">{{bill_to_postal_code}}</TD>  
+            </TR>
+        </TABLE>   -->
+        {% include 'section3.html' %}  
+        <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+          <TR>
+            <TH style="text-align: left;width: 10%;">#</TH>
+            <TH style="text-align: left;width: 30%;">Item & Description</TH>
+            <TH style="text-align: left;width: 10%;">HSN/SAC</TH>
+            <TH style="text-align: left;width: 10%;">Qty</TH>
+            <TH style="text-align: left;width: 20%;">Rate</TH>
+            <TH style="text-align: left;width: 20%;">Amount</TH>
+           </TR>
+           {% for item in invoice_items %}
+            <TR >
+              <TD>{{ forloop.counter }}</TD>
+              <TD>{{ item.item_name }}</TD>
+              <TD>{{ item.hsn_sac }}</TD>
+              <TD>{{ item.quantity }}</TD>
+              <TD>{{ item.rate }}</TD>
+              <TD>{{ item.amount }}</TD>
+         
+            </TR> 
+            {% endfor %}
+            <TABLE  style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+              <TR>
+                <TH style="text-align: left;width: 70%;"></TH>
+                <TH style="border-left: 1px solid;width: 15%;"></TH> 
+                <TH style="border-left: 1px solid;width: 15%;"></TH> 
+               </TR>
+               <TR>
+                <TD > {{total_in_words}}</TD>
+                <TD style="border-left: 1px solid;">Sub Total</TD>
+                <TD style="border-right:1px black solid">{{sub_total}}</TD>
+               </TR>  
+      
+      
+               {% if discount > "1" %}   
+               <TR>             
+                 <TD></TD>                                            
+                 <TD style="border-left: 1px solid;">Discount</TD> 
+                <TD  style="border-right:1px black solid">{{discount}}</TD>
+               </TR>  
+               {% endif  %} 
+              
+               
+               {% if igst_total > "1"  %}   
+               <TR>  
+                <TD></TD>                         
+                <TD style="border-left: 1px solid;">IGST Total</TD>
+                <TD  style="border-right:1px black solid">{{igst_total}}</TD>
+                
+               </TR>
+               {% endif  %}
+      
+      
+               {% if cgst_total > "1" %}  
+               <TR>        
+                <TD></TD>       
+                <TD style="border-left: 1px solid;">CGST Total</TD>
+                <TD  style="border-right:1px black solid">{{cgst_total}}</TD>
+                
+               </TR>
+               {% endif  %}
+      
+               
+             
+               {% if tcs > "1" %}
+               <TR>  
+                <TD></TD>                
+                  <TD style="border-left: 1px solid;">TCS</TD>
+                  <TD  style="border-right:1px black solid">{{tcs}}</TD>
+                  
+                 </TR>
+                 {% endif  %}
+      
+      
+                 {% if itemdescriptin  %}
+                <TR>  
+                  <TD></TD>                
+                <TD style="border-left: 1px solid;">Item&Description</TD>
+                <TD  style="border-right:1px black solid">{{itemdescriptin}}</TD>
+                {% endif  %}
+               </TR>
+               
+               {% if sgst_total > "1"  %}
+               <TR>  
+                <TD></TD>                         
+                <TD style="border-left: 1px solid;">SGST Total</TD>
+                <TD  style="border-right:1px black solid">{{sgst_total}}</TD>
+                
+               </TR>
+               {% endif  %}
+      
+      
+                
+               {% if shipping_charges > "1" %}
+               <TR>                  
+                <TD></TD>         
+                <TD style="border-left: 1px solid;"> Shipping Charges	</TD>
+                <TD  style="border-right:1px black solid">{{shipping_charges}}</TD>         
+               </TR>   
+               {% endif  %}     
+               
+               
+               <TR>
+                       
+                <TD >{{customer_note}}</TD>          
+                <TD style="border-left: 1px black solid;border-bottom: 1px black;"><b>Total</b></TD>
+                <TD  style="border-right:1px black solid"><b>{{total}}</b></TD>
+               </TR>
+               <TR>
+                
+                {% if credit_remaining  %}
+                <TD></TD>
+                <TD style="border-left: 1px solid;border-bottom: 1px solid;">Balance due 	</TD>
+                <TD style="border-bottom: 1px solid;border-right: 1px black solid;">{{credit_remaining}}</TD>
+               </TR>
+               {% endif %}
+      
+      
+                <TR>
+                  <TD></TD>
+                  <TD style="border-left: 1px solid;border-top: 1px black solid;">	</TD>
+                  <TD style="border-top: 1px black solid;border-right: 1px black solid;">	</TD>            
+                 </TR>
+                 <TR>
+      
+                  
+                  <TD></TD>
+                  <TD style="border-left: 1px black solid;">	</TD>
+                  <TD style="border-right: 1px black solid;"></TD>
+                 </TR>
+                 <TR>
+                  <TD></TD>
+                  <TD style="border-left: 1px solid;">	</TD>
+                  <TD style="border-right: 1px black solid;"></TD>
+                 </TR>
+                 <TR>
+                  <TD></TD>
+                  <TD style="border-left: 1px solid;">	</TD>
+                  <TD style="border-right: 1px black solid;"></TD>
+                 </TR>
+                 <TR>
+                  <TD></TD>
+                  <TD style="border-left: 1px solid;">	</TD>
+                  <TD style="border-right: 1px black solid;"></TD>
+                 </TR>
+                  <TR>
+                    <TD></TD>
+                    <TD style="border-left: 1px solid;">	</TD>
+                    <TD style="border-right: 1px black solid;"></TD>
+                   </TR>
+                    <TR>
+                      <TD ></TD>
+                      <TD style="border-left: 1px  black solid;border-bottom: 1px black solid; text-align: center;">Authorized Signature	</TD>
+                      <TD style="border-bottom: 1px black solid;border-right: 1px black solid;" ></TD>
+                     </TR>
+                     <T>
+              </TABLE>
+          </body>
+  </body>
+</html>

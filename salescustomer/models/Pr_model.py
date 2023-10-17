@@ -1,0 +1,77 @@
+
+import uuid
+
+from django.db import models
+from django.utils.timezone import now
+
+from company.models import Company, Branch,Company_Year
+# from item.models import Item
+from salescustomer.BaseModel import BaseDateid, BaseTaxAmount
+
+
+
+class PR(BaseDateid):
+    pr_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    item_id = models.ForeignKey("item.Item", on_delete=models.SET_NULL, null=True)
+    invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True)
+    coa_id = models.ForeignKey("coa.COA", on_delete=models.SET_NULL, null=True)
+    so_id = models.ForeignKey("salescustomer.SO", on_delete=models.SET_NULL, null=True)
+    dc_id = models.ForeignKey("salescustomer.DC", on_delete=models.SET_NULL, null=True)
+    customer_id = models.ForeignKey("salescustomer.SalesCustomer", on_delete=models.SET_NULL, null=True,
+                                    related_name='customer_payment')
+    est_id = models.ForeignKey("salescustomer.Estimate", on_delete=models.SET_NULL, null=True)
+    amount_received = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    bank_id = models.ForeignKey("banking.Banking", on_delete=models.SET_NULL, null=True)
+    form_type = models.CharField(max_length=50, blank=True, default='Payment Receive', null=True)
+    is_bank_transaction = models.BooleanField(default=False)
+    bank_charges = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    payment_date = models.DateField(blank=True, null=True)
+    deposit_to = models.CharField(max_length=50, blank=True, default='null', null=True)
+    tax_deducted = models.CharField(max_length=50, blank=True, default='null', null=True)
+    tds_tax_account = models.CharField(max_length=50, blank=True, default='null', null=True)
+    date = models.DateField(blank=True, null=True)
+    invoice_amount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    amount_due = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    balance_amount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    # withholding_tax=models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    # amount_refunded=models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True) new table
+    amount_excess = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    amount_used_payment = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    is_converted = models.BooleanField(default=False)
+    pay_generated = models.BooleanField(default=False)
+    payment_ref_no = models.CharField(max_length=50, blank=True, default='null', null=True)
+    payment_serial = models.CharField(max_length=50, blank=True, default='null', null=True)
+    invoice_serial = models.CharField(max_length=50, blank=True, default='null', null=True)
+    invoice_date = models.DateField(blank=True, null=True)
+    pay_status = models.CharField(max_length=50, blank=True, default='null', null=True)
+    status = models.CharField(max_length=50, blank=True, default='null', null=True)
+    payment_mode = models.CharField(max_length=50, blank=True, default='null', null=True)
+    pay_method = models.CharField(max_length=50, blank=True, default='null', null=True)
+    payment_terms = models.CharField(max_length=50, blank=True, default='null', null=True)
+    customer_note = models.CharField(max_length=50, blank=True, default='null', null=True)
+    notes = models.CharField(max_length=50, blank=True, default='null', null=True)
+    terms_condition = models.CharField(max_length=50, blank=True, default='null', null=True)
+    attach_file = models.FileField(max_length=250, blank=True, default='null', null=True)
+    company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
+    company_yearid = models.ForeignKey(Company_Year, on_delete=models.SET_NULL, null=True)
+    branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
+    PreferredPaymentMethodRefListID = models.CharField(max_length=50, blank=True, default='null', null=True)
+    PaymentMethodRefListID = models.CharField(max_length=50, blank=True, default='null', null=True)
+    PaymentMethodRefFullName = models.CharField(max_length=50, blank=True, default='null', null=True)
+    ListID = models.CharField(max_length=50, blank=True, default='null', null=True)
+    EditSequence = models.CharField(max_length=50, blank=True, default='null', null=True)
+    Name = models.CharField(max_length=50, blank=True, default='null', null=True)
+    IsActive = models.BooleanField(default=False)
+    CreditCardNumber = models.IntegerField(default=0)
+    CreditCardExpirationMonth = models.CharField(max_length=50, blank=True, default='null', null=True)
+    CreditCardExpirationYear = models.CharField(max_length=50, blank=True, default='null', null=True)
+    CreditCardNameOnCard = models.CharField(max_length=50, blank=True, default='null', null=True)
+    CreditCardAddress = models.CharField(max_length=50, blank=True, default='null', null=True)
+    CreditCardPostalCode = models.IntegerField(default=0)
+
+    class Meta:
+        verbose_name_plural = 'Payment Receive'
+
+    def __str__(self):
+        return str(self.pr_id)
+

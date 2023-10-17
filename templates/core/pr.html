@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYMENT RECIEVE</title>
+  </head>
+  
+ <body>
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR >
+     <TD>{{company_name}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{address}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{city}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{gst_in}}</TD>
+     <TD></TD>
+     <TD style="text-align: right;font: 900;"><b>PAYMENT RECIEVE</b></TD>
+    </TR>
+   </TABLE>
+ 
+   <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR>
+     <TH style="width:25%; "></TH>
+     <TH style="width:25%" ></TH>
+     <TH style="width:25%"></TH>
+     <TH style="width:25%"></TH>
+    </TR>
+    <TR>
+     <TD > Payment date</TD>
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp;{{payment_serial}}</TD>
+     <TD >Place Of Supply</TD>
+     <TD >:&nbsp;&nbsp;&nbsp; {{place_of_supply}}</TD>
+     
+    </TR>
+    <TR>
+     <TD >Payment Date</TD>
+     <TD style="border-right: 1px solid" >:&nbsp;&nbsp;&nbsp; {{payment_date}}</TD>
+     <TD></TD>
+     <TD ></TD>         
+    </TR>
+    <TR>
+     <TD ><Ref id=""></Ref>Ref#</TD>
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{payment_ref_no}}</TD>
+     <TD></TD>
+     <TD ></TD>
+     
+    </TR>
+    <TR>
+     <TD >Payment Mode:</TD> 
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{payment_mode}} </TD>
+     <TD></TD>
+     <TD ></TD>
+    </TR>
+   </TABLE>
+    <!-- <TABLE  style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+        <TR>
+          <TH style="text-align: left; width: 50%; border-right: 1px solid; border-bottom: 1px solid;">Bill To</TH>
+          <TH style="text-align: left; width: 50%; border-bottom: 1px solid;">Ship To</TH>
+         </TR>
+         <TR>
+          <TD style="border-right: 1px solid">{{bill_to_customer_name}}coderize</TD>
+          <TD >{{ship_to_customer_address}}</TD>          
+         </TR>        
+                <TD style="border-right: 1px solid">{{bill_to_customer_address}}</TD>
+                <TD style="border-right: 1px solid">{{ship_to_city}}</TD>                
+               </TR>
+            <TR>
+                <TD style="border-right: 1px solid">{{bill_to_city}}</TD>
+                <TD style="border-right: 1px solid">{{ship_to_postal_code}}</TD>                     
+            </TR>
+            <TR>
+                <TD style="border-right: 1px solid">{{bill_to_postal_code}}</TD>  
+            </TR>
+        </TABLE>   -->
+        <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+          <TR>
+            <TH style="text-align: left;">Bill To</TH>
+           </TR>
+           <TR>
+            <TD style="border-right: 1px solid">{{customer_name}}</TD> 
+           </TR>
+           <T>
+          </TABLE>
+        <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+          <TR>
+            <TH style="text-align: left;width: 50%;">Invoice Number</TH>
+            <TH style="text-align: left;width: 50%;">Amount Recieved </TH>
+           </TR>
+          
+            <TR >
+              <TD>{{ invoice_serial}}</TD>
+              <TD>{{ amount_received}}</TD>
+              
+             
+              
+            </TR> 
+            
+            <TABLE  style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+              <TR>
+                <TD></TD>
+                <TD >	</TD>
+                <TD style="border-top: 1px black solid;border-right: 1px black solid;">	</TD>            
+               </TR>
+               <TR>
+    
+                
+                <TD></TD>
+                <TD >	</TD>
+                <TD style="border-right: 1px black solid;"></TD>
+               </TR>
+               <TR>
+                <TD></TD>
+                <TD>	</TD>
+                <TD style="border-right: 1px black solid;"></TD>
+               </TR>
+               <TR>
+                <TD></TD>
+                <TD >	</TD>
+                <TD style="border-right: 1px black solid;"></TD>
+               </TR>
+               <TR>
+                <TD></TD>
+                <TD >	</TD>
+                <TD style="border-right: 1px black solid;"></TD>
+               </TR>
+                <TR>
+                  <TD></TD>
+                  <TD >	</TD>
+                  <TD style="border-right: 1px black solid;"></TD>
+                 </TR>
+                  <TR>
+                    <TD ></TD>
+                    <TD style=" text-align: right;">Authorized Signature	</TD>
+                    <TD style="border-bottom: 1px black solid;border-right: 1px black solid;" ></TD>
+                   </TR>
+                   <T>
+            </TABLE>
+            </body>
+</html>

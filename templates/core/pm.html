@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYMENTS MADE</title>
+  </head> 
+ <body>
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR >
+     <TD>{{company_name}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{address}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{city}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{gst_in}}</TD>
+     <TD></TD>
+     <TD style="text-align: right;">PAYMENTS MADE</TD>
+    </TR>
+   </TABLE>
+   <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR>
+     <TH style="width:25%; "></TH>
+     <TH style="width:25%" ></TH>
+     <TH style="width:25%"></TH>
+     <TH style="width:25%"></TH>
+    </TR>
+    <TR>
+     <TD >Payment#</TD>
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{payment_serial}}</TD>
+     <TD ><b>Amount Paid</b></TD>
+     <TD >:&nbsp;&nbsp;&nbsp;{{amount_payable}}</TD>
+     
+    </TR>
+    <TR>
+     <TD >Payment Date</TD>
+     <TD style="border-right: 1px solid" >:&nbsp;&nbsp;&nbsp; {{payment_date}}</TD>
+     <TD></TD>
+     <TD ></TD>         
+    </TR>    
+    <TR>
+     <TD >Reference Number</TD> 
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{payment_ref_no}} </TD>
+     <TD></TD>
+     <TD ></TD>
+    </TR>
+   </TABLE>
+   <TABLE style=" border-collapse: collapse;width: 100%;" cellpadding="4" >
+    <TR>
+      <TH style="text-align:left;border-left:1px solid black;">Paid To</TH>
+      <TH style="text-align:left;border-right:1px solid black;"></TH>
+     </TR>
+     <TR>
+      <TD style="border-left: 1px solid black;border-bottom: 1px solid black; ">{{customer_name}}</TD> 
+      <TD style="border-right: 1px solid black;border-bottom: 1px solid black;">{{gstin_number}}</TD> 
+     </TR>
+     <T>
+    </TABLE>
+    <TABLE border="1" style=" border-collapse: collapse;width: 100%;" cellpadding="4">
+        <TR>
+          <TH style="text-align: left;width: 25%;">Bill Number</TH>
+          <TH style="text-align: left;width: 25%;">	Bill Date</TH>
+          <TH style="text-align: left;width: 25%;">Bill Amount</TH>
+          <TH style="text-align: left;width:  25%;">Payment Amount</TH>
+         </TR>
+          <TR >
+            <TD>{{bill_serial}}</TD>
+            <TD>{{bill_date}}</TD>
+            <TD>{{bill_amount}}</TD>
+            <TD>{{amount_payable}}</TD>
+            
+          </TR> 
+          
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimate</title>
+  </head>
+  
+ <body>
+
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR >
+     <TD>{{company_name}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{address}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{city}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{gst_in}}</TD>
+     <TD></TD>
+     <TD style="text-align: right;">ESTIMATE</TD>
+    </TR>
+   </TABLE>
+   <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR>
+     <TH style="width:25%; "></TH>
+     <TH style="width:25%" ></TH>
+     <TH style="width:25%"></TH>
+     <TH style="width:25%"></TH>
+    </TR>
+    <TR>
+     <TD >est serial</TD>
+     <TD style="border-right: 1px solid">: {{estimate_serial}}</TD>
+     <TD >Place Of Supply</TD>
+     <TD >: {{place_of_supply}}</TD>
+     
+    </TR>
+    <TR>
+     <TD >Estimate Date</TD>
+     <TD style="border-right: 1px solid" >: {{estimate_date}}</TD>
+     <TD></TD>
+     <TD ></TD>         
+    </TR>    
+    <TR>
+     <TD >Expiry Date</TD> 
+     <TD style="border-right: 1px solid">: {{expiry_date}} </TD>
+     <TD></TD>
+     <TD ></TD>
+    </TR>
+   </TABLE>
+    {% include 'section3.html' %}
+    <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+      <TR>
+        <TH style="text-align: left;width: 5%;">#</TH>
+        <TH style="text-align: left;width: 20%;">Item & Description</TH>
+        <TH style="text-align: left;width: 10%;">HSN/SAC</TH>
+        <TH style="text-align: left;width: 10%;">Qty</TH>
+        <TH style="text-align: left;width: 10%;">Rate</TH>
+        <TH style="text-align: left;width: 10%;">Amount</TH>
+       </TR>
+       {% for n in estimate_items %}
+       <TR >
+         <TD>{{ forloop.counter }}</TD>
+         <TD>{{n.item_name}}</TD>
+         <TD>{{n.hsn_sac}}</TD>
+         <TD>{{n.quantity}}</TD>
+         <TD>{{n.rate}}</TD>
+         <TD>{{n.amount}}</TD>
+       </TR>
+       <TR >
+        {% endfor %}
+      </TABLE>
+       
+    {% include 'section5.html' %}     
+  </body>
+</html>

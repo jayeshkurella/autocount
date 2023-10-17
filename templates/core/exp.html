@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense</title>
+  </head>
+  
+ <body>
+
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+   
+ 
+   
+    <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+      <TR>
+        <TH style="text-align: left;width: 5%;">#</TH>
+        <TH style="text-align: left;width: 20%;">Paid Through</TH>
+        <TH style="text-align: left;width: 10%;">Expense Amount</TH>
+        <TH style="text-align: left;width: 10%;">GST Treatment</TH>
+        <TH style="text-align: left;width: 10%;"></TH>
+        <TH style="text-align: left;width: 10%;"></TH>
+       </TR>
+       
+       {% for d in expense_transactions %}
+       <TR >
+         <TD>{{ forloop.counter }}</TD>
+         <TD>{{d.expense_serial}}</TD>
+         <TD>{{d.expense_ref_no}}</TD>
+         <TD>{{n.quantity}}</TD>
+         <TD>{{n.rate}}</TD>
+         <TD>{{n.amount}}</TD>
+       </TR>
+       {% endfor %}
+       <TR >
+     
+      </TABLE>
+       
+   
+  </body>
+</html>

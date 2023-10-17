@@ -1,0 +1,116 @@
+
+
+
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice</title>
+  </head>
+  
+ <body>
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR >
+     <TD>{{company_name}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{address}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{city}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{gst_in}}</TD>
+     <TD></TD>
+     <TD style="text-align: right;"><b>SALES ORDER</b></TD>
+    </TR>
+   </TABLE>
+ 
+   <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR>
+     <TH style="width:25%; "></TH>
+     <TH style="width:25%" ></TH>
+     <TH style="width:25%"></TH>
+     <TH style="width:25%"></TH>
+    </TR>
+    <TR>
+     <TD >Sales Order# </TD>
+     <TD style="border-right: 1px solid">: {{so_serial}}</TD>
+     <TD >Place Of Supply</TD>
+     <TD >: {{place_of_supply}}</TD>
+     
+    </TR>
+    <TR>
+     <TD >Order Date</TD>
+     <TD style="border-right: 1px solid" >: {{so_date}}</TD>
+     <TD></TD>
+     <TD ></TD>         
+    </TR>
+    <TR>
+     <TD >Expected Shipment Date</TD>
+     <TD style="border-right: 1px solid">: {{expected_shipment_date}}</TD>
+     <TD></TD>
+     <TD ></TD>
+     
+    </TR>
+    <TR>
+     <TD >Delivery Method:</TD> 
+     <TD style="border-right: 1px solid">: {{delivery_method}} </TD>
+     <TD></TD>
+     <TD ></TD>
+    </TR>
+   </TABLE>
+    <!-- <TABLE  style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+        <TR>
+          <TH style="text-align: left; width: 50%; border-right: 1px solid; border-bottom: 1px solid;">Bill To</TH>
+          <TH style="text-align: left; width: 50%; border-bottom: 1px solid;">Ship To</TH>
+         </TR>
+         <TR>
+          <TD style="border-right: 1px solid">{{bill_to_customer_name}}coderize</TD>
+          <TD >{{ship_to_customer_address}}</TD>          
+         </TR>        
+                <TD style="border-right: 1px solid">{{bill_to_customer_address}}</TD>
+                <TD style="border-right: 1px solid">{{ship_to_city}}</TD>                
+               </TR>
+            <TR>
+                <TD style="border-right: 1px solid">{{bill_to_city}}</TD>
+                <TD style="border-right: 1px solid">{{ship_to_postal_code}}</TD>                     
+            </TR>
+            <TR>
+                <TD style="border-right: 1px solid">{{bill_to_postal_code}}</TD>  
+            </TR>
+        </TABLE>   -->
+        {% include 'section3.html' %}  
+        <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+          <TR>
+            <TH style="text-align: left;width: 10%;">#</TH>
+            <TH style="text-align: left;width: 30%;">Item & Description</TH>
+            <TH style="text-align: left;width: 10%;">HSN/SAC</TH>
+            <TH style="text-align: left;width: 10%;">Qty</TH>
+            <TH style="text-align: left;width: 20%;">Rate</TH>
+            <TH style="text-align: left;width: 20%;">Amount</TH>
+           </TR>
+           {% for d in so_items %}
+       <TR >
+        <TD>{{ forloop.counter }}</TD>
+         <TD>{{d.item_name}}</TD>
+         <TD>{{d.hsn_sac}}</TD>
+         <TD>{{d.quantity}}</TD>
+         <TD>{{d.rate}}</TD>
+         <TD>{{d.amount}}</TD>
+       </TR>
+       <TR >
+          {% endfor %}
+      </TABLE>
+    {% include 'section5.html' %}     
+  </body>
+</html>

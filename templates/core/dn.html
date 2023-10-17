@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VENDOR CREDITS</title>
+  </head>
+  
+ <body>
+
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR >
+     <TD>{{company_name}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{address}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{city}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{gst_in}}</TD>
+     <TD></TD>
+     <TD style="text-align: right;"><b>DEBIT NOTE</b></TD>
+    </TR>
+   </TABLE>
+   <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR>
+     <TH style="width:25%; "></TH>
+     <TH style="width:25%" ></TH>
+     <TH style="width:25%"></TH>
+     <TH style="width:25%"></TH>
+    </TR>
+    <TR>
+     <TD >Dn serial</TD>
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{dn_serial}}</TD>
+     <TD ></TD>
+     <TD ></TD>
+     
+    </TR>
+    <TR>
+     <TD >Dn Date</TD>
+     <TD style="border-right: 1px solid" >:&nbsp;&nbsp;&nbsp; {{dn_date}}</TD>
+     <TD></TD>
+     <TD ></TD>         
+    </TR>    
+    <TR>
+     <TD >GSTIN</TD> 
+     <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp; {{gstin}} </TD>
+     <TD></TD>
+     <TD ></TD>
+    </TR>
+   </TABLE>
+   <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+    <TR>
+      <TH style="text-align: left;">Vendor Address</TH>
+     </TR>
+     <TR>
+      <TD style="border-right: 1px solid">{{customer_name}}</TD> 
+     </TR>
+     <T>
+    </TABLE>
+    <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+      <TR>
+        <TH style="text-align: left;width: 5%;">#</TH>
+        <TH style="text-align: left;width: 20%;">Item & Description</TH>
+        <TH style="text-align: left;width: 10%;">HSN/SAC</TH>
+        <TH style="text-align: left;width: 10%;">Qty</TH>
+        <TH style="text-align: left;width: 10%;">Rate</TH>
+        <TH style="text-align: left;width: 10%;">Amount</TH>
+       </TR>
+       {% for n in debit_note_items %}
+       <TR >
+         <TD>{{ forloop.counter }}</TD>
+         <TD>{{n.item_name}}</TD>
+         <TD>{{n.hsn_sac}}</TD>
+         <TD>{{n.quantity}}</TD>
+         <TD>{{n.rate}}</TD>
+         <TD>{{n.amount}}</TD>
+       </TR>
+       <TR >
+        {% endfor %}
+      </TABLE>       
+    {% include 'section5.html' %}     
+  </body>
+</html>

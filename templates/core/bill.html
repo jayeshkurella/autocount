@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bill</title>
+  </head>
+  
+ <body>
+
+  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+    <TR >
+     <TD>{{company_name}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{address}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{city}}</TD>
+     <TD></TD>
+     <TD></TD>
+    </TR>
+    <TR>
+     <TD>{{gst_in}}</TD>
+     <TD></TD>
+     <TD style="text-align: right;font-size: x-large;"><b>Bill</b></TD>
+    </TR>
+   </TABLE>
+ 
+    <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
+      <TR>
+       <TH style="width:25%; "></TH>
+       <TH style="width:25%" ></TH>
+       <TH style="width:25%"></TH>
+       <TH style="width:25%"></TH>
+      </TR>
+      <TR>
+       <TD >Bill#</TD>
+       <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp;  {{bill_serial}}</TD>
+       <TD >Source of Supply</TD>
+       <TD >:&nbsp;&nbsp;&nbsp;  {{place_of_supply}}</TD>
+       
+      </TR>
+      <TR>
+       <TD >Bill Date</TD>
+       <TD style="border-right: 1px solid" >:&nbsp;&nbsp;&nbsp; {{bill_date}}</TD>
+       <TD></TD>
+       <TD ></TD>         
+      </TR>
+      <TR>
+       <TD >Terms</TD>
+       <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp;  {{term_name}}</TD>
+       <TD></TD>
+       <TD ></TD>
+       
+      </TR>
+      <TR>
+       <TD >Due Date:</TD> 
+       <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp;  {{due_date}} </TD>
+       <TD></TD>
+       <TD ></TD>
+      </TR>
+     </TABLE>
+    {% include 'section3.html' %}    
+    <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
+      <TR>
+        <TH style="text-align: left;width: 10%;">#</TH>
+        <TH style="text-align: left;width: 30%;">Item & Description</TH>
+        <TH style="text-align: left;width: 10%;">HSN/SAC</TH>
+        <TH style="text-align: left;width: 10%;">Qty</TH>
+        <TH style="text-align: left;width: 20%;">Rate</TH>
+        <TH style="text-align: left;width: 20%;">Amount</TH>
+       </TR>
+       {% for item in bill_items %}
+        <TR >
+          <TD>{{ forloop.counter }}</TD>
+          <TD>{{ item.item_name }}</TD>
+          <TD>{{ item.hsn_sac }}</TD>
+          <TD>{{ item.quantity }}</TD>
+          <TD>{{ item.rate }}</TD>
+          <TD>{{ item.amount }}</TD>
+          
+        </TR> 
+        {% endfor %}
+    {% include 'section5.html' %}     
+  </body>
+</html>

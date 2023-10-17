@@ -1,0 +1,97 @@
+import uuid
+from salescustomer.BaseModel import *
+
+
+# Create your models here.
+class Company(BaseDateid):
+    company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    trial_company = models.CharField(max_length=50, blank=True, default='null', null=True)
+    company_name = models.CharField(max_length=50, blank=True, default='null', null=True)
+    alias_name = models.CharField(max_length=50, blank=True, default='null', null=True)
+    address = models.CharField(max_length=100, blank=True, default='null', null=True)
+    locality = models.CharField(max_length=100, blank=True, default='null', null=True)
+    landmark = models.CharField(max_length=100, blank=True, default='null', null=True)
+    pincode = models.BigIntegerField(blank=True, default=0, null=True)
+    city = models.CharField(max_length=50, blank=True, default='null', null=True)
+    state = models.CharField(max_length=50, blank=True, default='null', null=True)
+    other = models.CharField(max_length=50, blank=True, default='null', null=True)
+    is_primary = models.BooleanField(default=True, null=True)
+    primary_phone_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    primary_mobile_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    primary_alternate_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    primary_email = models.EmailField(max_length=50, blank=True, default='null', null=True)
+    secondary_phone_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    secondary_mobile_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    secondary_alternate_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    secondary_email = models.EmailField(max_length=50, blank=True, default='null', null=True)
+    website = models.CharField(max_length=100, blank=True, default='null', null=True)
+    books_start_date = models.DateField(blank=True, null=True)
+    method = models.CharField(max_length=50, blank=True, default='null', null=True)
+    company_type = models.CharField(max_length=50, blank=True, default='null', null=True)
+    pan_number = models.CharField(max_length=50, blank=True, default='null', null=True)
+    gstin = models.CharField(max_length=50, blank=True, default='null', null=True)
+    cin = models.CharField(max_length=50, blank=True, default='null', null=True)
+    other_registration_number = models.CharField(max_length=50, blank=True, default='null', null=True)
+    password = models.CharField(max_length=50, blank=True, default='null', null=True)
+    security_control = models.CharField(max_length=50, blank=True, default='null', null=True)
+    audit_feature = models.CharField(max_length=50, blank=True, default='null', null=True)
+    logo_image = models.ImageField(upload_to=None, height_field=None, width_field=None, max_length=None, blank=True,
+                                   default='null', null=True)
+    report_basis = models.CharField(max_length=80, blank=True, default='null', null=True)
+    company_edit_id = models.CharField(max_length=50, blank=True, default='null', null=True)
+    tax_edit_id = models.CharField(max_length=50, blank=True, default='null', null=True)
+    separate_payment_address = models.CharField(max_length=50, blank=True, default=False, null=True)
+    address_receive_payment = models.TextField(default='null', null=True, blank=True, )
+    is_new_company = models.BooleanField(default=False, null=True)
+    is_copied_coa = models.BooleanField(default=False, null=True)
+    financial_year=models.CharField(max_length=50, blank=True, default=False, null=True)
+    class Meta:
+        db_table = "company"
+        verbose_name_plural = 'company'
+
+    
+
+
+class Branch(BaseDateid):
+    branch_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    company_name = models.CharField(max_length=50, blank=True, null=True)
+    company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
+    branch_name = models.CharField(max_length=50, blank=True, null=True)
+    address = models.CharField(max_length=200, blank=True, default='null', null=True)
+    city = models.CharField(max_length=50, blank=True, default='null', null=True)
+    email = models.EmailField(max_length=50, blank=True, default='null', null=True)
+    phone = models.CharField(max_length=15, blank=True, default='null', null=True)
+    pincode = models.BigIntegerField(default='null', null=True, blank=True)
+    primary_contact = models.CharField(max_length=15, blank=True, default='null', null=True)
+    state = models.CharField(max_length=50, blank=True, default='null', null=True)
+    transaction_series = models.CharField(max_length=100, blank=True, default='null', null=True)
+    website = models.CharField(max_length=100, blank=True, default='null', null=True)
+    gstin = models.CharField(max_length=50, blank=True, default='null', null=True)
+
+    class Meta:
+        verbose_name_plural = 'branch'
+
+    
+
+
+class FinancialYear(BaseDateid):
+    fy_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
+    branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
+    financial_start_date = models.DateField(blank=True, null=True)
+    financial_end_date = models.DateField(blank=True, null=True)
+    is_year_started = models.BooleanField(default=False, null=True)
+    is_year_closed = models.BooleanField(default=False, null=True)
+    Financial_year_close = models.BooleanField(default=False, null=True)
+
+    class Meta:
+        verbose_name_plural = 'Financial Year'
+
+    def __str__(self):
+        return self.fy_id
+
+
+class Company_Year(BaseDateid):
+    comp_yearid = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
+    branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
