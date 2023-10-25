@@ -50,14 +50,16 @@ INSTALLED_APPS = [
     'salescustomer',
     'statement',
     'report',
-    'django_celery_results',
-    'django_celery_beat',
     # 'login',
     'rest_framework.authtoken',
     'corsheaders',
     'sslserver',
     'transaction',
-    'registration'
+    'registration',
+
+    #aws
+    'storages',
+    'zappa_django_utils'
 
 ]
 
@@ -127,7 +129,7 @@ WSGI_APPLICATION = 'autocount.wsgi.application'
 # }
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
         'NAME': 'AutoCountDB',
         'USER':'postgres',
         'PASSWORD':'blessedt123',
@@ -177,27 +179,33 @@ USE_TZ = True
 STATIC_URL = '/static/'
 REST_FRAMEWORK ={'DEFAULT_SCHEMA_CLASS':'rest_framework.schemas.coreapi.AutoSchema'}
 CORS_ORIGIN_ALLOW_ALL = True
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-MEDIA_URL = '/media/'
+# MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# MEDIA_URL = '/media/'
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
+# STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 VENV_PATH = os.path.dirname(BASE_DIR)
-STATIC_ROOT = os.path.join(VENV_PATH, 'static_root')
+# STATIC_ROOT = os.path.join(VENV_PATH, 'static_root')
 
-CELERY_BROKER_URL = 'redis://127.0.0.1:6379'
-accept_content = ["application/json"]
-result_serializer = 'json'
-task_serializer = 'json'
 timezone = 'Asia/Kolkata'
-CELERY_RESULT_BACKEND = 'django-db'
 
-#CELERY BEAT
-CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+# settings.py
 
-INTERNAL_IPS = [
+AWS_ACCESS_KEY_ID = 'AKIAXB2RZPIFHH3GUA2Z'
+AWS_SECRET_ACCESS_KEY = 't7ja6kw6MbQyug+JpbRrYNG/OcqXXN6b4owm7Yqj'
+AWS_STORAGE_BUCKET_NAME = 'auto-count-bucket'
+AWS_S3_REGION_NAME = 'ap-south-1'  # e.g., 'us-east-1'
 
-     "127.0.0.1",
+DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
 
-]
+# Optional: To serve static files from S3, set the following
+AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
+
+# Static files (CSS, JavaScript, etc.) settings
+STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/static/"
+STATICFILES_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+
+# Media files (user uploads) settings
+MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/media/"
+

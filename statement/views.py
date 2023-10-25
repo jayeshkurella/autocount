@@ -6,7 +6,7 @@ from statement.models import *
 from statement.serializers import *
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
-from statement.tasks import test,parseStatement
+from statement.tasks import parseStatement
 
 # Create your views here.
 

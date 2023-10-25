@@ -1,4 +1,4 @@
-from celery import shared_task
+
 from statement.models import FileUpload,Transaction,Bank
 from django.conf import settings
 from statement.parser.Hdfc import Hdfc
@@ -6,16 +6,9 @@ from statement.parser.Maharashtra import Maharashtra
 import os
 from pathlib import Path
 import traceback
-@shared_task(bind=True)
-def test(self,args):
-    print(args)
-    for i in range(10):
-        print(i)
-    return "Done"
 
 
 
-# @shared_task(bind=True)
 def parseStatement(self,*args):
     print(args)
     file = args[0][1:]
