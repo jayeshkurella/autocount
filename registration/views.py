@@ -135,7 +135,6 @@ class UserViewset(viewsets.ModelViewSet):
             msg = "Email is already exist"
             print("KKKKKKK", msg)
         except user.DoesNotExist:
-            pass
             try:
                 user.objects.get(mobile_no=user_data["mobile_no"])
                 print("##########", user)

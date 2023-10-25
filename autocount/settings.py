@@ -114,14 +114,25 @@ WSGI_APPLICATION = 'autocount.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/3.1/ref/settings/#databases
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': 'AutoCountDB',
+#         'USER':'postgres',
+#         'PASSWORD':'1234',
+#         'HOST':'localhost',
+#         'PORT':'5432'
+#
+#     }
+# }
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config.database_name,
-        'USER':config.user,
-        'PASSWORD':config.password,
-        'HOST':config.host,
-        'PORT':config.port
+        'NAME': 'AutoCountDB',
+        'USER':'postgres',
+        'PASSWORD':'blessedt123',
+        'HOST':'blesseddb.chmxi54sbih1.ap-south-1.rds.amazonaws.com',
+        'PORT':'5432'
 
     }
 }

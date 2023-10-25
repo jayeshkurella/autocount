@@ -95,7 +95,7 @@ class HTMLPage:
 
 def send_activation_email(user, user_email, activation_link):
     # Harcoded login details
-    user_email = "varsha.deshmukh@coderize.in"
+    # user_email = "varsha.deshmukh@coderize.in"
     sent_from = "No-reply@coderize.in"
     sent_from_password = "noreply#2022"
     sent_to = user_email
@@ -111,7 +111,6 @@ def send_activation_email(user, user_email, activation_link):
     Here is your activation link
     {link}
     """
-
     html_path = os.path.join(settings.BASE_DIR, 'registration','templates', 'activation_email_template.html')
     html = HTMLPage(html_path)
     html.read_page()
@@ -140,6 +139,7 @@ def send_forgot_password_link(username, link_with_passcode):
     Here is your activation link
     {link_with_passcode}
     """
+
     html_path = os.path.join(settings.BASE_DIR, 'registration','templates', 'password_reset_link_email.html')
     html = HTMLPage(html_path)
     html.read_page()

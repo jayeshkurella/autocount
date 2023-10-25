@@ -54,7 +54,7 @@ class FileUploadView(APIView):
         
         print(file,bank,id)
         # test.delay("hi")
-        parseStatement.delay(file,bank,id)
+        parseStatement(file,bank,id)
         msg='Details Saved Successfully'
       #  serializer =NewFileUploadSerializer()
         return Response({"Status":201})#status=status.HTTP_201_CREATED)

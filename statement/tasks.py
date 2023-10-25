@@ -15,7 +15,7 @@ def test(self,args):
 
 
 
-@shared_task(bind=True)
+# @shared_task(bind=True)
 def parseStatement(self,*args):
     print(args)
     file = args[0][1:]
