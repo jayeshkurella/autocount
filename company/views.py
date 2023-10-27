@@ -4,7 +4,7 @@ from rest_framework import viewsets, generics
 from .models import Company, Branch
 from .serializers import CompanySerializer, AllCompanyNameSerializer, ShortBranchSerializer, BranchSerializer
 from rest_framework.decorators import api_view
-import psycopg2
+
 import config
 from coa .models import *
 from rest_framework.pagination import PageNumberPagination

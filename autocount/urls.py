@@ -15,12 +15,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path, re_path
-from rest_framework_swagger.views import get_swagger_view
 
-schema_view = get_swagger_view(title='Autocount API')
+
+
 
 urlpatterns = [
-    re_path(r'^$', schema_view),
     path('admin/', admin.site.urls),
     path('company/', include('company.urls')),
     path('coa/', include('coa.urls')),
@@ -34,6 +33,6 @@ urlpatterns = [
     path('report/', include('report.urls')),
     path('transaction/', include('transaction.urls')), 
     path('registration/', include('registration.urls')),
-    path('statement/', include('statement.urls')),
+    # path('statement/', include('statement.urls')),
  
 ]

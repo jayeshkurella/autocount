@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'rest_framework_swagger',
+
    # 'django_filters',
     'company',
     'coa',
@@ -48,7 +48,7 @@ INSTALLED_APPS = [
     'accounting',
     'banking',
     'salescustomer',
-    'statement',
+    # 'statement',
     'report',
     # 'login',
     'rest_framework.authtoken',
@@ -59,7 +59,7 @@ INSTALLED_APPS = [
 
     #aws
     'storages',
-    'zappa_django_utils'
+
 
 ]
 
@@ -115,29 +115,27 @@ WSGI_APPLICATION = 'autocount.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/3.1/ref/settings/#databases
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': 'AutoCountDB',
-#         'USER':'postgres',
-#         'PASSWORD':'1234',
-#         'HOST':'localhost',
-#         'PORT':'5432'
-#
-#     }
-# }
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': 'AutoCountDB',
-        'USER':'postgres',
-        'PASSWORD':'blessedt123',
-        'HOST':'blesseddb.chmxi54sbih1.ap-south-1.rds.amazonaws.com',
-        'PORT':'5432'
-
+stage = os.environ.get("DEBUG","DEVOLOPMENT1")
+print(f"running in {stage} stage")
+if stage == "DEVOLOPMENT":
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql_psycopg2',
+                'NAME': 'AutoDB',
+                'USER':'postgres',
+                'PASSWORD':'blessedt123',
+                'HOST':'blesseddb.chmxi54sbih1.ap-south-1.rds.amazonaws.com',
+                'PORT':'5432'
+
+            }
+        }
 
 
 # Password validation
@@ -176,7 +174,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.1/howto/static-files/
 
-STATIC_URL = '/static/'
+
 REST_FRAMEWORK ={'DEFAULT_SCHEMA_CLASS':'rest_framework.schemas.coreapi.AutoSchema'}
 CORS_ORIGIN_ALLOW_ALL = True
 # MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
