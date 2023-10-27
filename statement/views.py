@@ -1,0 +1,95 @@
+from django.shortcuts import render
+from rest_framework.views import APIView
+from rest_framework import status
+from rest_framework.response import Response
+from statement.models import *
+from statement.serializers import *
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.permissions import IsAuthenticated
+from statement.tasks import parseStatement
+# Create your views here.
+
+
+class BankView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self,request):
+        data = Bank.objects.all()
+        test.delay("hi")
+        serializer = BankSerializer(data=data, many=True)
+        serializer.is_valid()
+        return Response(serializer.data)
+
+
+class FileUploadView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self,request):
+        if request.user.is_admin:
+            data = FileUpload.objects.all()
+            serializer = FileUploadSerializer(data=data, many=True)
+            serializer.is_valid()
+            return Response(serializer.data)
+        data = FileUpload.objects.filter(user_id=request.user)
+        serializer = FileUploadSerializer(data=data, many=True)
+        serializer.is_valid()
+        return Response(serializer.data)
+
+    def post(self,request):
+        bank = request.data.pop('bank')
+        bank_obj = Bank.objects.get(name=bank[0])
+        data = request.data
+        data['bank_id'] = bank_obj.bank_id
+        data['user_id'] = request.user.id
+        serializer = FileUploadSerializer(data=data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        file = serializer.data['file']
+        id = serializer.data['file_id']
+        print(file,bank,id)
+        # test.delay("hi")
+        parseStatement(file,bank,id)
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class TransactionView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self,request,file_id=None):
+        if file_id:
+            file_obj = FileUpload.objects.get(file_id=file_id)
+            data = file_obj.transactions.filter(paid=False)
+            serializer = TransactionSerializer(data=data, many=True)
+            serializer.is_valid()
+            return Response(serializer.data)
+        data = Transaction.objects.all()
+        serializer = TransactionSerializer(data=data,many=True)
+        serializer.is_valid()
+        return Response(serializer.data)
+
+    def post(self,request):
+        serializer = TransactionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class TransactionDetailView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, transaction_id=None):
+        obj = Transaction.objects.get(transaction_id=transaction_id)
+        data = obj.transaction_details.all()
+        serializer = TransactionDetailSerializer(data=data, many=True)
+        serializer.is_valid()
+        return Response(serializer.data)
+
+    def post(self,request):
+        serializer = TransactionDetailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_201_CREATED)

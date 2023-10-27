@@ -165,7 +165,7 @@ class UserViewset(viewsets.ModelViewSet):
                 create_user.save()
                 print("", create_user)
                 print(create_user.email)
-                activation_link = f"{request.scheme}://{request.get_host()}/registration/activateuser/{create_user.activation_code}"
+                activation_link = f"{request.scheme}://{request.get_host()}/dev/registration/activateuser/{create_user.activation_code}"
                 Activation_Email.send_activation_email(create_user.name, create_user.email, activation_link)
                 print(create_user.email)
                 msg = "Congratulation!! Your registration is Successful! Activation link has been sent on your email. Please activate your account."
