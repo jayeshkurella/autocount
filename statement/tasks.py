@@ -1,7 +1,7 @@
 
 from statement.models import FileUpload,Transaction,Bank
 from django.conf import settings
-from statement.parser.Hdfc import Hdfc
+
 from statement.parser.Maharashtra import Maharashtra
 import os
 from pathlib import Path
