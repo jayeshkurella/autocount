@@ -167,7 +167,7 @@ def invoiceshortbycompanyid(request, comp_id):
         invoice = Invoice.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
-
+    print( invoiceshortbycompanySerializer(invoice, many=True).data)
     # Serialize the items and return the paginated response
     response['results'] = invoiceshortbycompanySerializer(invoice, many=True).data
     return Response(response)
@@ -343,6 +343,8 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
 
         all_invoice_items = invoice_data["invoice_items"]
         company_id = Company.objects.get(company_id=invoice_data["company_id"])
+
+        print(f"company ID is HERE ",company_id)
         cust_id = SalesCustomer.objects.get(
         customer_id=invoice_data["customer_id"])
         employee_id = invoice_data["emp_id"]
@@ -356,6 +358,8 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         if invoice_serializer.is_valid():
             invoice_id = invoice_serializer.save()
             invoice_id.attach_file = invoice_file_data
+            invoice_id.company_id = company_id
+            invoice_id.customer_id = cust_id
             invoice_id.save()
         else:
             return Response(invoice_serializer.errors)
@@ -372,7 +376,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 print("////////////////////////////////////////", invoice_id.From_is_converted)
                 invoice_id.From_convt_type = invoice_data['convt_type']
                 invoice_id.save() 
-                
+
                 print("OHHHHHHHHHHHHHHHHH")
                 
                 # Get estimate by converted id 

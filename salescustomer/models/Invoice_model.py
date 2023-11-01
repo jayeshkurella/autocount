@@ -80,5 +80,4 @@ class Invoice(BaseDateid):
         verbose_name_plural = 'Invoice'
         # ordering=('date')
 
-    def __str__(self):
-        return str(self.customer_id.customer_name)
+
