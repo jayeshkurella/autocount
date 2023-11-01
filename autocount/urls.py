@@ -33,6 +33,6 @@ urlpatterns = [
     path('report/', include('report.urls')),
     path('transaction/', include('transaction.urls')), 
     path('registration/', include('registration.urls')),
-    # path('statement/', include('statement.urls')),
+    path('statement/', include('statement.urls')),
  
 ]
