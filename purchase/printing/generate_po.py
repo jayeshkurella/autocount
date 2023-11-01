@@ -9,7 +9,7 @@ import pdfkit
 from pathlib import Path
 from django.shortcuts import render
 import datetime
-
+from django.conf import settings
 def po_data(po_response):
     po_response = po_response[0]
     po_response_fdasafd=[
@@ -579,7 +579,6 @@ def generate_po_pdf(data,output_path):
    # y.update(x)
     # and here y is passed as a parameter to the render function context=y
     html =  render(None, "core/po.html",x)
-    config = pdfkit.configuration(
-            wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.deb'))
+    config = pdfkit.configuration(wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.deb'))
     pdfkit.from_string(html.content.decode(), output_path, configuration=config)
     return output_path

@@ -16,7 +16,6 @@ class BankView(APIView):
 
     def get(self,request):
         data = Bank.objects.all()
-        test.delay("hi")
         serializer = BankSerializer(data=data, many=True)
         serializer.is_valid()
         return Response(serializer.data)
