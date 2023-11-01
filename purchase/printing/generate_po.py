@@ -580,6 +580,6 @@ def generate_po_pdf(data,output_path):
     # and here y is passed as a parameter to the render function context=y
     html =  render(None, "core/po.html",x)
     config = pdfkit.configuration(
-            wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))
+            wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.deb'))
     pdfkit.from_string(html.content.decode(), output_path, configuration=config)
     return output_path
