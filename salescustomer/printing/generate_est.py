@@ -4,7 +4,7 @@ from urllib import response
 from django.shortcuts import render
 from django.http import HttpResponse
 import os
-import pdfkit
+
 from pathlib import Path
 from collections import OrderedDict
 import datetime
@@ -331,10 +331,4 @@ def generate_estimate_pdf(data,output_path):
    # y.update(x)
     # and here y is passed as a parameter to the render function context=y
     html =  render(None, "core/estimate.html",x)
-    #print(a.content.decode())
-    #here data is stored in pdf 
-   # output_pdf = f"EST_{datetime.datetime.now().timestamp()}.pdf"
-    config = pdfkit.configuration(
-            wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))
-    pdfkit.from_string(html.content.decode(), output_path, configuration=config)
-    return output_path
+    return html

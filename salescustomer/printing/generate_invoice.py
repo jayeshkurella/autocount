@@ -5,7 +5,7 @@ from django.shortcuts import render
 from django.http import HttpResponse
 import os
 from pathlib import Path
-import pdfkit
+
 import datetime
 from django.conf import settings
 
@@ -867,12 +867,4 @@ def generate_invoice_pdf(data,output_path):
 
     # and here y is passed as a parameter to the render function context=y
     html = render(None, "core/invoice.html", y)
-    # print(a.content.decode())
-    # here data is stored in pdf
-    #html = pdfkit.from_string(a.content.decode(), "media/INV.pdf")
-    #return "media/INV.pdf"
-    config = pdfkit.configuration(
-        wkhtmltopdf=os.path.join(settings.BASED_DIR, r'wkhtmltox\bin\wkhtmltopdf'))
-    pdfkit.from_string(html.content.decode(), output_path, configuration=config)
-
-    return output_path
+    return html

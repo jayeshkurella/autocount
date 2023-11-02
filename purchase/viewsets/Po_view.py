@@ -302,16 +302,8 @@ def download_po_data(request, comp_id,po_id):
         company_id=comp_id,po_id=po_id).order_by('created_date')
     serializers = JoinPoItemSerializer(purchaseo, many=True)
     output_pdf=f"PO_{datetime.datetime.now().timestamp()}.pdf"
-    generate_po_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/purchase/Downloadpo/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-#return Response(response)
-    return Response(response)
+    html = generate_po_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    return html
 
 def download_po(request, file_name):
     file_path = f"media/{file_name}"

@@ -196,15 +196,19 @@ AWS_SECRET_ACCESS_KEY = 't7ja6kw6MbQyug+JpbRrYNG/OcqXXN6b4owm7Yqj'
 AWS_STORAGE_BUCKET_NAME = 'auto-count-bucket'
 AWS_S3_REGION_NAME = 'ap-south-1'  # e.g., 'us-east-1'
 
-DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+STATIC_LOCATION = 'static'
+AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
+STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{STATIC_LOCATION}/'
+STATICFILES_STORAGE = 'autocount.storage_backend.StaticStorage'
 
 # Optional: To serve static files from S3, set the following
-AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
+
 
 # Static files (CSS, JavaScript, etc.) settings
-STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/static/"
-STATICFILES_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+
 
 # Media files (user uploads) settings
-MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/media/"
+PUBLIC_MEDIA_LOCATION = 'media'
+MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{PUBLIC_MEDIA_LOCATION}/'
+DEFAULT_FILE_STORAGE = 'autocount.storage_backend.PublicMediaStorage'
 

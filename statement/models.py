@@ -20,13 +20,17 @@ class Bank(BaseDateid):
         return self.name
 
 
+def statement_path(instance, filename):
+    return f'statements/{filename}'
+
+
 class FileUpload(BaseDateid):
     file_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     bank_id = models.ForeignKey(Bank, on_delete=models.SET_NULL, null=True,related_name='statement_files')
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL,blank=True, null=True,related_name='company_files')
     branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL,blank=True, null=True)
     user_id = models.ForeignKey(user, on_delete=models.SET_NULL, null=True)
-    file = models.FileField()
+    file = models.FileField(upload_to=statement_path)
     parse = models.BooleanField(default=False)
     error = models.BooleanField(default=False)
     error_message = models.CharField(max_length=300,blank=True,null=True)

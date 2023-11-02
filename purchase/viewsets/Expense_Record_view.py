@@ -312,16 +312,8 @@ def download_exp_data(request, comp_id,er_id):
         company_id=comp_id,er_id=er_id)
     serializers = ExpenseRecordSerializer(er, many=True)#############
     output_pdf=f"EXP_{datetime.datetime.now().timestamp()}.pdf"
-    generate_expense_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/purchase/Downloadexp/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-#return Response(response)
-#     return Response(response)
+    html = generate_expense_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    return html
 
 
 

@@ -702,11 +702,11 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         df_accounts.fillna(0, inplace=True)
         #print(df_accounts)
         
-        df_accounts.to_excel(f"media/excel/{output_excel}")   
+        df_accounts.to_excel(f"media/reports/{output_excel}")
         output_path=os.path.join("media/excel",output_excel)
         if output_excel:
             http = 'https' if request.is_secure() else 'http'
-            excel_url = f'{http}://{request.get_host()}/report/Downloadexcel/{output_excel}'
+            excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
         else:
             excel_url = 'File Not found'
  
@@ -869,8 +869,8 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         
         output_pdf = "BS.pdf"   # f"BS_{datetime.datetime.now().timestamp()}.pdf"
         
-        print_balance_sheet(response_data=response, output_path=os.path.join("media", output_pdf))
-        response['pdf_url'] = f"{request.scheme}://{request.get_host()}/report/DownloadReport/{output_pdf}"
+        print_balance_sheet(response_data=response, output_path=os.path.join("media/reports", output_pdf))
+        response['pdf_url'] = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_pdf}'
         response = chnages_responc_gst(response)
         return Response(response)
     except COA.DoesNotExist:
@@ -989,8 +989,8 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
         }
         
         output_pdf = "PNL.pdf"   # f"BS_{datetime.datetime.now().timestamp()}.pdf"
-        print_pnl_sheet(response_data=response, output_path=os.path.join("media", output_pdf))
-        response['pdf_url'] = f"{request.scheme}://{request.get_host()}/report/DownloadReport/{output_pdf}"
+        print_pnl_sheet(response_data=response, output_path=os.path.join("media/reports", output_pdf))
+        response['pdf_url'] = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_pdf}'
 
         return Response(response)
     except COA.DoesNotExist:
@@ -1280,12 +1280,12 @@ def InvoiceExcelReport(request,comp_id,from_date,to_date):
     except KeyError:
             pass
     #Storing the path 
-    df.to_excel(f"media/excel/{output_excel}")   
+    df.to_excel(f"media/reports/{output_excel}")
     output_path=os.path.join("media/excel",output_excel)
     if output_excel:
         http = 'https' if request.is_secure() else 'http'
         #Download the excel report
-        excel_url = f'{http}://{request.get_host()}/report/Downloadexcel/{output_excel}'
+        excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
     else:
         excel_url = 'File Not found'
     return Response({'data':serializer.data,'url':excel_url,'status':200,})           
@@ -1318,11 +1318,11 @@ def PMRecieveExcelReport(request,comp_id,from_date,to_date):
     except KeyError:
         pass
     #path Storing in report
-    df.to_excel(f"media/excel/{output_excel}")
-    output_path=os.path.join("media/excel",output_excel)
+    df.to_excel(f"reports/{output_excel}")
+    # output_path=os.path.join("media/excel",output_excel)
     if output_excel:
         http = 'https' if request.is_secure() else 'http'
-        excel_url = f'{http}://{request.get_host()}/report/Downloadexcel/{output_excel}'
+        excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
         
     else:
         excel_url = 'File Not found'
@@ -1357,11 +1357,11 @@ def BillExcelReport(request,comp_id,from_date,to_date):
     except KeyError:
         pass
     #Store the path this path
-    df.to_excel(f"media/excel/{output_excel}")
+    df.to_excel(f"media/reports/{output_excel}")
     output_path=os.path.join("media/excel",output_excel)
     if output_excel:
         http = 'https' if request.is_secure() else 'http'
-        excel_url = f'{http}://{request.get_host()}/report/Downloadexcel/{output_excel}'
+        excel_url =f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
     else:
         excel_url = 'File Not found'
     return Response({'data':serializer.data,'url':excel_url,'status':200})  
@@ -1395,21 +1395,21 @@ def PMExcelReport(request,comp_id,from_date,to_date):
     except KeyError:
         pass
     #Store the Path in This Path
-    df.to_excel(f"media/excel/{output_excel}")
+    df.to_excel(f"media/reports/{output_excel}")
     #apply Function To use the excel download time splite the dictionary formated data
     #vendor_id saved customer name is data type dic
     output_path=os.path.join("media/excel",output_excel)
     #Download The report 
     if output_excel:
         http = 'https' if request.is_secure() else 'http'
-        excel_url = f'{http}://{request.get_host()}/report/Downloadexcel/{output_excel}'
+        excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
     else:
         excel_url = 'File Not found'
     return Response({'data':serializer.data,'url':excel_url,'status':200})  
 
 #Download Excel Pm this Function Call 
 def download_PM_Report_Excel(request, file_name):
-    file_path = f"media/excel/{file_name}"  
+    file_path = f"media/excel/{file_name}"
     response = FileResponse(open( file_path,'rb'),as_attachment=True)                            
     return response
 

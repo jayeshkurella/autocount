@@ -2,7 +2,7 @@ from importlib.resources import contents
 from multiprocessing import context
 from urllib import response
 import os
-import pdfkit
+
 from pathlib import Path
 from django.shortcuts import render
 from collections import OrderedDict
@@ -275,7 +275,4 @@ def generate_pr_pdf(data,output_path):
     #print(a.content.decode())
     #here data is stored in pdf 
     html =  render(None, "core/pr.html",x)
-    config = pdfkit.configuration(
-            wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))
-    pdfkit.from_string(html.content.decode(), output_path, configuration=config)
-    return output_path
+    return html

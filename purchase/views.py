@@ -207,23 +207,7 @@
 # # Download Bill by id
 
 
-# class BillFileDownloadListAPIView(generics.ListAPIView):
 
-#     def get(self, request, bill_id, format=None):
-#         queryset = Bill.objects.get(bill_id=bill_id)
-#         if queryset.attach_file:
-#             file_handle = queryset.attach_file.path
-#             if os.path.exists(file_handle):
-#                 document = open(file_handle, 'rb')
-#                 response = HttpResponse(FileWrapper(
-#                     document), content_type='application/msword')
-#                 response['Content-Disposition'] = 'attachment; filename="%s"' % queryset.attach_file.name
-#                 return response
-#             else:
-#                 return HttpResponse("File Not Found")
-#         else:
-#             return HttpResponse("No File Found")
-# #######################################################
 
 
 # class BillGeneratePdf(View):

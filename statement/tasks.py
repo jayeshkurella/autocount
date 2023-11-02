@@ -12,8 +12,8 @@ import traceback
 
 def parseStatement(*args):
     print(args)
-    file = args[0][1:]
-    filepath = os.path.join(Path(__file__).resolve().parent.parent,file)
+    file = args[0]
+    filepath = file
 
     bank = args[1]
     bank_obj = Bank.objects.get(name=bank[0])

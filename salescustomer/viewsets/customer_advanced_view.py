@@ -570,15 +570,9 @@ def download_customer_advanced_data(request, comp_id,ca_id):
     serializers =CustomerAdvancedSerializer(carecieved, many=True)
     print("```````````````````````````````````````````````33333333",serializers.data)
     output_pdf = f"PR_{datetime.datetime.now().timestamp()}.pdf"
-    generate_customer_advance_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
+    html = generate_customer_advance_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
     
-    if os.path.exists(os.path.join("media", output_pdf)):
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/salescustomer/Downloadpr/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
+    return html
 #return Response(response)
     return Response(response)
 

@@ -225,16 +225,8 @@ def download_pm_data(request, comp_id,pm_id):
         company_id=comp_id,pm_id=pm_id).order_by('created_date')
     serializers = paymentmadeshortbycompanySerializer(paymt, many=True)
     output_pdf=f"PM_{datetime.datetime.now().timestamp()}.pdf"
-    generate_payment_made_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/purchase/Downloadpm/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-#return Response(response)
-    return Response(response)
+    html = generate_payment_made_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    return html
 
 def download_pm(request, file_name):
     file_path = f"media/{file_name}"
@@ -416,7 +408,7 @@ class MultipleBill_Paid_At_onetime(viewsets.ModelViewSet):
         company_id = Company.objects.get(
                     company_id=paymentmade_data["company_id"])
             #From_Bank = COA.objects.get(coa_id=paymentmade_data["paid_through"])
-        From_Bank = COA.objects.get(company_id=company_id, account_subhead='Bank')
+        From_Bank = COA.objects.filter(company_id=company_id, account_subhead='Bank')[0]
         pmmast = MasterTransaction.objects.create(
                     L1detail_id=payment_id.pm_id,
                     L1detailstbl_name='Payment Made',

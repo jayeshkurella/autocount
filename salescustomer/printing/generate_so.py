@@ -2,7 +2,7 @@ from importlib.resources import contents
 from multiprocessing import context
 from urllib import response
 import os
-import pdfkit
+
 from pathlib import Path
 from django.shortcuts import render
 import datetime
@@ -463,7 +463,4 @@ def generate_so_pdf(data,output_path):
    # y.update(x)
     # and here y is passed as a parameter to the render function context=y
     html =  render(None, "core/so.html",x)
-    config = pdfkit.configuration(
-            wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))
-    pdfkit.from_string(html.content.decode(), output_path, configuration=config)
-    return output_path
+    return html

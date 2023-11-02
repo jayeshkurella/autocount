@@ -281,16 +281,8 @@ def download_cn_data(request, comp_id, cn_id):
     #serializer = invoiceshortbycompanySerializer(invoice, many=True)
     serializers = JoinCreditNoteItemSerializer(cn, many=True)
     output_pdf=f"CN_{datetime.datetime.now().timestamp()}.pdf"
-    generate_credit_note_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/salescustomer/Downloadcn/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-# return Response(response)
-    return Response(response)
+    html = generate_credit_note_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    return html
 
 
 def download_cn(request, file_name):

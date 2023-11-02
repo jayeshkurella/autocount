@@ -49,6 +49,7 @@ class FileUploadView(APIView):
         id = serializer.data['file_id']
         print(file,bank,id)
         # test.delay("hi")
+
         parseStatement(file,bank,id)
         return Response(status=status.HTTP_201_CREATED)
 

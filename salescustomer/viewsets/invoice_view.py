@@ -187,18 +187,8 @@ def download_inv(request, comp_id, invoice_id):
     serializers = JoinInvoiceAndInvoiceItemSerializer(invoice, many=True)
 
     output_pdf = f'INV_{datetime.datetime.now().timestamp()}.pdf'
-    generate_invoice_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-    
-    
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/salescustomer/Downloadinvoice/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-# return Response(response)
-    return Response(response)
+    html = generate_invoice_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    return html
 
 
 def download_invoice(request, file_name):

@@ -425,17 +425,10 @@ def download_vendor_advanced_data(request, comp_id,va_id):
     serializers =VendorAdvancedSerializer(varecieved, many=True)
     print("```````````````````````````````````````````````33333333",serializers.data)
     output_pdf = f"PR_{datetime.datetime.now().timestamp()}.pdf"
-    generate_vendor_advance_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
+    html = generate_vendor_advance_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
     
-    if os.path.exists(os.path.join("media", output_pdf)):
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/salescustomer/Downloadpr/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-#return Response(response)
-    return Response(response)
+    return html
+
 
 def download_va(request, file_name):
     file_path = f"media/{file_name}"           

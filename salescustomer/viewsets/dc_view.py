@@ -323,17 +323,9 @@ def download_dc_data(request, comp_id,dc_id):
         company_id=comp_id,dc_id=dc_id).order_by('created_date')
     serializers =JoinDcItemSerializer(dec, many=True)
     output_pdf=f'DC_{datetime.datetime.now().timestamp()}.pdf'
-    generate_dc_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    html = generate_dc_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
     
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/salescustomer/DownloadDC/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-#return Response(response)
-    return Response(response)
+    return html
 
 def download_dc(request, file_name):
     file_path = f"media/{file_name}"

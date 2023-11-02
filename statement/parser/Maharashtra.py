@@ -4,8 +4,8 @@ import pandas as pd
 
 from pprint import pprint
 from statement.models import Transaction
-
-
+import io
+import urllib3
 class Maharashtra(Base):
     DATE_FORMAT = "%d/%m/%Y"
 
@@ -13,8 +13,10 @@ class Maharashtra(Base):
         super().__init__()
         self.df_list = []
         self.frame = None
-
-        with pdfplumber.open(filepath) as pdf:
+        http = urllib3.PoolManager()
+        temp = io.BytesIO()
+        temp.write(http.request("GET", filepath).data)
+        with pdfplumber.open(temp) as pdf:
             first_page = pdf.pages[0]
             table = first_page.extract_tables()
             table = table[1][1:]

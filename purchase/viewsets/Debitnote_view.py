@@ -186,15 +186,9 @@ def download_dn_data(request, comp_id,dn_id):
     output_pdf=f"DN_{datetime.datetime.now().timestamp()}.pdf"
     serializers = JoinDebitNoteItemSerializer(dnnote, many=True)
     print("**************************",serializers.data)
-    generate_dn_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/purchase/Downloaddn/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-#return Response(response)
+    html = generate_dn_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    response = {"html_data": html, "filename": output_pdf}
+    # return Response(response)
     return Response(response)
 
 def download_dn(request, file_name):

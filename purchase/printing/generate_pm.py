@@ -1,6 +1,6 @@
 from importlib.resources import contents
 import os
-import pdfkit
+
 from pathlib import Path
 from django.shortcuts import render
 import datetime
@@ -287,7 +287,4 @@ def generate_payment_made_pdf(data,output_path):
     print("------------------------------------",x)
     
     html =  render(None, "core/pm.html",x)
-    config = pdfkit.configuration(
-            wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))
-    pdfkit.from_string(html.content.decode(), output_path, configuration=config)
-    return output_path
+    return html
