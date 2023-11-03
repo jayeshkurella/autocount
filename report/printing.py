@@ -166,7 +166,7 @@
 from datetime import date
 from multiprocessing import context
 from django.shortcuts import render
-import pdfkit
+
 import os
 from pathlib import Path
 
@@ -225,10 +225,4 @@ def print_balance_sheet(response_data, output_path):
                                                  'loss':response_data['profit_loss']['loss'],
                                               
                                                  'company': response_data['company']})
-    print("6666666666666666666666666666666666666",context)
-    
-    config = pdfkit.configuration(
-        wkhtmltopdf=os.path.join(Path(__file__).parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))
-    pdfkit.from_string(html.content.decode(), output_path, configuration=config)
-
-    return output_path
+    return html

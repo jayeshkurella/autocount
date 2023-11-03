@@ -869,10 +869,8 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         
         output_pdf = "BS.pdf"   # f"BS_{datetime.datetime.now().timestamp()}.pdf"
         
-        print_balance_sheet(response_data=response, output_path=os.path.join("media/reports", output_pdf))
-        response['pdf_url'] = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_pdf}'
-        response = chnages_responc_gst(response)
-        return Response(response)
+        html = print_balance_sheet(response_data=response, output_path=os.path.join("media/reports", output_pdf))
+        return html
     except COA.DoesNotExist:
         return Response("Transaction Not Avilable")
 
