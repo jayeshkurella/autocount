@@ -2,7 +2,7 @@ import datetime
 import string
 import random
 import bcrypt
-
+import requests
 from django.shortcuts import render
 from django.contrib import messages
 from django.shortcuts import redirect
@@ -18,7 +18,7 @@ from rest_framework.decorators import api_view
 from rest_framework.authtoken.models import Token
 from rest_framework.views import APIView
 from rest_framework.authentication import TokenAuthentication
-
+from rest_framework.authtoken.models import Token
 from .models import user, Role,Company_Users
 from .serializers import (UsersSerializer, UserLimitedSerializer, SignInSerializer, LoginSerializer, RoleSerializer,
                           PermissionsSerializer, GroupSerializer,Company_UsersSeializer)
@@ -163,6 +163,14 @@ class UserViewset(viewsets.ModelViewSet):
                     provider=user_data["provider"],
                 )
                 create_user.save()
+                token,created  = Token.objects.get_or_create(user=create_user)
+                url = f"https://0km91i3366.execute-api.ap-south-1.amazonaws.com/dev/user-creation/"
+                headers = {
+                    'Authorization': f'Token {token.key}'
+                }
+                data = {'username':user_data["email"],'email':create_user.email,'password':user_data["password"]}
+                r = requests.post(url,data=data,headers=headers)
+                print(f"ocr user created {r.status_code}")
                 print("", create_user)
                 print(create_user.email)
                 activation_link = f"{request.scheme}://{request.get_host()}/dev/registration/activateuser/{create_user.activation_code}"

@@ -1,5 +1,5 @@
 from django.shortcuts import render
-import pdfkit
+# import pdfkit
 import os
 from pathlib import Path
 
@@ -88,9 +88,5 @@ def print_pnl_sheet(response_data, output_path):
                                                  'loss':response_data['profit_loss']['loss'],
                                                  'company': response_data['company']})
 
-    config = pdfkit.configuration(
-        wkhtmltopdf=os.path.join(Path(__file__).parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))
-    pdfkit.from_string(html.content.decode(), output_path, configuration=config)
-
-    return output_path
+    return html
 

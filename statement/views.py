@@ -37,15 +37,16 @@ class FileUploadView(APIView):
         return Response(serializer.data)
 
     def post(self,request):
+        print(request.data)
         bank = request.data.pop('bank')
         bank_obj = Bank.objects.get(name=bank[0])
         data = request.data
         data['bank_id'] = bank_obj.bank_id
         data['user_id'] = request.user.id
+        file = data['file']
         serializer = FileUploadSerializer(data=data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        file = serializer.data['file']
         id = serializer.data['file_id']
         print(file,bank,id)
         # test.delay("hi")

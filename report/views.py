@@ -989,10 +989,8 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
         }
         
         output_pdf = "PNL.pdf"   # f"BS_{datetime.datetime.now().timestamp()}.pdf"
-        print_pnl_sheet(response_data=response, output_path=os.path.join("media/reports", output_pdf))
-        response['pdf_url'] = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_pdf}'
-
-        return Response(response)
+        html = print_pnl_sheet(response_data=response, output_path=os.path.join("media/reports", output_pdf))
+        return html
     except COA.DoesNotExist:
         return Response("Transaction Not Avilable")
 #endregion

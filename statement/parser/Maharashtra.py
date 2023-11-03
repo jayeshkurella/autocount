@@ -5,7 +5,7 @@ import pandas as pd
 from pprint import pprint
 from statement.models import Transaction
 import io
-import urllib3
+
 class Maharashtra(Base):
     DATE_FORMAT = "%d/%m/%Y"
 
@@ -13,9 +13,9 @@ class Maharashtra(Base):
         super().__init__()
         self.df_list = []
         self.frame = None
-        http = urllib3.PoolManager()
-        temp = io.BytesIO()
-        temp.write(http.request("GET", filepath).data)
+        # http = urllib3.PoolManager()
+        temp = io.BytesIO(filepath.read())
+        # temp.write(http.request("GET", filepath).data)
         with pdfplumber.open(temp) as pdf:
             first_page = pdf.pages[0]
             table = first_page.extract_tables()
@@ -33,6 +33,7 @@ class Maharashtra(Base):
             df.replace(to_replace='\n', value=' ', inplace=True, limit=None, regex=True, method='pad')
             self.df_list.append(df)
         self.frame = pd.concat(self.df_list)
+
     def get_parsed_frame(self, bank_obj=None, stat_bank_upl_obj=None):
 
         df1 = self.frame[self.frame['Date'].notna()]
@@ -67,7 +68,7 @@ class Maharashtra(Base):
                 startDate = date
             else:
                 endDate = date
-        print(rows_statements)
+        print("Successfully parsed statements")
         return rows_statements, startDate, endDate
 #         print("HERE")
 # from statement.parser.Maharashtra import Maharashtra
