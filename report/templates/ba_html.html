@@ -9,9 +9,7 @@
 </head>
 <style>
 
-  body{
-    font-family:Calibri;
-  }
+
 
   table, th, td {
       border: 1px solid black;
@@ -19,20 +17,29 @@
       border-collapse: collapse;
       table-layout: fixed ;
       width: 100%;
-      bottom_border: 1px solid white;
+        color:black;
 }
-
+th{
+  text-align:center;
+  font-weight: bold;
+  display:table-cell;
+}
+ul {
+    display: block;
+    list-style-type: disc;
+     margin-block-start: 0px;
+      margin-block-end: 0px;
+    margin-inline-start: 0px;
+    margin-inline-end: 0px;
+    padding-inline-start: 40px;
+}
 
 
 </style>
 
 <body>
 
-<div class="headings">
-    <h2 style="text-align: center;">{{company.0.company_id.company_name.title}}</h2>
-    <h2 style="text-align: center;">Balance Sheet</h2>
-    <h2 style="text-align: center;">As of Date:{% now "Y-m-d" as todays_date %}</h2>
-</div>
+
 
 
 <TABLE>
@@ -41,26 +48,28 @@
         <TH style="background-color: LightGray ;">{{category}}</TH>
         {% endfor %}
     </TR>
-
+    <TBODY style="background-color:white">
     <TR>
         {% for category, category_details in bill_items.items %}
-        <TD>
+        <TD style="vertical-align:top;padding:0.5rem;border-bottom:0px;">
             {% for acc_type, acc_type_details in category_details.items %}
-            <ul>
+            <ul >
                 <li>
-                    {{acc_type}}
-                    <ul>
+                    <b style="margin-left: 10px;">{{acc_type}}</b>
+                    <ul style="list-style-type: circle;">
                         {% for acc_head, acc_head_details in acc_type_details.items %}
-                        <li>{{acc_head}}
-                            <ul>
+                        <li>
+                            <b>{{acc_head}}</b>
+                            <ul style="list-style-type: square;">
                                 {% for acc_subhead, acc_subhead_details in acc_head_details.items %}
-                                <li>{{acc_subhead}}
+                                <li>
+                                    <b>{{acc_subhead}}</b>
                                     <ul>
                                         {% for account_name, account_name_details in acc_subhead_details.items %}
                                         <li>
                                             <div>
-                                                <span>{{account_name}}</span>
-                                                <span  style="float: right; padding-right: 10px;border-bottom: 1px solid white;">{{account_name_details}}</span>
+                                                <b>{{account_name}}</b>
+                                                <span  style="float: right; padding-right: 10px;">{{account_name_details}}</span>
                                             </div>
                                         </li>
                                         {% endfor %}
@@ -72,10 +81,10 @@
                         {% endfor %}
                         {% comment %} <li>
                             <!-- Access the total dictionary -->
-                            <span>TOTAL {{acc_type.upper}}</span>
+                            <b>TOTAL {{acc_type.upper}}</b>
                             {% with sum_key=acc_type|add:"_sum" %}
                             <!-- Access dictionary with a key -->
-                            <span style="float: right; padding-right: 10px">{{total_data|get_item:sum_key}}</span>
+                            <b style="float: right; padding-right: 10px">{{total_data|get_item:sum_key}}</b>
                             {% endwith %}
                         </li> {% endcomment %}
                     </ul>
@@ -85,27 +94,31 @@
         </TD>
         {% endfor %}
     </TR>
-    <TR>
-        <td>
-            <ul  style="margin-left: 5%;top-border:1px solid white;border-right: 1px solid right">
-                <li style="top-border:1px solid white;border-bottom: 1px solid white;"><b>Equity</b></li>
+    <TR style="border-top:0px">
+        <td style="padding:0.5rem;padding-top:0px;border-top:0px;">
+            <ul >
+                <li><b>Equity</b></li>
                 <ul style="margin-left: 8%">
                     {% if profit %}
-                        <li >Current Year Earnings<span style="margin-left: 60%">{{ profit }}</span></li>
+                    <li ><b>Current Year Earnings</b><span style="float: right; padding-right: 10px;">{{ profit }}</span></li>
          
                     {% endif  %}
                     {% if loss %}
-                        <li>Current Year Earnings<span style="margin-left: 60%">{{ loss}}</span></li>
+                    <li><b>Current Year Earnings</b><span style="float: right; padding-right: 10px;">{{ loss}}</span></li>
          
                     {% endif  %}
                 </ul>
             </ul>
         </td>
+        <td style="border-top:0px;">
+
+        </td>
     </TR>
     <TR>
-        <td><b>Liabilities Total</b> <b style="margin-left: 65%">{{Liabilities_Equity_sum}}</b></td>
-        <td><b>Assets Total</b> <b style="margin-left: 65%">{{Assets_sum}}</b></td>  
+        <td style="padding:0.75rem"><b>Liabilities Total</b> <b style="float: right; padding-right: 10px">{{Liabilities_Equity_sum}}</b></td>
+        <td style="padding:0.75rem"><b>Assets Total</b> <b style="float: right; padding-right: 10px">{{Assets_sum}}</b></td>
     </TR>
+    </TBODY>
 </TABLE>
 
 <p>**Amount is displayed in your base currency INR</p>
@@ -136,119 +149,3 @@
 
 
 
-
-
-
-{% comment %} <!DOCTYPE html>
-<html>
-
-<head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Horizontal Balance Sheet</title>
-</head>
-<style>
-
-  body{
-    font-family:Calibri;
-  }
-
-  table, th, td {
-      border: 1px solid black;
-    
-      border-collapse: collapse;
-      table-layout: fixed ;
-      width: 100%;
-      bottom_border: 1px solid white;
-}
-.bor{
-    border-top: 1px solid red;
-    border-right: 1px solid black;
-}
-
-
-
-</style>
-
-<body>
-
-<div class="headings">
-    <h2 style="text-align: center;">{{company.0.company_id.company_name.title}}</h2>
-    <h2 style="text-align: center;">Balance Sheet</h2>
-    <h2 style="text-align: center;">As of Date:{{current_date}}</h2>
-</div>
-
-
-<TABLE>
-    <TR>
-        {% for category, category_details in bill_items.items %}
-        <TH style="background-color: LightGray ;">{{category}}</TH>
-        {% endfor %}
-    </TR>
-
-    <TR>
-        {% for category, category_details in bill_items.items %}
-        <TD >
-            {% for acc_type, acc_type_details in category_details.items %}
-            <ul>
-                <li>
-                    {{acc_type}}
-                    <ul>
-                        {% for acc_head, acc_head_details in acc_type_details.items %}
-                        <li>{{acc_head}}
-                            <ul>
-                                {% for acc_subhead, acc_subhead_details in acc_head_details.items %}
-                                <li>{{acc_subhead}}
-                                    <ul>
-                                        {% for account_name, account_name_details in acc_subhead_details.items %}
-                                        <li>
-                                            <div>
-                                                <span>{{account_name}}</span>
-                                                <span  style="float: right; padding-right: 10px;border-top: 1px solid white;">{{account_name_details}}</span>
-                                            </div>
-                                        </li>
-                                        {% endfor %}
-                                    </ul>
-                                </li>
-                                {% endfor %}
-                            </ul>
-                        </li>
-                        {% endfor %}
-                        
-                    </ul>
-                </li>
-            </ul>
-            {% endfor %}
-        </TD>
-        {% endfor %}
-    </TR>
-    <TR class="bor" >
-        <td style="border-top:2px solid white">
-            <ul >
-                <li style=" " ><b>Equity</b></li>
-                <ul style="margin-left: 8%">
-                    {% if profit %}
-                        <li >Current Year Earnings<span style="margin-left: 60%">{{ profit |floatformat:2 }}</span></li>
-         
-                    {% endif  %}
-                    {% if loss %}
-                        <li>Current Year Earnings<span style="margin-left: 60%">{{ loss |floatformat:2}}</span></li>
-         
-                    {% endif  %}
-                </ul>
-            </ul>
-        </td>
-        <td style="border-top: 2px solid white">
-        </td>
-    </TR>
-    <TR  >
-        <td><b>Liabilities Total</b> <b style="margin-left: 40%">{{Liabilities_Equity_sum |floatformat:2}}</b></td>
-        <td><b>Assets Total</b> <b style="margin-left: 40%">{{Assets_sum}}</b></td>  
-    </TR>
-</TABLE>
-
-<p>**Amount is displayed in your base currency INR</p>
-</body>
-
-</html> {% endcomment %}
