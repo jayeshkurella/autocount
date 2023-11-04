@@ -702,7 +702,7 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         df_accounts.fillna(0, inplace=True)
         #print(df_accounts)
         
-        df_accounts.to_excel(f"media/reports/{output_excel}")
+        # df_accounts.to_excel(f"media/reports/{output_excel}")
         output_path=os.path.join("media/excel",output_excel)
         if output_excel:
             http = 'https' if request.is_secure() else 'http'
@@ -1268,23 +1268,25 @@ def InvoiceExcelReport(request,comp_id,from_date,to_date):
     serializer1=invoiceExcelReportSerializer(invoice,many=True)
     output_excel=f"inv_{datetime.datetime.now().timestamp()}.xlsx"
     df=pd.DataFrame(serializer1.data)
+    print(serializer.data)
+    print(serializer1.data)
     #apply Function To use the excel download time splite the dictionary formated data
     #customer_id saved customer name is data type dic
     try:
         df['customer_id']=df['customer_id'].apply(lambda x: x['customer_name'])
-        print(df['customer_id'])
-    except KeyError:
+        # print(df['customer_id'])
+    except Exception:
             pass
     #Storing the path 
-    df.to_excel(f"media/reports/{output_excel}")
-    output_path=os.path.join("media/excel",output_excel)
-    if output_excel:
-        http = 'https' if request.is_secure() else 'http'
-        #Download the excel report
-        excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
-    else:
-        excel_url = 'File Not found'
-    return Response({'data':serializer.data,'url':excel_url,'status':200,})           
+    # df.to_excel(f"media/reports/{output_excel}")
+    # output_path=os.path.join("media/excel",output_excel)
+    # if output_excel:
+    #     http = 'https' if request.is_secure() else 'http'
+    #     #Download the excel report
+    #     excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
+    # else:
+    #     excel_url = 'File Not found'
+    return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200,})
             
 #Download the Excel Invoice Report          
 def download_Inv_Report_Excel(request, file_name):
@@ -1309,20 +1311,23 @@ def PMRecieveExcelReport(request,comp_id,from_date,to_date):
     df=pd.DataFrame(serializer1.data)
     #apply Function To use the excel download time splite the dictionary formated data
     #customer_id saved customer name is data type dic
+    print(serializer.data)
     try:
         df['customer_id']=df['customer_id'].apply(lambda x: x['customer_name'])
     except KeyError:
         pass
     #path Storing in report
-    df.to_excel(f"reports/{output_excel}")
+    # df.to_excel(f"media/reports/{output_excel}")
+    # data = df.to_dict('records')
+    # return Response(data)
     # output_path=os.path.join("media/excel",output_excel)
-    if output_excel:
-        http = 'https' if request.is_secure() else 'http'
-        excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
-        
-    else:
-        excel_url = 'File Not found'
-    return Response({'data':serializer.data,'url':excel_url,'status':200})  
+    # if output_excel:
+    #     http = 'https' if request.is_secure() else 'http'
+    #     excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
+    #
+    # else:
+    #     excel_url = 'File Not found'
+    return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
 
 #Download in excel Payment Recived report
 def download_PR_Report_Excel(request, file_name):
@@ -1348,19 +1353,19 @@ def BillExcelReport(request,comp_id,from_date,to_date):
     df=pd.DataFrame(serializer1.data)
     #apply Function To use the excel download time splite the dictionary formated data
     #vendor_id saved customer name is data type dic
-    try:
-        df['vendor_id']=df['vendor_id'].apply(lambda x: x['vendor_name'])
-    except KeyError:
-        pass
-    #Store the path this path
-    df.to_excel(f"media/reports/{output_excel}")
-    output_path=os.path.join("media/excel",output_excel)
-    if output_excel:
-        http = 'https' if request.is_secure() else 'http'
-        excel_url =f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
-    else:
-        excel_url = 'File Not found'
-    return Response({'data':serializer.data,'url':excel_url,'status':200})  
+    # try:
+    #     df['vendor_id']=df['vendor_id'].apply(lambda x: x['vendor_name'])
+    # except KeyError:
+    #     pass
+    # #Store the path this path
+    # df.to_excel(f"media/reports/{output_excel}")
+    # output_path=os.path.join("media/excel",output_excel)
+    # if output_excel:
+    #     http = 'https' if request.is_secure() else 'http'
+    #     excel_url =f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
+    # else:
+    #     excel_url = 'File Not found'
+    return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
 
 #Download Bill excel report
 def download_Bill_Report_Excel(request, file_name):
@@ -1390,18 +1395,8 @@ def PMExcelReport(request,comp_id,from_date,to_date):
         df['vendor_id']=df['vendor_id'].apply(lambda x: x['vendor_name'])
     except KeyError:
         pass
-    #Store the Path in This Path
-    df.to_excel(f"media/reports/{output_excel}")
-    #apply Function To use the excel download time splite the dictionary formated data
-    #vendor_id saved customer name is data type dic
-    output_path=os.path.join("media/excel",output_excel)
-    #Download The report 
-    if output_excel:
-        http = 'https' if request.is_secure() else 'http'
-        excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
-    else:
-        excel_url = 'File Not found'
-    return Response({'data':serializer.data,'url':excel_url,'status':200})  
+
+    return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
 
 #Download Excel Pm this Function Call 
 def download_PM_Report_Excel(request, file_name):

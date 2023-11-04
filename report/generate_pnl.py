@@ -3,7 +3,7 @@ from django.shortcuts import render
 import os
 from pathlib import Path
 
-
+from datetime import datetime
 # def convert_profit_loss_response(input_response):
 #     unique_acc_type = {"Expenses": {}, "Income": {}}
 
@@ -80,12 +80,14 @@ def convert_profit_loss_response(input_response):
 
 
 def print_pnl_sheet(response_data, output_path):
+    current_date = str(datetime.now().strftime("%Y-%m-%d"))
     html = render(None, 'pnl_html.html', context={"bill_items": response_data['data'],
                                                  'total_data': response_data['total'], 
                                                  'Expenses_sum':response_data['total']['Expenses_sum'],
                                                  'Income_sum':response_data['total']['Income_sum'],
                                                  'profit':response_data['profit_loss']['profit'],
                                                  'loss':response_data['profit_loss']['loss'],
+                                                  'current_date':current_date,
                                                  'company': response_data['company']})
 
     return html

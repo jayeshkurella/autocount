@@ -140,7 +140,7 @@ def pm_data(pm_response):
         "city":pm_response['company_id']['city'],
         "gst_in":pm_response['company_id']['gstin'],
         "payment_serial":pm_response['payment_serial'],
-        "payment_date":datetime.datetime.strptime(pm_response['payment_date'], "%Y-%m-%d").date(),
+        "payment_date":datetime.datetime.strptime(pm_response['payment_date'], "%Y-%m-%d").date() if pm_response['payment_date'] else None,
         "payment_mode":pm_response['payment_mode'],
       #  "total":pm_response['total'],
        # "credit_remaining":pm_response['total'],

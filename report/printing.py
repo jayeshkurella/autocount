@@ -4,7 +4,7 @@
 # import pdfkit
 # import os
 # from pathlib import Path
-
+from datetime import datetime
 # #Balnce Sheet Responce Converting Section 
 # #Responce Convertig is the account type  wise 
 # #becasue Ui Requirements so change the responce
@@ -217,12 +217,14 @@ def convert_balance_sheet_response(input_response):
     
 from importlib.resources import contents   
 def print_balance_sheet(response_data, output_path):
+    current_date = str(datetime.now().strftime("%Y-%m-%d"))
     html = render(None, 'ba_html.html', context={"bill_items": response_data['data'],
                                                  'total_data': response_data['total'],
                                                  'Liabilities_Equity_sum':response_data['total']['Liabilities_Equity_sum'],
                                                  'Assets_sum':response_data['total']['Assets_sum'],
                                                  'profit':response_data['profit_loss']['profit'],
                                                  'loss':response_data['profit_loss']['loss'],
-                                              
+                                                  'current_date':current_date,
                                                  'company': response_data['company']})
+
     return html

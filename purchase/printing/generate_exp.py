@@ -233,7 +233,7 @@ def exp_data(exp_response):
             }
 ]  
     }  
-    ] 
+    ]
     contents={
              'expense_transactions': [dict(a) for a in exp_response['expense_transactions']],
             # "expense_date":exp_response['expense_transactions'][0]['er_id']['expense_date'],
@@ -485,6 +485,8 @@ def generate_expense_pdf(data,output_path):
     # first dict data give in y object
   #  y=invoice_data(data)
     # second dict data give in x object
+    print("-===============================================================")
+
     x=exp_data(data)
     print("{{{{{{{{{{{{{{{{{{{{{",x)
     # use update method to combine both dictionaries
