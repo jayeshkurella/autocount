@@ -111,8 +111,8 @@ class companyViewSet(viewsets.ModelViewSet):
     queryset = Company.objects.all()
     serializer_class = CompanySerializer
     pagination_class = StandardResultsSetPagination
-    # authentication_classes=[TokenAuthentication]
-    # permission_classes=[IsAuthenticated]
+    authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAuthenticated]
     
     def create(self, request, *args, **kwargs):
         
