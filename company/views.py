@@ -273,7 +273,7 @@ def companyDetail(request, pk):
 @permission_classes(( IsAuthenticated,))
 def AllCompanyNameDetails(request):
     # Get the company queryset and order it by the 'created_date' field in descending order
-    company = Company.objects.all().order_by('-created_date')   
+    company = Company.objects.filter(user=request.user).order_by('-created_date')
     serializer = AllCompanyNameSerializer(company, many=True)
     return Response(serializer.data)
 
