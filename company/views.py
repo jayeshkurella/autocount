@@ -121,7 +121,7 @@ class companyViewSet(viewsets.ModelViewSet):
         serializer = CompanySerializer(data=request.data)
         
         if serializer.is_valid():
-            company = serializer.save()
+            company = serializer.save(user=request.user)
             
             # Fetch the base Coa Data and Store COA table
             Base_COAS = BaseCOA.objects.all()

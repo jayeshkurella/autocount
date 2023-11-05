@@ -5,6 +5,7 @@ from django.utils.timezone import now
 import uuid
 from salescustomer.BaseModel import BaseDateid
 from purchase.models.Vendor_model import Vendor
+
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from coa.models import COA
 from item.models.tax_name_model import TaxName
@@ -19,7 +20,7 @@ class Item(BaseDateid):
     coa_id = models.ForeignKey(COA, on_delete=models.SET_NULL, null=True)
     tax_id = models.ForeignKey(TaxName, on_delete=models.SET_NULL, null=True)
     ref_no = models.CharField(max_length=50, default='null', blank=True, null=True)
-    # user_id = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+
     # role_id = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True)
     item_category = models.CharField(max_length=50, blank=True, null=True)
     name = models.CharField(max_length=100, default='null', blank=True, null=True)
