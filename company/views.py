@@ -249,11 +249,13 @@ class companyViewSet(viewsets.ModelViewSet):
 
 #this Section Code is Class return all the company data
 class companyList(generics.ListAPIView):
-    queryset = Company.objects.all().order_by('-created_date')  # Add order_by here
+  # Add order_by here
     serializer_class = CompanySerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
-    
+
+    def get_queryset(self):
+        return Company.objects.filter(user=self.request.user).order_by('-created_date')
     
     
 #Get the Specific Company Relted Data Return to Company Id Wise
