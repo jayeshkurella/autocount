@@ -96,12 +96,13 @@ ul {
     </TR>
     <tr style="border-top:0px">
         
-            {% if profit %}
-        <td><b>NET PROFIT/LOSS</b> <b style="margin-left: 65%;top-_border:1px solid white">{{ profit|floatformat:2}}</b></td>
-        {% endif  %}
-        <td><b>NET PROFIT/LOSS</b> <b style="margin-left: 65%">{{ loss|floatformat:2 }}</b></td>
+
+
         {% if loss %}
-        <td><b>NET PROFIT/LOSS</b> <b style="margin-left: 65%">{{ loss|floatformat:2 }}</b></td>
+        <td><b>NET LOSS</b> <b style="margin-left: 65%">{{ loss|floatformat:2 }}</b></td>
+        {% endif  %}
+                  {% if profit %}
+        <td><b>NET PROFIT</b> <b style="margin-left: 65%;top-_border:1px solid white">{{ profit|floatformat:2}}</b></td>
         {% endif  %}
       </tr>
 

@@ -727,7 +727,7 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         # print("Response",response)
         # print("Group BY",acc_groupby)
         for acc_type_object1 in acc_groupby:
-            if acc_type_object1['acc_type'] in ('Expenses','Income'):
+            if acc_type_object1['acc_type'] in ('Expenses','Income',):
                 acc_type_object1['debitcredit'] = get_sum_by_profit_loss_rule(acc_type_object1['debit'], acc_type_object1['credit'], acc_type_object1['acc_type'])
                 account_type_list1.append(acc_type_object1)
             else:
@@ -749,7 +749,7 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         # print("Account TYpe--- Head------SubHead----Debit----Credit")
         # print('@@@',acc_groupby)
         for acc_type_object in acc_groupby:
-            if acc_type_object['acc_type'] in ('Liabilities', 'Assets', 'Equity'):
+            if acc_type_object['acc_type'] in ('Liabilities', 'Equity','Assets'):
                 #print(acc_type_object['acc_type'],acc_type_object['acc_head'],acc_type_object['acc_subhead'],acc_type_object['debit'], acc_type_object['credit'])    
                 #herer we need to check for Positive and negative values
                 if acc_type_object['acc_type']=='Liabilities':
