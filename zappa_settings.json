@@ -13,6 +13,10 @@
         "project_name": "autocount",
         "runtime": "python3.9",
         "s3_bucket": "zappa-wq4ojdbon",
-
+        "layers": [
+            {
+                "arn": "arn:aws:lambda:ap-south-1:770693421928:layer:Klayers-p39-numpy:9"
+            }
+        ]
     }
 }
