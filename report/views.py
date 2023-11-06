@@ -12,11 +12,11 @@ from django.db.models import F
 
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
-
+from rest_framework.views import APIView
 from item.models.item_model import Item
 from item.models.stock_model import Stock
 from item.serializers.stock_serializers import StockSerializerWithRefID
-
+from rest_framework import status
 
 from purchase.serializers.Bill_Item_serializers import GSTReportsBillItemSerializer
 from purchase.serializers.Bill_serializers import GSTReportsONLYBillSerializer
@@ -50,7 +50,7 @@ from salescustomer.serializers.Credit_item_serializers import GSTReportsCnItemSe
 from salescustomer.serializers.Invoice_item_serializers import GSTReportsInvoiceItemSerializer
 from coa.models import COA
 from transaction.serializers import MasterTransactionSerializer
-from transaction.models import MasterTransaction
+from transaction.models import MasterTransaction,Ledger
 from company.models import Company
 from .printing import print_balance_sheet, convert_balance_sheet_response
 from .generate_pnl import print_pnl_sheet,convert_profit_loss_response
@@ -187,18 +187,7 @@ def getpurchaseordershortbycompanyid(request, comp_id):
     serializer = poshortbycompanySerializer(po, many=True)
     return Response(serializer.data)
 
-# get payable summary by company id
 
-
-# @api_view(['GET'])
-# def getpayablesummarybycompanyid(request, comp_id):
-#     #paysummary = Bill.objects.all()
-#     company = Company.objects.get(company_id=comp_id)
-#     paysummary = Bill.objects.filter(company_id=company)
-#     serializer = payablesummaryshortbycompanySerializer(paysummary, many=True)
-#     return Response(serializer.data)
-
-# get expense details by company id
 
 
 @api_view(['GET'])
@@ -292,378 +281,15 @@ def makeGrouBySubHead(acc_dict):
     #retvalue=[accountObject]
     return accountObject
 
-#Old Balnce sheeet Before test in Mohsin Sir and Nilesh Sir  Commited By Shubham 
+class BalanceSheetView(APIView):
 
-#region
-
-# Get Account Type Equity 
-# n_data=None
-# @api_view(['GET'])
-# @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
-# def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
-#     try:
-
-#         output_excel=f"rep_{datetime.datetime.now().timestamp()}.xlsx"
-#         transactions = MasterTransaction.objects.filter(
-#             trans_date__range=(from_date, to_date), company_id=comp_id)
-#         # gruop=transactions.aggregate(Sum('debit'),Sum('credit'))
-#         # print('""""""""""""""""""""',gruop)
-#         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
-#                           'from_acc_type', 'from_acc_subhead','from_acc_head','from_acc_name','debit', 'credit'))
-   
-#         df['amount'] = df['credit'] - df['debit']
-#         amount_total= df['amount'].sum()
-#         json_res = df.to_json(orient='columns')
-
-#         from_acc = df.groupby(['from_acc_type', 'from_acc_head', 'from_acc_subhead','from_acc_name',]).agg(
-#             {'credit': 'sum',}).reset_index()
-#         to_acc = df.groupby(['to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',]).agg(
-#             { 'debit': 'sum'}).reset_index()
-#         from_acc = from_acc.rename(columns={
-#                                    'from_acc_type': 'acc_type', 'from_acc_head': 'acc_head', 'from_acc_subhead': 'acc_subhead','from_acc_name':'account_name','debit':'debit'}, inplace=False)
-#         to_acc = to_acc.rename(columns={
-#                                'to_acc_type': 'acc_type', 'to_acc_head': 'acc_head', 'to_acc_subhead': 'acc_subhead','to_acc_name':'account_name','credit': 'credit'}, inplace=False)
-        
-#         df_accounts = pd.concat([from_acc, to_acc])
-#         df_accounts.fillna(0, inplace=True)
-#         print(df_accounts)
-        
-#         df_accounts.to_excel(f"media/excel/{output_excel}")   
-#         output_path=os.path.join("media/excel",output_excel)
-#         if output_excel:
-#             http = 'https' if request.is_secure() else 'http'
-#             excel_url = f'{http}://{request.get_host()}/report/Downloadexcel/{output_excel}'
-#         else:
-#             excel_url = 'File Not found'
-        
-
-#         # jsonRes = (df_accounts.to_json(orient='records'))
-
-        
-#         response = json.loads(df_accounts.to_json(orient='records'))
-#         #this list is used to balance sheat data
-#         account_type_list=[]
-#         #this list is used to profit and loss
-#         account_type_list1=[]
-#         total_dict = {}
-#         #pl dictionary data
-#         total_dict1={}
-#         # featch the data maseter transaction to profit and loss section data
-        
-        
-#         for acc_type_object1 in response:
-#             if acc_type_object1['acc_type'] in ('Expenses','Income'):
-#                 acc_type_object1['debitcredit'] = get_sum_by_profit_loss_rule(acc_type_object1['debit'], acc_type_object1['credit'], acc_type_object1['acc_type'])
-#                 account_type_list1.append(acc_type_object1)
-#             else:
-#                 continue
-#             # Calculate Total profit and loss
-#             valid_acc_types1 = ('Expenses','Income')
-#             for valid_acc_type1 in valid_acc_types1:
-#                 if acc_type_object1['acc_type'] == valid_acc_type1:
-#                     if f'{valid_acc_type1}_sum' not in total_dict1.keys():
-#                         total_dict1[f'{valid_acc_type1}_sum'] = 0 
-                        
-#                     total_dict1[f'{valid_acc_type1}_sum'] += acc_type_object1['debitcredit']
-#         #account type list Added the data of Liabilites Assets and Equity
-#         #and return the three Type
-#         for acc_type_object in response:
-#             if acc_type_object['acc_type'] in ('Liabilities', 'Assets', 'Equity'):
-                
-#                 #herer we need to check for Positive and negative values
-#                 if acc_type_object['acc_type']=='Liabilities':
-#                     if acc_type_object['credit'] >acc_type_object['debit']:
-#                         print("okk",acc_type_object['debit'], acc_type_object['credit'], acc_type_object['acc_type'])
-#                   #checking if Credit is greter so that we can positive Value
-                        
-#                         acc_type_object['debitcredit'] = get_sum_by_rule(acc_type_object['debit'], acc_type_object['credit'], acc_type_object['acc_type'])
-                        
-#                     else:
-                       
-#                         #it means ther is negative value in Liabilities in that case 
-#                         #make the account type as Asset
-#                         acc_type_object['acc_type']='Assets'
-#                         acc_type_object['debitcredit'] = get_sum_by_rule(acc_type_object['debit'], acc_type_object['credit'], acc_type_object['acc_type'])
-#                         print( acc_type_object['debitcredit'])
-#                 elif acc_type_object['acc_type']=='Assets':
-#                         if acc_type_object['debit'] >acc_type_object['credit']:
-#                         #checking if debit is greter so that we can positive Value
-#                             acc_type_object['debitcredit'] = get_sum_by_rule(acc_type_object['debit'], acc_type_object['credit'], acc_type_object['acc_type'])
-#                             print( acc_type_object['debitcredit'])
-#                         else:
-                            
-#                             #it means ther is negative value in Asset in that case 
-#                             #make the account type as Liabilities
-#                             acc_type_object['acc_type']='Liabilities'
-#                             acc_type_object['debitcredit'] = get_sum_by_rule(acc_type_object['debit'], acc_type_object['credit'], acc_type_object['acc_type'])
-                            
-#                 else:       
-#                     acc_type_object['debitcredit'] = get_sum_by_rule(acc_type_object['debit'], acc_type_object['credit'], acc_type_object['acc_type'])
-#                 account_type_list.append(acc_type_object)
-#             else:
-#                 continue
-    
-            
-            
-            
-            
-            
-            
-           
-#             # Calculate Total Balance Sheat
-#             valid_acc_types = ('Liabilities', 'Assets', 'Equity')
-            
-#             for valid_acc_type in valid_acc_types:
-#                 if acc_type_object['acc_type'] == valid_acc_type:
-#                     if f'{valid_acc_type}_sum' not in total_dict.keys():
-#                         total_dict[f'{valid_acc_type}_sum'] = 0
-                        
-                     
-#                     total_dict[f'{valid_acc_type}_sum'] += acc_type_object['debitcredit']
-                    
-            
-
-#         print('@#@#@',total_dict) 
-#         converted_response = convert_balance_sheet_response(input_response=account_type_list)
-#         converted_pl_response=convert_profit_loss_response(input_response=account_type_list1)
-#         serializer = MasterTransactionSerializer(transactions, many=True)
-#         n_data=serializer.data
-#         try:
-#             liabilities_sum = total_dict['Liabilities_sum']
-#         except KeyError:
-#             liabilities_sum = 0
-            
-#         try:
-#             Equity_sum = total_dict['Equity_sum']
-#         except KeyError:
-#             Equity_sum = 0
-            
-#         sum_labi_equity=liabilities_sum+Equity_sum
-       
-#         #this section is  profit and  loss 
-#         try:
-#             income_sum = total_dict1['Income_sum']
-#         except KeyError:
-#             income_sum = 0
-            
-#         try:
-#             expense_sum = total_dict1['Expenses_sum']
-#         except KeyError:
-#             expense_sum = 0
-            
-        
-#         profit_loss = income_sum - expense_sum
-#         if profit_loss >= 0:
-#             profit = profit_loss
-#             loss = None
-#         else:
-#             profit = None
-#             loss = profit_loss 
-#         if profit == None:
-#             total_dict['Liabilities_Equity_sum']=sum_labi_equity + loss
-#         else:
-#             total_dict['Liabilities_Equity_sum']=sum_labi_equity + profit
-        
-#         response = {
-#             # 'original_data': account_type_list
-#             'data': converted_response,
-#             'total': total_dict,
-#              'profit_loss':
-#                 {
-#                     'profit': profit,
-#                     'loss': loss
-#                 },
-#             'company': n_data,
-#             'report_url':excel_url,
-#             }
-        
-#         output_pdf = "BS.pdf"   # f"BS_{datetime.datetime.now().timestamp()}.pdf"
-        
-#         print_balance_sheet(response_data=response, output_path=os.path.join("media", output_pdf))
-#         response['pdf_url'] = f"{request.scheme}://{request.get_host()}/report/DownloadReport/{output_pdf}"
-#         response = chnages_responc_gst(response)
-#         return Response(response)
-#     except COA.DoesNotExist:
-#         return Response("Transaction Not Avilable")
-
-
-
-
-
-
-# def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
-#     try:
-
-
-#         transactions = MasterTransaction.objects.filter(
-#             trans_date__range=(from_date, to_date), company_id=comp_id)
-#         # gruop=transactions.aggregate(Sum('debit'),Sum('credit'))
-#         # print('""""""""""""""""""""',gruop)
-#         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
-#                           'from_acc_type', 'from_acc_subhead','from_acc_head','from_acc_name','debit', 'credit'))
-   
-#         df['amount'] = df['credit'] - df['debit']
-#         amount_total= df['amount'].sum()
-#         json_res = df.to_json(orient='columns')
-
-#         from_acc = df.groupby(['from_acc_type', 'from_acc_head', 'from_acc_subhead','from_acc_name',]).agg(
-#             {'credit': 'sum',}).reset_index()
-#         to_acc = df.groupby(['to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',]).agg(
-#             { 'debit': 'sum'}).reset_index()
-#         from_acc = from_acc.rename(columns={
-#                                    'from_acc_type': 'acc_type', 'from_acc_head': 'acc_head', 'from_acc_subhead': 'acc_subhead','from_acc_name':'account_name','debit':'debit'}, inplace=False)
-#         to_acc = to_acc.rename(columns={
-#                                'to_acc_type': 'acc_type', 'to_acc_head': 'acc_head', 'to_acc_subhead': 'acc_subhead','to_acc_name':'account_name','credit': 'credit'}, inplace=False)
-        
-#         df_accounts = pd.concat([from_acc, to_acc])
-#         df_accounts.fillna(0, inplace=True)
-#         print(df_accounts)
-
-#         # jsonRes = (df_accounts.to_json(orient='records'))
-
-        
-#         response = json.loads(df_accounts.to_json(orient='records'))
-#         #this list is used to balance sheat data
-#         account_type_list=[]        #this list is used to profit and loss
-#         account_type_list1=[]
-#         total_dict = {}
-#         #pl dictionary data
-#         total_dict1={}
-#         # featch the data maseter transaction to profit and loss section data
-#         for acc_type_object1 in response:
-#             if acc_type_object1['acc_type'] in ('Expenses','Income'):
-#                 acc_type_object1['debitcredit'] = get_sum_by_profit_loss_rule(acc_type_object1['debit'], acc_type_object1['credit'], acc_type_object1['acc_type'])
-#                 account_type_list1.append(acc_type_object1)
-#             else:
-#                 continue
-#             # Calculate Total profit and loss
-#             valid_acc_types1 = ('Expenses','Income')
-#             for valid_acc_type1 in valid_acc_types1:
-#                 if acc_type_object1['acc_type'] == valid_acc_type1:
-#                     if f'{valid_acc_type1}_sum' not in total_dict1.keys():
-#                         total_dict1[f'{valid_acc_type1}_sum'] = 0 
-                        
-#                     total_dict1[f'{valid_acc_type1}_sum'] += acc_type_object1['debitcredit']
-#         #account type list Added the data of Liabilites Assets and Equity
-#         #and return the three Type
-        
-#         for acc_type_object in response:
-#             if acc_type_object['acc_type'] in ('Liabilities', 'Assets', 'Equity'):
-#                 if acc_type_object['acc_type'] in ('Liabilities', 'Equity'):
-#                     if acc_type_object['credit'] > acc_type_object['debit']:
-#                         value =  acc_type_object['credit'] - acc_type_object['debit']
-#                         acc_type_object['debitcredit']=value
-#                     else:
-#                         L_value= acc_type_object['debit']-acc_type_object['credit']
-                        
-#                 elif acc_type_object['acc_type'] == 'Assets':
-#                     if acc_type_object['debit']>acc_type_object['credit']:
-#                         value = acc_type_object['debit'] - acc_type_object['credit']
-#                         acc_type_object['debitcredit']=value
-#                     else:
-#                         A_value= acc_type_object['credit']-acc_type_object['debit']
-#                 else:
-#                     raise Exception('Not a valid acc_type:',acc_type_object['acc_type'])
-                     
-#                 #acc_type_object['debitcredit'] = get_sum_by_rule(acc_type_object['debit'], acc_type_object['credit'], acc_type_object['acc_type'])                
-#                 account_type_list.append(acc_type_object)
-#             else:
-#                 continue
-    
-            
-#             # Calculate Total Balance Sheat
-#             valid_acc_types = ('Liabilities', 'Assets', 'Equity')
-#             for valid_acc_type in valid_acc_types:
-#                 if acc_type_object['acc_type'] == valid_acc_type:
-#                     if f'{valid_acc_type}_sum' not in total_dict.keys():
-#                         total_dict[f'{valid_acc_type}_sum'] = 0 
-#                     if acc_type_object['debitcredit'] is not None:    
-#                         total_dict[f'{valid_acc_type}_sum'] += acc_type_object['debitcredit']
-#                     else:
-#                         pass
-            
-#             if L_value is not None:
-#                 L_total=L_value
-#             else:
-#                 pass
-#             if A_value is not None:
-#                 A_total=A_value
-#             else:
-#                 pass
-#         print(account_type_list)
-#         converted_response = convert_balance_sheet_response(input_response=account_type_list)
-#         converted_pl_response=convert_profit_loss_response(input_response=account_type_list1)
-#         serializer = MasterTransactionSerializer(transactions, many=True)
-#         n_data=serializer.data
-#         try:
-#             liabilities_sum = total_dict['Liabilities_sum']
-#         except KeyError:
-#             liabilities_sum = 0
-            
-#         try:
-#             Equity_sum = total_dict['Equity_sum']
-#         except KeyError:
-#             Equity_sum = 0
-            
-#         sum_labi_equity=liabilities_sum+Equity_sum
-#         #this section is  profit and  loss 
-#         try:
-#             income_sum = total_dict1['Income_sum']
-#         except KeyError:
-#             income_sum = 0
-            
-#         try:
-#             expense_sum = total_dict1['Expenses_sum']
-#         except KeyError:
-#             expense_sum = 0
-            
-        
-#         profit_loss = income_sum - expense_sum
-#         if profit_loss >= 0:
-#             profit = profit_loss
-#             loss = None
-#         else:
-#             profit = None
-#             loss = profit_loss 
-#         if profit == None:
-#             total_dict['Liabilities_Equity_sum']=sum_labi_equity + loss
-#         else:
-#             total_dict['Liabilities_Equity_sum']=sum_labi_equity + profit
-        
-        
-        
-#         response = {
-#             # 'original_data': account_type_list
-#             'data': converted_response,
-#             'total': total_dict,
-#              'profit_loss':
-#                 {
-#                     'profit': profit,
-#                     'loss': loss
-#                 },
-#             'company': n_data,
-#             'l_total':A_total,
-#             'A_total':L_total
-            
-#             }
-        
-#         output_pdf = "BS.pdf"   # f"BS_{datetime.datetime.now().timestamp()}.pdf"
-#         print_balance_sheet(response_data=response, output_path=os.path.join("media", output_pdf))
-#         response['pdf_url'] = f"{request.scheme}://{request.get_host()}/report/DownloadReport/{output_pdf}"
-#         response = chnages_responc_gst(response)
-#         return Response(response)
-#     except COA.DoesNotExist:
-#         return Response("Transaction Not Avilable")
-
-# End Section Balance Sheat Section
-#endregion
-#Old Balncesheet End Section
-
-
-
-# After Check the Mohisin Sir and Nilesh Sir Code Changes 
-#Balance Sheet Section
+    def get(self,request, to_date, from_date, comp_id):
+        ledgers = Ledger.objects.filter(trans_date__range=(from_date, to_date), company_id=comp_id)
+        print(ledgers)
+        balance_sheet = {}
+        total_assets = 0
+        total_liability = 0
+        return Response(status=status.HTTP_200_OK)
 
 n_data=None
 @api_view(['GET'])

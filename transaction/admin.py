@@ -1,3 +1,3 @@
 from django.contrib import admin
-
-# Register your models here.
+from transaction.models import MasterTransaction
+admin.site.register([MasterTransaction])

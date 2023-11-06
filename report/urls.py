@@ -30,6 +30,7 @@ urlpatterns = [
     path('getexpensedetailsbycompanyid/<uuid:comp_id>/', views.ershortbycompanyid, name='getexpensedetailsbycompanyid'),
     #Balance Sheat  Deatils
     path('getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getbalancesheat_to_from_date),
+    path('getbalancesheat_range_date/<from_date>/<to_date>/<uuid:comp_id>/',BalanceSheetView.asview()),
 
     #path('getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.JournalBalance_Sheat),
     #path('journal_getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.JournalBalance_Sheat),
