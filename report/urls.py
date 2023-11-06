@@ -32,8 +32,6 @@ urlpatterns = [
     path('getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getbalancesheat_to_from_date),
     path('getbalancesheat_range_date/<from_date>/<to_date>/<uuid:comp_id>/',BalanceSheetView.as_view()),
 
-    #path('getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.JournalBalance_Sheat),
-    #path('journal_getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.JournalBalance_Sheat),
     path('getprofit_and_loss_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getprofit_loss_to_from_date),
 
     path('DownloadReport/<report_file>', views.download_a_report),
