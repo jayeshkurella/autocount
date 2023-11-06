@@ -289,6 +289,7 @@ class BalanceSheetView(APIView):
         balance_sheet = {}
         total_assets = 0
         total_liability = 0
+
         return Response(status=status.HTTP_200_OK)
 
 n_data=None
