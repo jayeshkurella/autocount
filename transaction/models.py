@@ -47,9 +47,11 @@ class MasterTransaction(BaseDateid):
     branch_id=models.ForeignKey(Branch,on_delete=models.SET_NULL,null=True)
     attach_file = models.FileField(default='null', blank=True, null=True)  
     class Meta:
-        verbose_name_plural = 'Master_Transaction'     
-    # def __str__(self):
-    #     return str (self.mast_id)
+        verbose_name_plural = 'Master_Transaction'
+        ordering = ['-created_date']
+
+    def __str__(self):
+        return f'{self.from_acc_name}=>{self.to_acc_name}'
 
 
 class Ledger(BaseDateid):
@@ -69,7 +71,7 @@ class Ledger(BaseDateid):
     company = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
 
     def __str__(self):
-        return f'{self.account}'
+        return f'{self.acc_name}'
 # #
 @receiver(post_save,sender=MasterTransaction)
 def reduce_from_account(sender, instance,created,*args,**kwargs):
@@ -82,7 +84,8 @@ def reduce_from_account(sender, instance,created,*args,**kwargs):
                 acc_subhead=instance.from_acc_subhead,
                 acc_name=instance.from_acc_name,
                 transaction=instance,
-                credit=instance.credit,
+                debit=instance.debit,
+
                 company=instance.company_id,
                 trans_date=instance.trans_date
             )
@@ -94,24 +97,13 @@ def reduce_from_account(sender, instance,created,*args,**kwargs):
                 acc_subhead=instance.from_acc_subhead,
                 acc_name=instance.from_acc_name,
                 transaction=instance,
-                debit=instance.debit,
+                credit=instance.credit,
                 company = instance.company_id,
                 trans_date=instance.trans_date
             )
 
         if instance.to_acc_type in ["Assets","Income","Expenses"]:
-            Ledger.objects.create(
-                account=instance.to_account,
-                acc_type=instance.to_acc_type,
-                acc_head=instance.to_acc_head,
-                acc_subhead=instance.to_acc_subhead,
-                acc_name=instance.to_acc_name,
-                transaction=instance,
-                debit=instance.debit,
-                company=instance.company_id,
-                trans_date=instance.trans_date
-            )
-        else:
+            print(f"{instance.to_acc_type} => for debit {instance.to_acc_name}")
             Ledger.objects.create(
                 account=instance.to_account,
                 acc_type=instance.to_acc_type,
@@ -120,6 +112,19 @@ def reduce_from_account(sender, instance,created,*args,**kwargs):
                 acc_name=instance.to_acc_name,
                 transaction=instance,
                 credit=instance.credit,
+                company=instance.company_id,
+                trans_date=instance.trans_date
+            )
+        else:
+            print(f"{instance.to_acc_type} => for credit")
+            Ledger.objects.create(
+                account=instance.to_account,
+                acc_type=instance.to_acc_type,
+                acc_head=instance.to_acc_head,
+                acc_subhead=instance.to_acc_subhead,
+                acc_name=instance.to_acc_name,
+                transaction=instance,
+                debit=instance.debit,
                 company=instance.company_id,
                 trans_date=instance.trans_date
             )

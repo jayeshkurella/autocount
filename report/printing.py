@@ -228,3 +228,7 @@ def print_balance_sheet(response_data, output_path):
                                                  'company': response_data['company']})
 
     return html
+
+def print_balance_sheet_v1(response_data):
+    html = render(None, 'ba_v1_html.html',response_data)
+    return html

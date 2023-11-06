@@ -52,7 +52,7 @@ from coa.models import COA
 from transaction.serializers import MasterTransactionSerializer
 from transaction.models import MasterTransaction,Ledger
 from company.models import Company
-from .printing import print_balance_sheet, convert_balance_sheet_response
+from .printing import print_balance_sheet,print_balance_sheet_v1, convert_balance_sheet_response
 from .generate_pnl import print_pnl_sheet,convert_profit_loss_response
 from .serializers import DaybookreportSerializer,CashbookreportSerializer,BankbookreportSerializer
 from rest_framework.authentication import TokenAuthentication
@@ -60,6 +60,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from django.http import HttpResponse
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models import Sum, F,FloatField
 # Create your views here.
 # cnshortbycompanyid
 
@@ -280,17 +281,47 @@ def makeGrouBySubHead(acc_dict):
     accountObject=accountObject.to_dict(orient='records')
     #retvalue=[accountObject]
     return accountObject
-
+import json
+from django.db.models.functions import Cast
+from django.db.models import Q
 class BalanceSheetView(APIView):
 
     def get(self,request, to_date, from_date, comp_id):
-        ledgers = Ledger.objects.filter(trans_date__range=(from_date, to_date), company_id=comp_id)
+        print(to_date,from_date)
+        ledgers = Ledger.objects.filter(Q(trans_date__range=(from_date, to_date))&(~Q(transaction__L1detailstbl_name='OpeningBalance'))&Q(company_id=comp_id))
         print(ledgers)
         balance_sheet = {}
         total_assets = 0
         total_liability = 0
+        sheet = ledgers.values('acc_type','acc_name','acc_head').annotate(
+            balance=Cast(Sum(F('credit') - F('debit')), output_field=FloatField())).filter(
+            credit__isnull=False,
+            debit__isnull=False
+        )
+        sheet1 = ledgers.values('acc_type', 'acc_name',
+                                 'acc_subhead').annotate(
+            balance1=Cast(Sum(F('credit') - F('debit')), output_field=FloatField())
+        ).filter(
+            credit__isnull=False,
+            debit__isnull=False
+        ).exclude(balance1=None)
+        total_assets = \
+            sheet.filter(acc_type__in=["Assets","Income","Expenses"]).aggregate(asset_total=Sum('balance'))[
+                'asset_total']
+        total_liability = \
+            sheet.exclude(acc_type__in=["Assets","Income","Expenses"]).aggregate(other_total=Sum('balance'))[
+                'other_total']
+        for each in sheet:
+            head = each['acc_name']
+            each['subheads'] = list(sheet1.filter(acc_name=head))
+        balance_sheet['records'] = list(sheet)
+        balance_sheet['total_asset'] = round(total_assets,2)
+        balance_sheet['total_liability'] = round(total_liability,2)
+        balance_sheet = json.dumps(balance_sheet, indent=4)
 
-        return Response(status=status.HTTP_200_OK)
+        print(balance_sheet)
+        # print(html)
+        return Response(balance_sheet)
 
 n_data=None
 @api_view(['GET'])
