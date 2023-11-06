@@ -13,6 +13,6 @@
         "project_name": "autocount",
         "runtime": "python3.9",
         "s3_bucket": "zappa-wq4ojdbon",
-        "pipCmdExtraArgs": ["--platform manylinux2014_x86_64", "--only-binary=:all:"]
+
     }
 }
