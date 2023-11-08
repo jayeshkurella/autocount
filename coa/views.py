@@ -361,10 +361,8 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
         transactions = request.data['ob_data']
 
         # Remove Opening Balance Adjus as its beign caluclated here
-        for transaction in transactions:
-            if transaction["account_name"] == "Opening Balance Adjustment":
-                transactions.remove(transaction)
-                break
+        MasterTransaction.objects.filter(L1detailstbl_name='OpeningBalance').delete()
+        OpeningBalance.objects.all().delete()
 
         # Fill this list with created opening balances and master trnsaction
         opening_balances = []

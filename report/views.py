@@ -338,6 +338,8 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         print("**************TRANSACTION IS*************",transactions)
         # gruop=transactions.aggregate(Sum('debit'),Sum('credit'))
         # print('""""""""""""""""""""',gruop)
+        if not transactions:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
                           'from_acc_type', 'from_acc_subhead','from_acc_head','from_acc_name','debit', 'credit'))
         print("***************************df",df)
