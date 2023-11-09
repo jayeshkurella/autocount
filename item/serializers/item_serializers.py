@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from item.models.item_model import Item
-
+from item.models.stock_model import getstock_on_hand
 #All the Item Are return by this Serializers and this 
 #serializer are used all information send Add Api
 class ItemSerializer(serializers.ModelSerializer):
@@ -14,9 +14,15 @@ class ShortItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
         fields = ['item_id','coa_id','name','item_description','opening_stock_rate','sales_account',
-        'opening_stock','unit','hsn_code','sac','exemption_reason','sale_price','cost_price','item_category']        
-        
-        
+        'opening_stock','unit','hsn_code','sac','exemption_reason','sale_price','cost_price','item_category','track_inventory']
+    def to_representation(self, instance):
+        # Call the parent `to_representation` method to get the default representation
+        data = super().to_representation(instance)
+        try:
+            data['stock_quantity'] = getstock_on_hand(instance.item_id)
+        except:
+            data['stock_quantity'] = 0
+        return data
 # serializer for get item short by company id with needed fields (v)
 class GetItemShortByCompanyIdSerializer(serializers.ModelSerializer):
     class Meta:

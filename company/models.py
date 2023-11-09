@@ -50,6 +50,8 @@ class Company(BaseDateid):
         db_table = "company"
         verbose_name_plural = 'company'
 
+    def __str__(self):
+        return self.company_name
     
 
 

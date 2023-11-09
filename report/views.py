@@ -60,7 +60,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from django.http import HttpResponse
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Sum, F,FloatField
+from django.db.models import Sum, F,FloatField,ExpressionWrapper
 # Create your views here.
 # cnshortbycompanyid
 
@@ -305,21 +305,31 @@ class BalanceSheetView(APIView):
             credit__isnull=False,
             debit__isnull=False
         ).exclude(balance1=None)
+        total_profit = sheet.filter(acc_type__in=["Income"]).aggregate(asset_total=Sum('balance'))['asset_total']
+        total_loss = sheet.filter(acc_type__in=["Expenses"]).aggregate(asset_total=Sum('balance'))['asset_total']
+        print(total_loss,total_profit)
         total_assets = \
-            sheet.filter(acc_type__in=["Assets","Income","Expenses"]).aggregate(asset_total=Sum('balance'))[
+            sheet.filter(acc_type__in=["Assets"]).aggregate(asset_total=Sum('balance'))[
                 'asset_total']
         total_liability = \
-            sheet.exclude(acc_type__in=["Assets","Income","Expenses"]).aggregate(other_total=Sum('balance'))[
+            sheet.filter(acc_type__in=["Equity","Liabilities"]).aggregate(other_total=Sum('balance'))[
                 'other_total']
         for each in sheet:
             head = each['acc_name']
             each['subheads'] = list(sheet1.filter(acc_name=head))
+        if total_profit is None:
+            total_profit = 0
+        if total_loss is None:
+            total_loss = 0
+
         balance_sheet['records'] = list(sheet)
         balance_sheet['total_asset'] = round(total_assets,2)
         balance_sheet['total_liability'] = round(total_liability,2)
-        balance_sheet = json.dumps(balance_sheet, indent=4)
+        balance_sheet['total_profit'] = round(total_profit,2)
+        balance_sheet['total_loss'] = round(total_loss,2)
+        balance_sheet = json.dumps(balance_sheet,indent=4)
 
-        print(balance_sheet)
+        print(balance_sheet,)
         # print(html)
         return Response(balance_sheet)
 
@@ -547,6 +557,7 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
 
         transactions = MasterTransaction.objects.filter(
             trans_date__range=(from_date, to_date), company_id=comp_id)
+
         # gruop=transactions.aggregate(Sum('debit'),Sum('credit'))
         # print('""""""""""""""""""""',gruop)
         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
@@ -592,7 +603,7 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
             # Calculate Total
             valid_acc_types = ('Expenses','Income')
             for valid_acc_type in valid_acc_types:
-                
+                print(acc_type_object['acc_type'])
                 if acc_type_object['acc_type'] == valid_acc_type:
                     if f'{valid_acc_type}_sum' not in total_dict.keys():
                         total_dict[f'{valid_acc_type}_sum'] = 0 
@@ -603,10 +614,12 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
 
         serializer = MasterTransactionSerializer(transactions, many=True)
         n_data=serializer.data
-        a=total_dict['Income_sum']
+        # a=total_dict['Income_sum']
         
         # Calculate proft and loss
-        
+        print(total_dict)
+        if len(total_dict) == 0:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
         try:
             income_sum = total_dict['Income_sum']
            

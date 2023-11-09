@@ -34,12 +34,14 @@ class Stock(BaseDateid):
     adjusted_value= models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     current_value= models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     class Meta:
-            verbose_name_plural = 'Stock'
+        verbose_name_plural = 'Stock'
+        ordering =['-created_date']
+
+    def __str__(self):
+        return self.item_name
     
 def getstock_on_hand(item_id):
     sum_stok_in=Stock.objects.filter(item_id=item_id).aggregate(Sum('stock_in'))
-    print(type(sum_stok_in.values()))
-    print('Yeee Stokin is herer',sum_stok_in)
-    sum_stok_out=Stock.objects.filter(item_id=item_id).aggregate(Sum('stock_out')) 
+    sum_stok_out=Stock.objects.filter(item_id=item_id).aggregate(Sum('stock_out'))
     stock_on_hand= sum_stok_in['stock_in__sum'] - sum_stok_out['stock_out__sum']
     return stock_on_hand
