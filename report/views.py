@@ -562,7 +562,7 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
         # print('""""""""""""""""""""',gruop)
         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
                           'from_acc_type', 'from_acc_subhead','from_acc_head','from_acc_name','debit', 'credit'))
-   
+        print(df)
         df['amount'] = df['credit'] - df['debit']
         amount_total= df['amount'].sum()
         json_res = df.to_json(orient='columns')
@@ -584,7 +584,7 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
 
 
         response = json.loads(df_accounts.to_json(orient='records'))
-
+        print(response)
         account_type_list=[]
         total_dict = {}
         #account type list Added the data of Liabilites Assets and Equity
@@ -609,7 +609,7 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
                         total_dict[f'{valid_acc_type}_sum'] = 0 
                         
                     total_dict[f'{valid_acc_type}_sum'] += acc_type_object['debitcredit']
-
+        print(total_dict)
         converted_response = convert_profit_loss_response(input_response=account_type_list)
 
         serializer = MasterTransactionSerializer(transactions, many=True)

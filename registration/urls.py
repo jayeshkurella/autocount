@@ -20,7 +20,8 @@ router.register('company_users', Company_UsersViewset,basename='Company_UsersVie
 router.register('User', validate_forgot_password.UserViewSet, basename='ForgotPasswordUser')
 
 urlpatterns = [
-    path('', include(router.urls)),   
+    path('', include(router.urls)),
+    path('verify-user/',VerifyView.as_view()),
     #path('admin/', admin.site.urls),  
     path('getRegisteredUsers/', userList.as_view()),#Vendor and contact get api url 
     #path('userupdatebyid/<uuid:pk>/', views.userupdate, name='updatebyid'),

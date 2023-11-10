@@ -29,7 +29,7 @@ from .Activation_Email import send_forgot_password_link
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from rest_framework import status
 # function for validate email
 # this function is used to call whether the email is already exist or not
 # checking the validate email
@@ -507,3 +507,11 @@ def getcompanyusersbyuser_id(request, id):
     queryset = Company_Users.objects.filter(User_id=id)
     serializer = Company_UsersSeializer(queryset, many=True)
     return Response(serializer.data)
+
+
+class VerifyView(APIView):
+    authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAuthenticated]
+
+    def get(self,request):
+        return Response(status=status.HTTP_200_OK)

@@ -362,9 +362,6 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                 
             print('inventory',coa)
             if track_inventory==True:
-                
-               
-                
                 stock_items=Stock.objects.create(
                     item_id=items['item_id'],
                     item_name=items["item_name"],
@@ -380,10 +377,6 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                     stage='Add Stages',
                     date=bill_data["bill_date"],               
                     company_id=comp_id)
-    
-            #This Section Is Stock Journal Transaction 
-            #Stock Charetd Account name is Inventory Assets
-                # if track_inventory == True:    
                 TO_COA = COA.objects.get(company_id=comp_id,account_name='Inventory Assets')
                 print('item rate',stock_items.rate)
                 print('item quantity',stock_items.quantity)
