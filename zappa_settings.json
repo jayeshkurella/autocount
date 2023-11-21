@@ -11,8 +11,8 @@
         "slim_handler": true,
         "delete_local_zip": false,
         "project_name": "autocount",
-        "runtime": "python3.9",
+        "runtime": "python3.8",
         "s3_bucket": "zappa-wq4ojdbon",
-        "layers": ["arn:aws:lambda:ap-south-1:770693421928:layer:Klayers-p39-numpy:9"]
+        "layers": ["arn:aws:lambda:ap-south-1:770693421928:layer:Klayers-p38-numpy:8"]
     }
 }
