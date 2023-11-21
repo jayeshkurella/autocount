@@ -25,7 +25,8 @@ class Bill_Item(BaseTaxAmount,BaseTaxTotal,BaseDateid):
     account_name = models.CharField(max_length=50, default='null', blank=True, null=True)
     taxamount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     coa_id = models.ForeignKey("coa.COA", on_delete=models.SET_NULL, null=True)
-
+    cess_rate = models.PositiveIntegerField(default=0, blank=True, null=True)
+    cess_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     # cgst_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     # sgst_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     # igst_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)

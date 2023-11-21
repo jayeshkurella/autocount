@@ -42,6 +42,7 @@ class Invoice(BaseDateid):
     cgst_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     sgst_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     igst_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
+    cess_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     sub_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     shipping_charges = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     shipping_tax_rate = models.PositiveIntegerField(default=0, blank=True, null=True)

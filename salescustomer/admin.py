@@ -5,5 +5,6 @@ from salescustomer.models.Recurringinvoice_model import RI
 from salescustomer.models.Invoice_model import Invoice
 from salescustomer.models.Pr_model import PR
 from salescustomer.models.Paymentmode_model import PaymentMode
+from salescustomer.models.Invoice_item_model import InvoiceItem
 
-admin.site.register([Estimate,EstimatedItem,RI,Invoice,PR,PaymentMode])
+admin.site.register([Estimate,EstimatedItem,RI,Invoice,PR,PaymentMode,InvoiceItem])

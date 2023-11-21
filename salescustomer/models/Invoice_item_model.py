@@ -26,6 +26,8 @@ class InvoiceItem(BaseDateid):
     cgst_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     sgst_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     igst_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
+    cess_rate = models.PositiveIntegerField(default=0, blank=True, null=True)
+    cess_amount = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     amount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     customer_id = models.ForeignKey("salescustomer.SalesCustomer", on_delete=models.SET_NULL, null=True)
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
