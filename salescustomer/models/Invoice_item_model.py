@@ -13,6 +13,7 @@ class InvoiceItem(BaseDateid):
     invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True,
                                    related_name='invoice_items')
     item_id = models.ForeignKey("item.Item", on_delete=models.SET_NULL, null=True)
+    discount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     coa_id = models.ForeignKey("coa.COA", on_delete=models.SET_NULL, null=True)
     est_id = models.ForeignKey("salescustomer.Estimate", on_delete=models.SET_NULL, null=True)
     item_name = models.CharField(max_length=50, blank=True, default='null', null=True)

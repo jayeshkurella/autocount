@@ -38,6 +38,7 @@ class Invoice(BaseDateid):
     total_quantity = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     discount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     entered_discount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    discount_type = models.CharField(max_length=50, blank=True, null=True)
     amount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     cgst_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     sgst_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
