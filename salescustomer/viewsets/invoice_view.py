@@ -474,7 +474,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             print('item is here$$$$$$$',item["coa_id"])
             coa=COA.objects.get(coa_id=item["coa_id"])
             print('coa_type',type(coa))
-            print(item["discount"],item)
+           
             # Created the debitnote items entries. for one debitnote many items to be created.
             invoice_items = InvoiceItem.objects.create(invoice_id=invoice_id,
                                                        item_id=Item.objects.get(
