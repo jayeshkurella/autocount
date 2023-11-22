@@ -171,7 +171,7 @@ def getitemshortpaginationbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Item.objects.count()
+        "count": Item.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination

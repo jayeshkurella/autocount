@@ -22,7 +22,7 @@ from rest_framework.authtoken.models import Token
 from .models import user, Role,Company_Users
 from .serializers import (UsersSerializer, UserLimitedSerializer, SignInSerializer, LoginSerializer, RoleSerializer,
                           PermissionsSerializer, GroupSerializer,Company_UsersSeializer)
-
+from django.contrib.auth import authenticate
 from registration import Activation_Email
 from company.models import Company
 from .Activation_Email import send_forgot_password_link
@@ -229,11 +229,14 @@ class signinViewset(viewsets.ViewSet):
                          #'Token': None,
                          "user_id": None,
                          "data":None}
-
+        print(user_data)
         try:
             # Get a user by its email
+
+            response_data['message'] = "Please check your password."
             Record = user.objects.get(email=user_data["email"])
-        except user.DoesNotExist:
+        except user.DoesNotExist :
+            # print(e)
             # Return response if user doesn't exists
             response_data['message'] = "User doesn't exists."
         else:
@@ -246,6 +249,7 @@ class signinViewset(viewsets.ViewSet):
                 # If activated, compare its password to see if it is a valid password
                 print("REACHED HERE")
                 input_password = user_data['password']
+
                 password_in_db = Record.password
 
                 # Check both plane and encrypted password
