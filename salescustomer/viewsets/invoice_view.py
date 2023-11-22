@@ -489,6 +489,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                                                        sgst_amount=item["sgst_amount"],
                                                        cgst_amount=item["cgst_amount"],
                                                        igst_amount=item["igst_amount"],
+                                                       discount=item["discount"],
                                                        # taxamount=item["taxamount"],
                                                        amount=item["amount"]
                                                        )
