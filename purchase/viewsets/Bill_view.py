@@ -339,6 +339,8 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                                                     sgst_amount=items["sgst_amount"],
                                                     igst_amount=items["igst_amount"],
                                                     discount=items["discount"],
+                                                    cess_rate=items['cess_rate'],
+                                                    cess_amount=items['cess_amount'],
                                                     amount=items["amount"])
             billed_items.save()
             print("bill_items1", billed_items, type(billed_items))

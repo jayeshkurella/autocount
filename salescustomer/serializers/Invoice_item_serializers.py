@@ -14,7 +14,9 @@ class InvoiceItemSerializer(serializers.ModelSerializer):
 class InvoiceItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = InvoiceItem
-        fields = ['invoice_id', 'invoiceitem_id', 'item_name', 'amount', 'quantity', 'rate', 'tax', 'taxamount',
+        fields = ['invoice_id',
+                  'cess_rate', 'cess_amount',
+                  'invoiceitem_id', 'item_name', 'amount', 'quantity', 'rate', 'tax', 'taxamount',
                   'tax_name', 'sgst_amount', 'cgst_amount', 'igst_amount','item_id','coa_id','discount']
         
         
