@@ -483,7 +483,9 @@ class BillitemsViewSet(viewsets.ModelViewSet):
         if float(bill_data['igst_total']) >0 or IGST_0:
             transaction_list.append(["Input IGST", "igst_total"],)            
         if float(bill_data['tcs_amount'])>0:
-            transaction_list.append(["TCS Receivable", "tcs_amount"],)     
+            transaction_list.append(["TCS Receivable", "tcs_amount"],)
+        if float(bill_data['cess_total']) > 0:
+            transaction_list.append(["Input CESS", "cess_total"], )
         for transaction in transaction_list:
             print(transaction)
             #List Of index added 0 is get Account_name
@@ -884,8 +886,9 @@ class BillUpdate3ViewSet(viewsets.ModelViewSet):
         if float(bill_data['igst_total']) >0 or IGST_0:
             transaction_list.append(["Input IGST", "igst_total"],)            
         if float(bill_data['tcs_amount'])>0:
-            transaction_list.append(["TCS Receivable", "tcs_amount"],)     
-        
+            transaction_list.append(["TCS Receivable", "tcs_amount"],)
+        if float(bill_data['cess_total']) > 0:
+            transaction_list.append(["Input CESS", "cess_total"], )
         acc_from_list=[]
         acc_to_list=[]
         for transaction in transaction_list:

@@ -694,6 +694,8 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Output SGST", "sgst_total"])
         if float(invoice_data['igst_total']) >0 or IGST_0:
             transaction_list.append(["Output IGST", "igst_total"],)
+        if float(invoice_data['cess_total']) > 0:
+            transaction_list.append(["Output CESS", "cess_total"], )
         for transaction in transaction_list:
             
             #List Of index added 0 is get Account_name
@@ -1181,6 +1183,8 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Output SGST", "sgst_total"])
         if float(invoice_data['igst_total']) >0 or IGST_0:
             transaction_list.append(["Output IGST", "igst_total"],)
+        if float(invoice_data['cess_total']) > 0:
+            transaction_list.append(["Output CESS", "cess_total"], )
         acc_from_list=[]
         acc_to_list=[]
         #Looping the Added Transaction List Chrat of Account 
@@ -1189,17 +1193,21 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
         for transaction in transaction_list:
             
             for account_transaction in [transaction[0]]:
+
                 acc_from_list.append(account_transaction)
                 if account_transaction is not None:
                     try:
                         #this Section is List Addded Charted Of account Updated                
-                        account_list=MasterTransaction.objects.get(from_acc_name=account_transaction,L1detail_id=invoice_id)
+                        account_list=MasterTransaction.objects.get(from_acc_name=account_transaction,L1detail_id=invoice_id.invoice_id)
                         account_list.credit=invoice_data[transaction[1]]
                         account_list.debit=invoice_data[transaction[1]]
                         account_list.save()
                        
-                        
+
                     except MasterTransaction.DoesNotExist:
+                        print(account_transaction,invoice_id,transaction[1])
+                        print(",..,..,.,.,.,.,.,.,")
+                        print("master transaction doesnt exists")
                         #List Are Addded New Chart of Account this Code Will be ecxecuted 
                         #Menas New transaction Are Created in Master Transaction Section
                             
