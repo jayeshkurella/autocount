@@ -855,9 +855,7 @@ class BillUpdate3ViewSet(viewsets.ModelViewSet):
                 GST_TAX=Zero_tax[0].get('selected_tax_name',{}).get('tax_name')
             else:
                 pass
-        except:AttributeError
-        
-            
+        except AttributeError:
         IGST_TAX=GST_TAX
         if GST_TAX=='GST0 [0%]':
             Both_Tax=GST_TAX   

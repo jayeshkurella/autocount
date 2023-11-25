@@ -1205,9 +1205,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
                        
 
                     except MasterTransaction.DoesNotExist:
-                        print(account_transaction,invoice_id,transaction[1])
-                        print(",..,..,.,.,.,.,.,.,")
-                        print("master transaction doesnt exists")
+
                         #List Are Addded New Chart of Account this Code Will be ecxecuted 
                         #Menas New transaction Are Created in Master Transaction Section
                             
