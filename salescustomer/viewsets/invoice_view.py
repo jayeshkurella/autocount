@@ -466,7 +466,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
         # Display data grouped by 'coa_id'
         if invoice_data['payment_status'] == "paid":
-            account_receivable = COA.objects.get(company_id=company_id, account_name="Cash in Hand")
+            account_receivable = COA.objects.get(company_id=company_id, account_name="Sales to Customer(Cash)")
         else:
             account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
 
