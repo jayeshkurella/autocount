@@ -8,8 +8,9 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import Permission
 from company.models import Company
 #from httplib2 import Response
-
-
+from datetime import date,timedelta
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 #Create your models here.
 
 #Create your models here.
@@ -128,32 +129,76 @@ class user(AbstractBaseUser,PermissionsMixin):
     def has_module_perms(self, app_label):
         return self.is_superuser
 
+PLAN_CHOICES = (
+    ("MONTHLY", "MONTHLY"),
+    ("3 MONTHS", "3 MONTHS"),
+    ("6 MONTHS", "6 MONTHS"),
+    ("YEARLY", "YEARLY")
+)
+
+PAYMENT_STATUS_CHOICES = (
+    ("APPROVED", "APPROVED"),
+    ("DECLINED", "DECLINED"),
+    ("PENDING", "PENDING"),
+
+)
 
 
+class Plan(models.Model):
+    name = models.CharField(max_length=50,default="Free Plan")
+    validity = models.IntegerField(default=0)
+    billing_cycle = models.CharField(max_length=200, blank=True, null=True, choices=PLAN_CHOICES)
+    price = models.FloatField(default=0)
+
+
+    def __str__(self):
+        return self.name
+
+class Service(models.Model):
+    name = models.CharField(max_length=50)
+    plan = models.ForeignKey(Plan,on_delete=models.SET_NULL, null=True,blank=True)
     
-    
-#Table for User Subscription
+
+
 class Subscribe(models.Model):
-    subscriber_id = models.UUIDField(primary_key=True, default = uuid.uuid4) 
-    full_name = models.CharField(max_length=250, blank=True, default='null', null=True)
-    mobile_no = models.CharField(max_length=15, blank=True, default='null', null=True)
-    email = models.EmailField(max_length=250, blank=True, default='null', null=True)
-    username = models.CharField(max_length=250, blank=True, default='null', null=True)    
-    is_subscribed = models.BooleanField(default=False)    
-    country = models.CharField(max_length=250, blank=True, default='null', null=True)  
-    user_id = models.ForeignKey(user, on_delete=models.SET_NULL, null=True)      
-    created_id = models.CharField(max_length=250, blank=True, default='null', null=True)
-    created_date = models.DateTimeField(auto_now_add=True)#add current time in minute to the database table
-    modified_id = models.CharField(max_length=250, blank=True, default='null', null=True)
-    modified_date = models.DateTimeField(auto_now=True)# it adds the time that is currently updated
-    deleted_id = models.CharField(max_length=250, blank=True, default='null', null=True)
-    deleted_date = models.DateTimeField(auto_now=True)
+    subscriber_id = models.UUIDField(primary_key=True, default = uuid.uuid4)
+    plan = models.ForeignKey(Plan, blank=True, null=True, on_delete=models.SET_NULL, related_name='plan_subscribe')
+    user = models.ForeignKey(user, on_delete=models.SET_NULL, null=True)
+    start_date = models.DateField(blank=True, null=True)
+    end_date = models.DateField(blank=True, null=True)
     
     class Meta:
         db_table = "Subscribe"
-        verbose_name_plural = 'subscribe'     
+        verbose_name_plural = 'subscribe'
+
     def __str__(self):
-        return self.username
+        return f"{self.user.email} {self.plan.name} valid till {self.end_date}"
+
+    def check_service_valid(self,service):
+        pass
+
+    def get_plan_subscribe(self):
+        today_date = date.today()
+        if self.start_date and self.end_date:
+            if self.start_date <= today_date <= self.end_date:
+                return True
+        return False
+
+class SubscriptionOrder(models.Model):
+    subscribe = models.ForeignKey(Subscribe,blank=True,null=True,on_delete=models.CASCADE)
+    payment_id = models.CharField(max_length=200,blank=True,null=True)
+    signature_id = models.CharField(max_length=200,blank=True,null=True)
+    order_id = models.CharField(max_length=200, null=False, blank=False)
+    status = models.CharField(max_length=200,default='PENDING',choices=PAYMENT_STATUS_CHOICES)
+    payment_method = models.CharField(max_length=200, null=True, blank=True)
+    currency = models.CharField(max_length=4,default="inr")
+    total_price = models.FloatField(default=0)
+    plan = models.ForeignKey(Plan, blank=True, null=True, on_delete=models.SET_NULL, related_name='plan_subscribe_order')
+
+
+    def get_end_date(self,paid_date):
+        days = self.plan.validity
+        return paid_date + timedelta(days=days)
 
 #Table for feedback
 class Feedback(models.Model):
@@ -202,6 +247,23 @@ class UserDetails(models.Model):
 class Company_Users(models.Model):
     User = models.ForeignKey(user, on_delete=models.SET_NULL, null=True)
     company = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)  
-    role = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True)  
+    role = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True)
+
     def __str__(self):
        return self.User
+
+
+
+@receiver(post_save, sender=user)
+def create_subscribe(sender, instance,created, **kwargs):
+    if created:
+        plan = Plan.objects.get(name='Free Plan')
+        start_date = date.today()
+        end_date = start_date + timedelta(days=plan.validity)
+        Subscribe.objects.create(
+            plan=plan,
+            start_date=start_date,
+            end_date=end_date,
+            user=instance
+
+        )
