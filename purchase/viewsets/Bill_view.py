@@ -455,8 +455,8 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                 pass
         except AttributeError:
             pass
-            
 
+        IGST_TAX = GST_TAX
         if GST_TAX=='GST0 [0%]':
             Both_Tax=GST_TAX   
         else:

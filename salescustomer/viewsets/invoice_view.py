@@ -502,7 +502,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             
         #This Section is Stock Main Section 
         #All The Value Save In Stock Table Section
-        #The Sales Stock Value To Be Decrease means Stock Out field be updated
+        #The Sales Stock Value To Be Decrease means Stock Out field be updatedIGST_TAX
             #Stock out last rate invoice stock journal all the claculation
             #depends on FIFO Method last rate 
             item_value=Item.objects.get(item_id=item["item_id"])
