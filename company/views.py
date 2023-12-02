@@ -115,8 +115,8 @@ class companyViewSet(viewsets.ModelViewSet):
     permission_classes=[IsAuthenticated]
     
     def create(self, request, *args, **kwargs):
-        
-        # company Data Serialize
+        if Company.objects.filter(user=request.user).count() > 0:
+            return Response({"message":"Company Already created"},status=400)# company Data Serialize
         is_copied_coa = request.data.get("is_copied_coa", False)  # Use get() to handle missing key gracefully
         serializer = CompanySerializer(data=request.data)
         

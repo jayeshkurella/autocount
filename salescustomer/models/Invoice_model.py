@@ -2,7 +2,8 @@ import uuid
 
 from django.db import models
 from django.utils.timezone import now
-
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from company.models import Company, Branch,Company_Year
 # from item.models import Item
 from salescustomer.BaseModel import BaseDateid, BaseTaxAmount
@@ -79,8 +80,16 @@ class Invoice(BaseDateid):
     From_convt_ref_no = models.CharField(max_length=50, blank=True, default='null', null=True)
     From_is_converted = models.BooleanField(default=False)
     class Meta:
-        ordering = ('-due_date',)
+        ordering = ('-invoice_date',)
         verbose_name_plural = 'Invoice'
         # ordering=('date')
 
 
+# @receiver(post_save, sender=Invoice)
+# def subscribe_user(sender,created, instance, **kwargs):
+#     if created:
+#         if instance.invoice_serial:
+#             pass
+#         else:
+
+        # instance.copa

@@ -571,7 +571,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                 coa_amount_dict[bill_item['coa_id']
                                 ] = bill_item['amount']
             else:
-                coa_amount_dict[bill_item['coa_id']] = coa_amount_dict[bill_item['coa_id']] + bill_item['amount']
+                coa_amount_dict[bill_item['coa_id']] = float(coa_amount_dict[bill_item['coa_id']]) + float(bill_item['amount'])
 
         # Loop through each unique coa_id
         for coa_id, amount in coa_amount_dict.items():

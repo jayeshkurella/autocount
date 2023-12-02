@@ -339,12 +339,20 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         invoice_serializer = InvoiceSerializer(data=invoice_data)
         if invoice_serializer.is_valid():
             invoice_id = invoice_serializer.save()
+
             invoice_id.attach_file = invoice_file_data
             invoice_id.company_id = company_id
             invoice_id.customer_id = cust_id
             invoice_id.save()
+            sequence = invoice_id.company_id.invoice_sequence
+            invoice_no = sequence
+            invoice_id.invoice_serial = invoice_no
+            invoice_id.save()
+            invoice_id.company_id.invoice_sequence = sequence + 1
+            invoice_id.company_id.save()
         else:
             return Response(invoice_serializer.errors)
+        print(invoice_serializer.data)
         # check if the is_convertwd is true    
         if invoice_id.is_converted == True:
             if invoice_id.From_convt_type == "Estimate to Invoice":
@@ -890,8 +898,11 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
         invoice_data=request.data
         invoice = Invoice.objects.get(invoice_id=pk)
         comp_id = Company.objects.get(company_id=invoice_data["company_id"])
-        cust_id = SalesCustomer.objects.get(
-            customer_id=invoice_data["customer_id"])
+        try:
+            cust_id = SalesCustomer.objects.get(
+                customer_id=invoice_data["customer_id"])
+        except:
+            cust_id=None
         
         #account receivable varibale are declaret the chart of account of to side from item and taxation Section 
         #and Discount time this chartof Account is From Side

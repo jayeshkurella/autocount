@@ -46,6 +46,8 @@ class Company(BaseDateid):
     is_new_company = models.BooleanField(default=False, null=True)
     is_copied_coa = models.BooleanField(default=False, null=True)
     financial_year=models.CharField(max_length=50, blank=True, default=False, null=True)
+    invoice_sequence = models.BigIntegerField(default=1)
+
     class Meta:
         db_table = "company"
         verbose_name_plural = 'company'
