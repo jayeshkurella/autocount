@@ -59,7 +59,7 @@ class UserViewSet(viewsets.ViewSet):
                         data[
                             'reset_password_link'] = f"{server_address}/users/User/{username}/ResetPassword/{pass_reset_secret_key}/"
 
-                        return HttpResponseRedirect(f'https://products.coderize.in/dev/fruitly/forgotpassword?reset_password_link={data["reset_password_link"]}')
+                        return HttpResponseRedirect(f'https://products.coderize.in/fruitly/forgotpassword?reset_password_link={data["reset_password_link"]}')
 
         return HttpResponse(message)
         # return Response({'message': message,
