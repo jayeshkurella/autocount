@@ -164,7 +164,7 @@ class UserViewset(viewsets.ModelViewSet):
                 )
                 create_user.save()
                 token,created  = Token.objects.get_or_create(user=create_user)
-                url = f"https://0km91i3366.execute-api.ap-south-1.amazonaws.com/dev/user-creation/"
+                url = f"https://0km91i3366.execute-api.ap-south-1.amazonaws.com/user-creation/"
                 headers = {
                     'Authorization': f'Token {token.key}'
                 }
@@ -173,7 +173,7 @@ class UserViewset(viewsets.ModelViewSet):
                 print(f"ocr user created {r.status_code}")
                 print("", create_user)
                 print(create_user.email)
-                activation_link = f"{request.scheme}://{request.get_host()}/dev/registration/activateuser/{create_user.activation_code}"
+                activation_link = f"{request.scheme}://{request.get_host()}/registration/activateuser/{create_user.activation_code}"
                 Activation_Email.send_activation_email(create_user.name, create_user.email, activation_link)
                 print(create_user.email)
                 msg = "Congratulation!! Your registration is Successful! Activation link has been sent on your email. Please activate your account."
