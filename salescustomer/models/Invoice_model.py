@@ -14,7 +14,8 @@ class Invoice(BaseDateid):
     invoice_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     so_id = models.ForeignKey(SO, on_delete=models.SET_NULL, null=True)
     customer_id = models.ForeignKey("salescustomer.SalesCustomer", on_delete=models.SET_NULL, null=True,
-                                    related_name='customer_invoices')
+                                    related_name='customer_invoices',blank=True)
+    customer_name = models.CharField(max_length=50, blank=True, default='null', null=True)
     emp_id = models.ForeignKey("salescustomer.Employee", on_delete=models.SET_NULL, null=True)
     est_id = models.ForeignKey("salescustomer.Estimate", on_delete=models.SET_NULL, null=True)
     item_id = models.ForeignKey("item.Item", on_delete=models.SET_NULL, null=True)

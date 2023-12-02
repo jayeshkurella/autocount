@@ -324,8 +324,11 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         company_id = Company.objects.get(company_id=invoice_data["company_id"])
 
         print(f"company ID is HERE ",company_id)
-        cust_id = SalesCustomer.objects.get(
-        customer_id=invoice_data["customer_id"])
+        try:
+            cust_id = SalesCustomer.objects.get(
+            customer_id=invoice_data["customer_id"])
+        except:
+            cust_id = None
         employee_id = invoice_data["emp_id"]
         if employee_id is not None:
             employee_id = Employee.objects.get(emp_id=employee_id)
