@@ -83,7 +83,8 @@ class Invoice(BaseDateid):
         ordering = ('-invoice_date',)
         verbose_name_plural = 'Invoice'
         # ordering=('date')
-
+    def __str__(self):
+        return self.invoice_serial
 
 # @receiver(post_save, sender=Invoice)
 # def subscribe_user(sender,created, instance, **kwargs):
