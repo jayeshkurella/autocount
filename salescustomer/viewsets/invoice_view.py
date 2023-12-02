@@ -1324,7 +1324,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
                                 ] = invoice_item['amount']
             else:
                 coa_amount_dict[invoice_item['coa_id']
-                                ] = coa_amount_dict[invoice_item['coa_id']] + invoice_item['amount']
+                                ] = float(coa_amount_dict[invoice_item['coa_id']]) + float(invoice_item['amount'])
             
         print('coa_amount_dict', coa_amount_dict)
         item_transaction_list = []
