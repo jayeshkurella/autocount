@@ -7,8 +7,11 @@ from statement.serializers import *
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from statement.tasks import parseStatement
+import threading
 # Create your views here.
 
+def background_task(file, bank, id):
+    parseStatement(file, bank, id)
 
 class BankView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -50,9 +53,10 @@ class FileUploadView(APIView):
         id = serializer.data['file_id']
         print(file,bank,id)
         # test.delay("hi")
-
-        parseStatement(file,bank,id)
-        return Response(status=status.HTTP_201_CREATED)
+        parseStatement(file, bank, id)
+        # thread = threading.Thread(target=background_task,args=(file,bank,id))
+        # thread.start()
+        return Response({"message":"successful parsed"},status=status.HTTP_201_CREATED)
 
 
 class TransactionView(APIView):

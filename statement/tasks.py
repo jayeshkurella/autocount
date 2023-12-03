@@ -4,6 +4,7 @@ from django.conf import settings
 
 from statement.parser.Maharashtra import Maharashtra
 from statement.parser.Hdfc import  Hdfc
+from statement.parser.icici import Icici
 import os
 from pathlib import Path
 import traceback
@@ -26,6 +27,7 @@ def parseStatement(*args):
         msg = Transaction.objects.bulk_create(rows_statements)
         print(msg)
     except Exception as e:
+        traceback.print_exc()
         print(e)
-        traceback.format_exc()
+
     return "Done"

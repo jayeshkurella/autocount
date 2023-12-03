@@ -43,7 +43,7 @@ class Transaction(BaseDateid):
     file_id = models.ForeignKey(FileUpload, on_delete=models.SET_NULL,blank=True, null=True,related_name='transactions')
     date=models.DateField(blank=True,null=True)
     description = models.CharField(max_length=300,blank=True,null=True)
-    reference = models.CharField(max_length=50,blank=True,null=True)
+    reference = models.CharField(max_length=100,blank=True,null=True)
     credit = models.FloatField(default=0)
     debit = models.FloatField(default=0)
     balance = models.FloatField(default=0)
