@@ -12,6 +12,11 @@ class FileUploadSerializer(serializers.ModelSerializer):
     class Meta:
         model = FileUpload
         fields = '__all__'
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['bank_id'] = {"bank_name":instance.bank_id.name}
+        return representation
 
 class TransactionSerializer(serializers.ModelSerializer):
     class Meta:
