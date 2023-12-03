@@ -28,16 +28,18 @@ class FileUploadView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    def get(self,request):
+    def get(self,request,company_id):
         if request.user.is_admin:
             data = FileUpload.objects.all()
             serializer = FileUploadSerializer(data=data, many=True)
             serializer.is_valid()
             return Response(serializer.data)
-        data = FileUpload.objects.filter(user_id=request.user)
-        serializer = FileUploadSerializer(data=data, many=True)
-        serializer.is_valid()
-        return Response(serializer.data)
+        if company_id:
+            data = FileUpload.objects.filter(user_id=request.user,company_id=company_id)
+            serializer = FileUploadSerializer(data=data, many=True)
+            serializer.is_valid()
+            return Response(serializer.data)
+        return Response(status=400)
 
     def post(self,request):
         print(request.data)
