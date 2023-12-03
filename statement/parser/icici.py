@@ -8,8 +8,8 @@ import io
 class Icici(Base):
     DATE_FORMAT = "%d/%m/%Y"
 
-    def __init__(self, filepath):
-        super().__init__()
+    def __init__(self, filepath,company_id):
+        super().__init__(company_id)
         self.df_list = []
         self.frame = None
         # http = urllib3.PoolManager()

@@ -8,8 +8,8 @@ import tabula
 class Hdfc(Base):
     DATE_FORMAT = "%d/%m/%y"
 
-    def __init__(self,filepath):
-        super().__init__()
+    def __init__(self,filepath,company_id):
+        super().__init__(company_id)
         try:
             self.df_list = tabula.read_pdf(filepath, stream=True, guess=True, pages='all',
                                       multiple_tables=True,

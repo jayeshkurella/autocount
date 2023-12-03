@@ -6,8 +6,8 @@ import traceback
 class Base:
     GLOBAL_DATE_FORMAT = "%Y-%m-%d"
 
-    def __init__(self):
-        objs = FileUpload.objects.filter(bank_id__name=self.__class__.__name__)
+    def __init__(self,company_id):
+        objs = FileUpload.objects.filter(company_id=company_id,bank_id__name=self.__class__.__name__)
         self.ranges = []
         for each in objs:
             if each.start_date and each.end_date:
