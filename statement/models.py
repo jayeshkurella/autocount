@@ -56,9 +56,9 @@ class TransactionDetail(BaseDateid):
     amount = models.FloatField(default=0)
     bill_id = models.ManyToManyField(Bill,blank=True,related_name='bill_transaction')
     invoice_id = models.ManyToManyField(Invoice,blank=True,related_name='invoice_transaction')
-    purchase_id = models.ForeignKey(PaymentMade, on_delete=models.SET_NULL,blank=True, null=True,related_name='purchase_transaction')
-    voucher_id = models.ForeignKey(ManualJournal, on_delete=models.SET_NULL,blank=True,null=True,related_name='voucher_transaction')
-    payment_id = models.ForeignKey(PR,on_delete=models.SET_NULL,blank=True, null=True,related_name='payment_transaction')
+    purchase_id = models.ManyToManyField(PaymentMade,blank=True, null=True,related_name='purchase_transactions')
+    voucher_id = models.ManyToManyField(ManualJournal,blank=True,null=True,related_name='voucher_transactions')
+    payment_id = models.ManyToManyField(PR,blank=True, null=True,related_name='payment_transactions')
 
 
 @receiver(post_save,sender=Transaction)
