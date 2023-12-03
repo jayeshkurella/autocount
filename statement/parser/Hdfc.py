@@ -1,86 +1,65 @@
 from statement.parser.Base import Base
-import pdfplumber
 import pandas as pd
+from datetime import datetime
+from statement.models import Transaction,FileUpload
+import tabula
 
-from pprint import pprint
-from statement.models import Transaction
-import io
-#
+
 class Hdfc(Base):
     DATE_FORMAT = "%d/%m/%y"
 
     def __init__(self,filepath):
         super().__init__()
-        self.df_list = []
-        self.frame = None
-        # temp = io.BytesIO(filepath.read())
+        try:
+            self.df_list = tabula.read_pdf(filepath, stream=True, guess=True, pages='all',
+                                      multiple_tables=True,
+                                      pandas_options={
+                                          'header': None}
+                                      )
+            print(type(self.df_list))
+        except Exception as e:
+            print('The Error is', e)
 
-
-        with pdfplumber.open(filepath) as pdf:
-            pages = pdf.pages
-            columns = None
-            print(len(pages[:-1]))
-            index = None
-            for page in pages[:-1]:
-                print(dir(page))
-                print(dir(page.extract_table()))
-                words = page.extract_words()
-                for i, d in enumerate(words):
-                    if d.get("text") == 'Narration':
-                        index = i
-                words = words[index-1:]
-                for word in words:
-                    print(word)
-                    input()
-                return
-                table = page.extract_tables()
-                if not columns:
-                    columns = [each.replace("\n", "") for each in table[0][0]]
-                    table = table[0][1:]
-                else:
-
-                    table = table[0]
-
-                print(table)
-                print(columns)
-                df = pd.DataFrame(table[1:], columns=columns)
-
-                df.replace(to_replace='\n', value=' ', inplace=True, limit=None, regex=True, method='pad')
-                self.df_list.append(df)
-            self.frame = pd.concat(self.df_list)
-            print(self.df_list)
-#
-    def get_parsed_frame(self, bank_obj=None, stat_bank_upl_obj=None):
-        print(self.frame)
-        df1 = self.frame[self.frame['Date'].notna()]
+    def get_parsed_frame(self,bank_obj,stat_bank_upl_obj):
+        for each in self.df_list:
+            self.df = self.df.append(each)
+        self.df.reset_index(drop=True, inplace=True)
+        self.df.columns = self.df.iloc[0]
+        self.df = self.df[1:]
+        index_lst = self.df.index[self.df['Narration'].str.contains("STATEMENT SUMMARY")].tolist()
+        if index_lst:
+            self.df = self.df.iloc[:index_lst[-1] - 1, :]
+        date_indexes = self.df[self.df['Date'].notnull()].index.tolist()
+        for index, each in enumerate(date_indexes):
+            if index == len(date_indexes) - 1:
+                string = ''.join(self.df.loc[each:self.df.index[-1]].Narration)
+                # print(self.df.loc[self.df.index[-1]])
+                self.df["Narration"][each] = string
+            else:
+                string = ''.join(self.df.loc[each:date_indexes[index + 1] - 1].Narration)
+                self.df["Narration"][each] = string
+        df1 = self.df[self.df['Date'].notna()]
         df1.reset_index(drop=True, inplace=True)
         frame = df1.where(pd.notnull(df1), None)
         rows_statements = []
-        startDate, endDate = None, None
-
+        startDate,endDate = None,None
         for index, row in frame.iterrows():
-
-            date, description, reference, value_dt,debit, credit,closing_balance = (
-                row['Date'], row['Narration'], row['Chq./Ref.No.'], row['ValueDt'], row['WithdrawalAmt.'],
-                row['DepositAmt.'],row['ClosingBalance'])
-
-            print(date)
+            date, description, reference, debit, credit = (
+            row['Date'], row['Narration'], row['Chq./Ref.No.'], row['Withdrawal Amt.'], row['Deposit Amt.'])
             date = self.convert_date_format(date)
-
             if not self.check_date_range(date):
-                if not credit or credit is None:
+                if credit is None:
                     credit = 0
                 else:
                     credit = credit.replace(",", "")
                     credit = float(credit)
-                if not debit or debit is None:
+                if debit is None:
                     debit = 0
                 else:
                     debit = debit.replace(",", "")
                     debit = float(debit)
                 balance = debit if debit else credit
-                stat = Transaction(file_id=stat_bank_upl_obj, date=date, description=description,
-                                 reference=reference, credit=credit,
+                stat = Transaction(file_id=stat_bank_upl_obj, date=date, description=description, reference=reference, credit=credit,
                                  debit=debit,
                                  balance=balance)
                 rows_statements.append(stat)
@@ -88,5 +67,5 @@ class Hdfc(Base):
                 startDate = date
             else:
                 endDate = date
-        print("Successfully parsed statements")
-        return rows_statements, startDate, endDate
+
+        return rows_statements,startDate,endDate
