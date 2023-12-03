@@ -12,6 +12,7 @@ class FileUploadSerializer(serializers.ModelSerializer):
     class Meta:
         model = FileUpload
         fields = '__all__'
+        depth = 1
 
 
 class TransactionSerializer(serializers.ModelSerializer):
