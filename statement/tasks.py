@@ -23,7 +23,7 @@ def parseStatement(*args):
     # print(bank,filepath,stat_bank_upl_obj)
     try:
         instance = eval(bank[0])(filepath)
-        rows_statements = instance.parse_statement(bank_obj,stat_bank_upl_obj)
+        rows_statements = instance.parse_statement(bank_obj,stat_bank_upl_obj,args[3])
         msg = Transaction.objects.bulk_create(rows_statements)
         print(msg)
     except Exception as e:

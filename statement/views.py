@@ -51,9 +51,11 @@ class FileUploadView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         id = serializer.data['file_id']
-        print(file,bank,id)
+        company = serializer.data['company_id']
+
+        print(file,bank,id,company)
         # test.delay("hi")
-        parseStatement(file, bank, id)
+        parseStatement(file, bank, id,company)
         # thread = threading.Thread(target=background_task,args=(file,bank,id))
         # thread.start()
         return Response({"message":"successful parsed"},status=status.HTTP_201_CREATED)

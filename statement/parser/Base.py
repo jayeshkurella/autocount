@@ -30,22 +30,22 @@ class Base:
         else:
             return False
 
-    def parse_statement(self,bank_obj,stat_bank_upl_obj):
+    def parse_statement(self,bank_obj,stat_bank_upl_obj,company):
         rows_statements = []
         try:
             rows_statements,startDate,endDate =  self.get_parsed_frame(bank_obj,stat_bank_upl_obj)
             stat_bank_upl_obj.parse = True
-            if not FileUpload.objects.filter(start_date=startDate,end_date=endDate):
+            if not FileUpload.objects.filter(company_id=company,start_date=startDate,end_date=endDate):
                 stat_bank_upl_obj.start_date = startDate
                 stat_bank_upl_obj.end_date = endDate
             else:
-                stat_bank_upl_obj.errorMessage = "File already uploaded"
+                stat_bank_upl_obj.error_message = "File already uploaded"
                 stat_bank_upl_obj.error = True
         except Exception as e:
             traceback.print_exc()
             print(e)
             errorMessage = str(e)
-            stat_bank_upl_obj.errorMessage = errorMessage
+            stat_bank_upl_obj.error_message = errorMessage
             stat_bank_upl_obj.error = True
             stat_bank_upl_obj.error = True
         stat_bank_upl_obj.save()
