@@ -25,20 +25,27 @@ class BankView(APIView):
 
 
 class FileUploadView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    # authentication_classes = [TokenAuthentication]
+    # permission_classes = [IsAuthenticated]
 
     def get(self,request,company_id):
-        if request.user.is_admin:
-            data = FileUpload.objects.all()
-            serializer = FileUploadSerializer(data=data, many=True)
-            serializer.is_valid()
-            return Response(serializer.data)
         if company_id:
-            data = FileUpload.objects.filter(user_id=request.user,company_id=company_id)
+            limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+            offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+            # Build the response links for pagination
+            url = str(request.build_absolute_uri()).split("?")[0]
+            response = {
+                'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": FileUpload.objects.filter(company_id=company_id).count()
+            }
+            data = FileUpload.objects.filter(company_id=company_id)
             serializer = FileUploadSerializer(data=data, many=True)
             serializer.is_valid()
-            return Response(serializer.data)
+            response['results'] = serializer.data
+            print(response)
+            return Response(response)
         return Response(status=400)
 
     def post(self,request):
