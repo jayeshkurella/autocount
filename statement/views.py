@@ -25,8 +25,8 @@ class BankView(APIView):
 
 
 class FileUploadView(APIView):
-    # authentication_classes = [TokenAuthentication]
-    # permission_classes = [IsAuthenticated]
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
 
     def get(self,request,company_id):
         if company_id:
@@ -44,7 +44,7 @@ class FileUploadView(APIView):
             serializer = FileUploadSerializer(data=data, many=True)
             serializer.is_valid()
             response['results'] = serializer.data
-            print(response)
+
             return Response(response)
         return Response(status=400)
 
