@@ -25,8 +25,8 @@ class BankView(APIView):
 
 
 class FileUploadView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    # authentication_classes = [TokenAuthentication]
+    # permission_classes = [IsAuthenticated]
 
     def get(self,request,company_id):
         if company_id:
