@@ -222,7 +222,7 @@ class COAGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
 @permission_classes([IsAuthenticated])
 def obshortbycompanyid(request, comp_id):
     company=Company.objects.get(company_id=comp_id)
-    ob = COA.objects.filter(company_id=company,account_name__ne=None)
+    ob = COA.objects.filter(company_id=company,account_name__isnull=False)
     serializer = JoinCOASerializer(ob, many=True)
     return Response(serializer.data)
 
