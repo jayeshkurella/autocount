@@ -23,7 +23,7 @@ router = routers.SimpleRouter()
 router.register('addcoa', coaViewSet)
 #Add coa Account head creating Api Means New coa head created and uder the type will be created
 router.register('addaccounthead', accountheadViewSet)
-#Chart of account Opening balance  Api
+#Chart of account Opening balance  Apigetcoaob
 router.register('addopeningbalance', openingbalanceViewSet)
 #Multiple Char of Account Opening Balance Coa 
 router.register('addmultiplecoaopeningbalance', Opening_BalanceViewSet, basename='addmultiplecoaopeningbalance')

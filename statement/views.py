@@ -105,7 +105,11 @@ class TransactionDetailView(APIView):
         return Response(serializer.data)
 
     def post(self,request):
+        print(request.data)
         serializer = TransactionDetailSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(status=status.HTTP_201_CREATED)
+        valid = serializer.is_valid()
+        print(serializer.errors)
+        if valid:
+            serializer.save()
+            return Response(status=status.HTTP_201_CREATED)
+        return Response(status=status.HTTP_400_BAD_REQUEST)
