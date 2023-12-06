@@ -134,12 +134,14 @@ class UserViewset(viewsets.ModelViewSet):
             print("##########", user)
             msg = "Email is already exist"
             print("KKKKKKK", msg)
+            return Response({"message":msg},status=status.HTTP_403_FORBIDDEN)
         except user.DoesNotExist:
             try:
                 user.objects.get(mobile_no=user_data["mobile_no"])
                 print("##########", user)
                 msg = "Mobile no is already exist"
                 print("KKKKKKK", msg)
+                return Response({"message": msg}, status=status.HTTP_403_FORBIDDEN)
             except user.DoesNotExist:
 
                 create_user = user(
