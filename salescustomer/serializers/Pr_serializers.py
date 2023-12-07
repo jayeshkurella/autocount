@@ -43,7 +43,7 @@ class updtPRMSerializer(serializers.ModelSerializer):
 class PRSerializer(serializers.ModelSerializer):
     class Meta:
         model=PR
-        fields=['payment_serial','amount_received','balance_amount','pr_id','amount_due','amount_excess','customer_id']
+        fields=['invoice_id','payment_serial','amount_received','balance_amount','pr_id','amount_due','amount_excess','customer_id']
         depth=1
         
 

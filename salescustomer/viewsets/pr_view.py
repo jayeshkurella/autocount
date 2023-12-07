@@ -395,6 +395,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
 
 
         serializer = PRSerializer(pr_id)  # browser
+        print(serializer.data)
         return Response(serializer.data)
 
 
