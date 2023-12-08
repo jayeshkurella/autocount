@@ -51,10 +51,11 @@ class Item(BaseDateid):
     total= models.DecimalField(decimal_places=2, default=0, max_digits=10, blank=True, null=True)
 
     def __str__(self):
-        return self.name
+        return f"{self.name} {self.item_category}"
     class Meta:
         # db_table = "item"
         verbose_name_plural = 'Item'
+        ordering = ['-created_date']
 
 
 

@@ -8,7 +8,13 @@ class ItemSerializer(serializers.ModelSerializer):
         model = Item
         fields = '__all__'
         depth=1
-        
+
+class ItemSerializer_v1(serializers.ModelSerializer):
+    class Meta:
+        model = Item
+        fields = '__all__'
+
+
 #This Serializer is used to expected item serializers    
 class ShortItemSerializer(serializers.ModelSerializer):
     class Meta:

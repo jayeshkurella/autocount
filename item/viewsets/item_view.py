@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework import viewsets, generics
 from rest_framework.decorators import api_view
 from item.models.item_model import Item
-from item.serializers.item_serializers import (ItemSerializer,GetItemShortByCompanyIdSerializer)
+from item.serializers.item_serializers import (ItemSerializer,ItemSerializer_v1,GetItemShortByCompanyIdSerializer)
 from transaction .models import MasterTransaction
 from coa .models import COA
 from company.models import Company
@@ -16,6 +16,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
+from rest_framework import status
 # creating the item to added item table values
 class itemViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
@@ -29,7 +30,7 @@ class itemViewSet(viewsets.ModelViewSet):
         print('@@@@@@',type(total))
         comp_id = Company.objects.get(company_id=item_data["company_id"])
         #selected inventory account
-        inv_id = item_data.get("inventory_account")
+        inv_id = item_data.get("inventory_account",None)
             
         if inv_id is not None:
             inv_id =COA.objects.get(coa_id=inv_id)
@@ -55,36 +56,43 @@ class itemViewSet(viewsets.ModelViewSet):
         else:
             sal_id=None
             sales_account = None
-        
-        
+
+        serialzier = ItemSerializer_v1(data=request.data)
+        if serialzier.is_valid():
+            serialzier.save()
+        else:
+            print(serialzier.errors)
+            return Response(serialzier.errors,status=status.HTTP_400_BAD_REQUEST)
+        data = serialzier.data
+        print(data)
         #Item fields        
-        item_id=Item.objects.create(item_category=item_data['item_category'],
-        name=item_data['name'],
-        unit=item_data['unit'],
-        hsn_code=item_data['hsn_code'],
-        sac=item_data['sac'],
-        sale_price=item_data['sale_price'],
-        cost_price=item_data['cost_price'],
-        sales_account=sales_account,
-        purchase_account=purchase_account,
-        sale_description=item_data['sale_description'],
-        purchase_description=item_data['purchase_description'],
-        tax_preference=item_data['tax_preference'],  
-        inter_rate=item_data['inter_rate'],
-        intra_rate=item_data['intra_rate'],
-        exemption_reason=item_data['exemption_reason'],
-        opening_stock=item_data['opening_stock'],
-        opening_stock_rate=item_data['opening_stock_rate'],        
-        inventory_account=inventory_account,
-        track_inventory=item_data['track_inventory'],
-        reorder_point=item_data['reorder_point'],
-        
-        total=total,
-        # sale_information=item_data['sale_information'],
-        # purchase_information=item_data['purchase_information'],                    
-        company_id = comp_id)
-        item_id.save()
-        print("item_id",item_id,type(item_id))
+        # item_id=Item.objects.create(item_category=item_data['item_category'],
+        # name=item_data['name'],
+        # unit=item_data['unit'],
+        # hsn_code=item_data['hsn_code'],
+        # sac=item_data['sac'],
+        # sale_price=item_data['sale_price'],
+        # cost_price=item_data['cost_price'],
+        # sales_account=sales_account,
+        # purchase_account=purchase_account,
+        # sale_description=item_data['sale_description'],
+        # purchase_description=item_data['purchase_description'],
+        # tax_preference=item_data['tax_preference'],
+        # inter_rate=item_data['inter_rate'],
+        # intra_rate=item_data['intra_rate'],
+        # exemption_reason=item_data['exemption_reason'],
+        # opening_stock=item_data['opening_stock'],
+        # opening_stock_rate=item_data['opening_stock_rate'],
+        # inventory_account=inventory_account,
+        # track_inventory=item_data['track_inventory'],
+        # reorder_point=item_data['reorder_point'],
+        #
+        # total=total,
+        # # sale_information=item_data['sale_information'],
+        # # purchase_information=item_data['purchase_information'],
+        # company_id = comp_id)
+        # item_id.save()
+        # print("item_id",item_id,type(item_id))
         
         
         # Opeining Balance Journal Transaction Section 
@@ -93,7 +101,7 @@ class itemViewSet(viewsets.ModelViewSet):
         #Transaction Date is added to Ui send the date 
         
         if int(item_data['opening_stock']) >0:
-            item=Item.objects.get(item_id=item_id.item_id)
+            item=Item.objects.get(item_id=data['item_id'])
             print(item)  
             stock_items=Stock.objects.create(
                     item_id=item.item_id,
@@ -115,7 +123,7 @@ class itemViewSet(viewsets.ModelViewSet):
             TO_COA = COA.objects.get(company_id=comp_id,coa_id=item_data['inventory_account'])
             FROM_COA=COA.objects.get(company_id=comp_id,account_name='Opening Balance Adjustment')
             itemmast = MasterTransaction.objects.create(
-                L1detail_id=item_id.item_id,
+                L1detail_id=data['item_id'],
                 L1detailstbl_name='Item',
                 main_module='Item',
                 module='Item',
@@ -142,8 +150,8 @@ class itemViewSet(viewsets.ModelViewSet):
             
         
         
-        serializer = ItemSerializer(item_id) #browser        
-        return Response(serializer.data)
+        # serializer = ItemSerializer(item_id) #browser
+        return Response(data)
 #End Item       
 class itemList(generics.ListAPIView):
     queryset = Item.objects.all()
