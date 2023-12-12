@@ -6,13 +6,13 @@ from item.models.stock_model import getstock_on_hand
 class ItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
-        fields = '__all__'
+        exclude = ['qr_code']
         depth=1
 
 class ItemSerializer_v1(serializers.ModelSerializer):
     class Meta:
         model = Item
-        fields = '__all__'
+        exclude = ['qr_code']
 
 
 #This Serializer is used to expected item serializers    

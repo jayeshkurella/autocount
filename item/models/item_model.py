@@ -5,11 +5,13 @@ from django.utils.timezone import now
 import uuid
 from salescustomer.BaseModel import BaseDateid
 from purchase.models.Vendor_model import Vendor
-
+import io
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from coa.models import COA
 from item.models.tax_name_model import TaxName
-
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+import qrcode
 class Item(BaseDateid):
     item_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True, related_name='company_items')
@@ -49,9 +51,10 @@ class Item(BaseDateid):
     exemption_reason = models.CharField(max_length=100, blank=True, null=True)
     track_inventory= models.BooleanField(blank=True, null=True)
     total= models.DecimalField(decimal_places=2, default=0, max_digits=10, blank=True, null=True)
+    qr_code = models.BinaryField(blank=True,null=True)
 
     def __str__(self):
-        return f"{self.name} {self.item_category}"
+        return f"{self.name} "
     class Meta:
         # db_table = "item"
         verbose_name_plural = 'Item'
@@ -59,3 +62,20 @@ class Item(BaseDateid):
 
 
 
+@receiver(post_save,sender=Item)
+def create_qrcode(sender,instance,created,**kwargs):
+    if created:
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_L,
+            box_size=10,
+            border=4,
+        )
+        qr.add_data(str(instance.item_id))
+        qr.make(fit=True)
+        image = qr.make_image(fill_color="black", back_color="white")
+        with io.BytesIO() as byte_stream:
+            image.save(byte_stream, format='PNG')  # You can change the format as needed
+            image_bytes = byte_stream.getvalue()
+            instance.qr_code = image_bytes
+        instance.save()
