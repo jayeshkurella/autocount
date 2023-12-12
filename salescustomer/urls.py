@@ -66,7 +66,7 @@ urlpatterns = [
     path('', include(router.urls)),
     path('customer', customerList.as_view()),#remove add from here List will be display
     path('getcustomer', customerList.as_view()),   
-
+    path('getpaymentterms/<uuid:company_id>',PaymentTermView.as_view()),
     #get customer opening balance
     path('getcustomerob', CustomerGenericAPIView.as_view()),#customer opening balance join
     
