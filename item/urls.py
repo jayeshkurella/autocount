@@ -33,7 +33,7 @@ urlpatterns = [
     #path('getitem', views.itemCreation, name='item'),
     #path('getitemshort', views.ShortItemDetails, name='item'),
     path('getitemshortbycompanyid/<uuid:comp_id>/', getitemshortbycompanyid, name='item'),
-    
+    path('getitemshortAllbycompanyid/<uuid:comp_id>/',ShortItemAll),
     #get the item short by company id wise
     path('getitemshortpaginationbycompanyid/<uuid:comp_id>/', getitemshortpaginationbycompanyid, name='item'),
     # get the item in item id wise

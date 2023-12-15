@@ -63,6 +63,7 @@ router.register('updatecustomer', CustomerUpdtViewset)
 router.register('multipleinvoice', MultipleInvoice_Paid_At_onetime)
 
 urlpatterns = [
+    path('addNewEstimate/',EstimatedView.as_view()),
     path('', include(router.urls)),
     path('customer', customerList.as_view()),#remove add from here List will be display
     path('getcustomer', customerList.as_view()),   
@@ -76,7 +77,7 @@ urlpatterns = [
     #get customer by company id
     path('getcustomershortbycompanyid/<uuid:comp_id>/', customershortbycompanyid, name='customer'),
     path('getcustomershortpaginationbycompanyid/<uuid:comp_id>/', customershortbypaginationcompanyid, name='customer'),
-
+    path('getallcustomershortbycompanyid/<uuid:comp_id>/', customerallshortbycompanyid, name='customer'),
     #Customer by name   
     path('getcustomerbyname/', customername, name='customer'), 
 
@@ -211,7 +212,8 @@ urlpatterns = [
     path('prpdf_download/', PRDownloadPdf.as_view(),name='DownloadPdf'),
 
     # Employee
-    path('getemployee', employeeList.as_view()),
+    path('getemployee/<uuid:comp_id>', employeeList.as_view()),
+    path('getemployeeAll/<uuid:comp_id>', employeeAllList),
     # TCS
     path('gettcs', tcsList.as_view()),
     

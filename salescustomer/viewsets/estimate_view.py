@@ -19,7 +19,7 @@ from utility import render_to_pdf
 from company.serializers import CompanySerializer
 from salescustomer.models.Estimated_item_model import EstimatedItem
 from salescustomer.models.Estimate_model import Estimate
-from salescustomer.serializers.Estimate_serializers import EstimateSerializer,JoinEstimateItemSerializer,ShortEstimateSerializer,JoinItemSerializer,EstimateSerializerUpdate,GetestimateShortbycompany_idEstimateSerializer,PropertyDetailSerializer
+from salescustomer.serializers.Estimate_serializers import EstimateNewSerializer, EstimateSerializer,JoinEstimateItemSerializer,ShortEstimateSerializer,JoinItemSerializer,EstimateSerializerUpdate,GetestimateShortbycompany_idEstimateSerializer,PropertyDetailSerializer
 from salescustomer.serializers.Estimated_item_serializers import EstimatedItemSerializer,EstimatedITEMSerializerUpdate
 from salescustomer.models.Employee_model import Employee
 from salescustomer.models.Tcs_model import TCS 
@@ -32,24 +32,51 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from utility import save_attach_file
 from coa.models import COA
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
+from rest_framework.parsers import MultiPartParser,JSONParser,FormParser
 #Estimated Item Creation Section
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+
+class EstimatedView(APIView):
+    authentication_classes = [TokenAuthentication]
+    parser_classes =[MultiPartParser]
+    permission_classes = [IsAuthenticated]
+    def post(self,request):
+        print(request.data)
+        serializer = EstimateNewSerializer(data=request.data)
+        print(serializer.is_valid())
+        serializer.save()
+        print(serializer.data)
+        print(serializer.errors)
+        return Response(status=status.HTTP_201_CREATED)
+
+
+
+
 class estimateitemsViewSet(viewsets.ModelViewSet):
     queryset = EstimatedItem.objects.all()
     serializer_class = EstimatedItemSerializer
     authentication_classes=[TokenAuthentication]
+    parser_classes =[MultiPartParser]
     permission_classes=[IsAuthenticated]
     def create(self, request, *args, **kwargs):
-        estimate_data_converte = request.data['data']
-
+        try:
+            print(request.data)
+            estimate_data_converte = request.data['data']
+            estimate_data = json.loads(estimate_data_converte)
+        except:
+            del request.data['attach_file']
+            estimate_data = dict(json.dumps(request.data))
 
         # PR Convert Str to Dict Code
-        estimate_data = json.loads(estimate_data_converte)
+
         #estimate_data=estimate_data_converte
         print("Converted Format is", type(estimate_data))
 
         estimate_file_data = request.FILES.get('attach_file')
-        print("estimate_data", type(estimate_file_data))
-
+        print("estimate_file_data", type(estimate_file_data))
+        print(estimate_data)
         employee_id = estimate_data["emp_id"]
         if employee_id is not None:
             employee_id = Employee.objects.get(emp_id=employee_id)
@@ -90,7 +117,7 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
                                               supply_place=estimate_data["supply_place"],
                                               terms_condition=estimate_data["terms_condition"],
                                               total_gst=estimate_data["total_gst"],
-                                              # total_quantity=estimate_data["total_quantity"],
+                                              total_quantity=estimate_data["total_quantity"],
                                               expiry_date=estimate_data["expiry_date"],
                                               tcs_amount=estimate_data["tcs_amount"],
                                               sub_total=estimate_data["sub_total"],
@@ -107,12 +134,12 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
                                               emp_id=employee_id)
         estimate_id.save()
 
-        if estimate_file_data is not None:
-            file_ext = os.path.splitext(estimate_file_data.name)[1]
-            new_file_path = f'media/Estimate_{estimate_id.est_id}{file_ext}'
-            pth=save_attach_file(estimate_file_data,new_file_path)
-            estimate_id.attach_file = pth
-            estimate_id.save()
+        # if estimate_file_data is not None:
+        #     file_ext = os.path.splitext(estimate_file_data.name)[1]
+        #     new_file_path = f'media/Estimate_{estimate_id.est_id}{file_ext}'
+        #     pth=save_attach_file(estimate_file_data,new_file_path)
+        #     estimate_id.attach_file = pth
+        #     estimate_id.save()
 
         print("estimate_items", estimate_items, type(estimate_items))
 

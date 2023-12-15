@@ -42,7 +42,16 @@ class JoinCustomerSerializer(serializers.ModelSerializer):
         model = SalesCustomer
         fields = '__all__'
         
-        
+class WholeCustomerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SalesCustomer
+        fields = []
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['label'] = instance.customer_name
+        representation['value'] = instance.customer_id
+        return representation
         
 class ShortCustomerSerializer(serializers.ModelSerializer):
     class Meta:

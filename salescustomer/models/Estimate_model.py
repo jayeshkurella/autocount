@@ -71,3 +71,8 @@ class Estimate(BaseTaxTotal, BaseDateid):
 
     class Meta:
         verbose_name_plural = 'estimate'
+
+        ordering=['-created_date']
+
+    def __str__(self):
+        return self.company_id.company_name

@@ -34,3 +34,8 @@ class EstimatedItem(BaseTaxAmount, BaseDateid):
     coa_id = models.ForeignKey("coa.COA", on_delete=models.SET_NULL, null=True)
     class Meta:
         verbose_name_plural = 'estimated item'
+        ordering = ['-created_date']
+    def __str__(self):
+        if self.item_id:
+            return self.item_id.name
+        return "No Name"

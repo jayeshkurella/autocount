@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework import viewsets, generics
 from rest_framework.decorators import api_view
 from item.models.item_model import Item
-from item.serializers.item_serializers import (ItemSerializer,ItemSerializer_v1,GetItemShortByCompanyIdSerializer)
+from item.serializers.item_serializers import (ShortItemAllSerializer,ItemSerializer,ItemSerializer_v1,GetItemShortByCompanyIdSerializer)
 from transaction .models import MasterTransaction
 from coa .models import COA
 from company.models import Company
@@ -210,7 +210,13 @@ def getitemshortbycompanyid(request, comp_id):
     return Response(response)
 
 
-
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def ShortItemAll(request,comp_id):
+    item = Item.objects.filter(company_id=comp_id)
+    serializer = ShortItemAllSerializer(item, many=True)
+    return Response(serializer.data)
 
 
 

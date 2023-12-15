@@ -81,6 +81,7 @@ class SalesCustomer(BaseDateid):
 
     class Meta:
         verbose_name_plural = 'customer'
+        ordering=['-created_date']
 
     def __str__(self):
         return self.customer_name

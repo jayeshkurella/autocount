@@ -29,6 +29,18 @@ class ShortItemSerializer(serializers.ModelSerializer):
         except:
             data['stock_quantity'] = 0
         return data
+
+class ShortItemAllSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Item
+        fields = ['sales_account','sale_price']
+
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['label'] = instance.name
+        representation['value'] = instance.item_id
+        return representation
 # serializer for get item short by company id with needed fields (v)
 class GetItemShortByCompanyIdSerializer(serializers.ModelSerializer):
     class Meta:

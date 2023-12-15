@@ -31,9 +31,10 @@ import json
 from transaction.serializers import MasterTransactionSerializer
 from transaction.models import MasterTransaction
 from salescustomer.models.Salescustomer_model import SalesCustomer
-from salescustomer.serializers.Salescustomer_serializers import NewSalesCustomerSerializer, SalesCustomerSerializer,PaginationcustomershortbycompanySerializer
+from salescustomer.serializers.Salescustomer_serializers import WholeCustomerSerializer,NewSalesCustomerSerializer, SalesCustomerSerializer,PaginationcustomershortbycompanySerializer
 from salescustomer.serializers.Salescustomer_serializers import ShortCustomerSerializer,customernameSerializer,customershortbycompanySerializer,JoinCustomerSerializer
 from salescustomer.serializers.Salescustomer_serializers import PRCustomerSerializer,CustomerPaymentRefundSerializer,GETCreditNoteCustomerSerializer,CNStatusCustomerSerializer
+from rest_framework.parsers import MultiPartParser,JSONParser
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
@@ -180,8 +181,20 @@ def customershortbycompanyid(request, comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes(( IsAuthenticated,))
+def customerallshortbycompanyid(request, comp_id):
+    comapny = Company.objects.get(company_id=comp_id)
+    customer = SalesCustomer.objects.filter(company_id=comapny)
+    serializer = WholeCustomerSerializer(customer, many=True)
+    return Response(serializer.data)
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes(( IsAuthenticated,))
 def customershortbypaginationcompanyid(request, comp_id):
-    
+    all = request.GET.get('all',False)
+    if all:
+        customers = SalesCustomer.objects.filter(company_id=comp_id)
+
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
@@ -191,7 +204,7 @@ def customershortbypaginationcompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": SalesCustomer.objects.count()
+        "count": SalesCustomer.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
@@ -204,6 +217,8 @@ def customershortbypaginationcompanyid(request, comp_id):
     # Serialize the items and return the paginated response
     response['results'] = PaginationcustomershortbycompanySerializer(items, many=True).data
     return Response(response)
+
+
 
 # getcustomerbyid
 @api_view(['GET'])
@@ -331,20 +346,29 @@ def getcnstatusopenbycustomer(request, pk):
     serializer =CNStatusCustomerSerializer(instance)
     return Response(serializer.data)
 
+
 #Customer Creation and Customer Opening Balnce adding Section 
 class newcustomerViewSet(viewsets.ModelViewSet):
     queryset = SalesCustomer.objects.all()
     serializer_class = SalesCustomerSerializer
     authentication_classes=[TokenAuthentication]
+    parser_classes = [MultiPartParser,JSONParser]
     permission_classes=[IsAuthenticated]
     
     def create(self, request, *args, **kwargs):
         print("/////",request.data)
-        customer_data_converte = request.data['data']
+        try:
+            estimate_data_converte = request.data['data']
+            customer_data = json.loads(estimate_data_converte)
+        except:
+            customer_data = request.data
+        customer_data_converte = request.data
         #Convert Str to Dict Code
-        customer_data = json.loads(customer_data_converte)
+        # customer_data = json.loads(customer_data_converte)
        # customer_data=customer_data_converte
+        print(request.FILES)
         customer_file_data = request.FILES.get('invoice_template')
+
         print("customer_file_data", type(customer_file_data))
         comp_id = Company.objects.get(company_id=customer_data["company_id"])
         
@@ -359,23 +383,12 @@ class newcustomerViewSet(viewsets.ModelViewSet):
         else:
             return Response(cust_serializer.errors)  
         
-        if customer_file_data is not None:
-            print("********************* customer_file_data ",customer_file_data)
-            file_ext = os.path.splitext(customer_file_data.name)[1]
-            new_file_path = f'media/Invoice_{customer_id.customer_id}{file_ext}'
-            print("------------------------------, new_file_path", new_file_path)
-            with open(new_file_path, 'wb+') as destination:
-                for chunk in customer_file_data.chunks():
-                    destination.write(chunk)
-            pth = os.path.join(Path(__file__).parent.parent, new_file_path)
-            print('file is here', pth)
-            customer_id.invoice_template = pth
-            customer_id.save() 
+
             
-        opening_balance_credit=customer_data.get('credit')  
-        opening_balance_debit=customer_data.get('debit') 
+        opening_balance_credit=float(customer_data.get('credit',0))
+        opening_balance_debit=float(customer_data.get('debit',0))
         print("************************* opening balance is",opening_balance_credit)         
-        if opening_balance_credit >0:
+        if opening_balance_credit > 0:
                 print("*************************",opening_balance_credit) 
                 customer_id.opening_balance = opening_balance_credit
                 customer_id.save()

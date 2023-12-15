@@ -3,6 +3,19 @@ from rest_framework import serializers
 from salescustomer.models.Estimate_model import Estimate
 from .Estimated_item_serializers import EstimateItemSerializer,EstItemSerializer
 
+
+class EstimateNewSerializer(serializers.ModelSerializer):
+    estimate_items = EstimateItemSerializer(many=True)
+    class Meta:
+        model = Estimate
+        fields = '__all__'
+
+    def create(self,validated_data):
+        print(validated_data['estimated_items'])
+
+
+
+
 class EstimateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Estimate

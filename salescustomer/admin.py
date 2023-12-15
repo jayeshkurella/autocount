@@ -7,6 +7,7 @@ from salescustomer.models.Pr_model import PR
 from salescustomer.models.Paymentmode_model import PaymentMode
 from salescustomer.models.Invoice_item_model import InvoiceItem
 from salescustomer.models.Paymentterms_model import PaymentTerms
-
+from salescustomer.models.Salescustomer_model import SalesCustomer
+from salescustomer.models.Employee_model import Employee
 admin.site.register([Estimate,EstimatedItem,RI,Invoice,PR,PaymentTerms,
-                     PaymentMode,InvoiceItem])
+                     PaymentMode,InvoiceItem,SalesCustomer,Employee])
