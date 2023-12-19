@@ -21,8 +21,17 @@ class EstimateSerializer(serializers.ModelSerializer):
         model = Estimate
         fields = '__all__'
         depth=1
-        
-        
+
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['estimated_items'] = EstimateItemSerializer(instance.estimate_items.all(),many=True).data
+        return representation
+
+
+
+
+
 class ShortEstimateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Estimate

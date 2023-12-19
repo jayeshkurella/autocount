@@ -144,6 +144,7 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
         print("estimate_items", estimate_items, type(estimate_items))
 
         for i in range(len(estimate_items)):
+            print(estimate_items[i]["tax_name"])
             new_estimate = EstimatedItem.objects.create(est_id=estimate_id,
                                                        item_id=Item.objects.get(
                                                             item_id=estimate_items[i]["item_id"]), 
