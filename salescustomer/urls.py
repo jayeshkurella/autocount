@@ -193,7 +193,7 @@ urlpatterns = [
 
 
    # Payment mode 
-    path('getpaymentmode', paymentmodeList.as_view()),
+    path('getpaymentmode/<uuid:comp_id>', paymentmodeList.as_view()),
 
     # Payment Receive 
 

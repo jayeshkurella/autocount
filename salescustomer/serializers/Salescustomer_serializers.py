@@ -87,7 +87,7 @@ class InvoicebyCustomerSerializer(serializers.ModelSerializer):
         # fields= '__all__'
         fields = ['customer_id', 'customer_designation', 'company_id', 'branch_id', 'customer_invoices']
         
-        
+
         
 class PRCustomerSerializer(serializers.ModelSerializer):
     customer_pr=PRSerializer(many=True)

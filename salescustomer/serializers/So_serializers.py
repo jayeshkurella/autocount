@@ -55,5 +55,11 @@ class SalesOrderSerializerUpdate(serializers.ModelSerializer):
 class SalesOrderShortByCompany_idSerializer(serializers.ModelSerializer):
     class Meta:
         model = SO
-        fields = ['so_id', 'total', 'so_date', 'so_ref_no', 'so_serial', 'customer_id', 'so_status','To_is_converted']
+        exclude = ['attach_file']
         depth=1
+
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['so_items'] = SOItemSerializer(instance.so_items.all(),many=True).data
+        return representation

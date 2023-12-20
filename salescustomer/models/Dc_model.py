@@ -79,6 +79,7 @@ class DC(BaseTaxTotal, BaseDateid):
     To_is_converted = models.BooleanField(default=False)
     class Meta:
         verbose_name_plural = 'Delivery Challan'
+        ordering=['-created_date']
 
     def __str__(self):
-        return self.item_name
+        return self.company_id.company_name

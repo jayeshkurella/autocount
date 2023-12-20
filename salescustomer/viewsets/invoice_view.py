@@ -344,12 +344,13 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             invoice_id.company_id = company_id
             invoice_id.customer_id = cust_id
             invoice_id.save()
-            sequence = invoice_id.company_id.invoice_sequence
-            invoice_no = sequence
-            invoice_id.invoice_serial = invoice_no
-            invoice_id.save()
-            invoice_id.company_id.invoice_sequence = sequence + 1
-            invoice_id.company_id.save()
+            if invoice_id.invoice_serial:
+                sequence = invoice_id.company_id.invoice_sequence
+                invoice_no = sequence
+                invoice_id.invoice_serial = invoice_no
+                invoice_id.save()
+                invoice_id.company_id.invoice_sequence = sequence + 1
+                invoice_id.company_id.save()
         else:
             return Response(invoice_serializer.errors)
         print(invoice_serializer.data)

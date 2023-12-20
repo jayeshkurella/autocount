@@ -21,8 +21,8 @@ class paymentmodeList(generics.ListAPIView):
     permission_classes=[IsAuthenticated]
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
-    def paymentmodeCreation(request):
-        paymentmode = PaymentMode.objects.all()
+    def paymentmodeCreation(request,comp_id=None):
+        paymentmode = PaymentMode.objects.filter(company_id=comp_id)
         serializer = paymentmodeSerializer(paymentmode, many=True)
         return Response(serializer.data)
 

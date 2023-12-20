@@ -140,6 +140,8 @@ class salesorderitemsViewSet(viewsets.ModelViewSet):
             #get estimate by converted id 
             est= Estimate.objects.get(est_id=saleorder_data['convt_id'])
             print("sales order Object is Here ",salesorder_id.From_convt_id)
+            print(est.To_is_converted)
+            print("is conveted ****************")
             if est.To_is_converted==False:
                 est.To_convt_id=salesorder_id.From_convt_id
                 est.To_convt_ref_no=salesorder_id.From_convt_ref_no
@@ -148,14 +150,8 @@ class salesorderitemsViewSet(viewsets.ModelViewSet):
                 est.To_convt_type=salesorder_id.From_convt_type
                 est.save()
             else:
-                return Response("This Estimate Already Converted")
-        
-        if so_file_data is not None:
-            file_ext = os.path.splitext(so_file_data.name)[1]
-            new_file_path = f'media/Salesorder_{salesorder_id.so_id}{file_ext}'
-            pth=save_attach_file(so_file_data,new_file_path)
-            salesorder_id.attach_file = pth
-            salesorder_id.save()
+                return Response({"message":"This Estimate Already Converted"},status=200)
+
 
         for i in range(len(so_items)):
             new_soitem = SoItem.objects.create(so_id=salesorder_id,
@@ -327,7 +323,7 @@ def getsalesordershortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": SO.objects.count()
+        "count": SO.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination

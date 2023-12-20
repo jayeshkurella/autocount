@@ -18,7 +18,7 @@ from salescustomer.printing.generate_dc import generate_dc_pdf
 from utility import render_to_pdf
 from re import template
 from xhtml2pdf import pisa
-
+from rest_framework import status
 from salescustomer.models.Dc_item_model import DcItem
 from salescustomer.serializers.Dc_item_serializers import DcItemSerializer,DCITEMSerializerUpdate
 from salescustomer.models.Dc_model import DC
@@ -132,12 +132,6 @@ class dcitemsViewSet(viewsets.ModelViewSet):
                 est.save()
             else:
                 return Response("This Estimate Already Converted")
-        if dc_file_data is not None:
-            file_ext = os.path.splitext(dc_file_data.name)[1]
-            new_file_path = f'media/DC_{deliverychallan_id.dc_id}{file_ext}'
-            pth=save_attach_file(dc_file_data,new_file_path)
-            deliverychallan_id.attach_file = pth
-            deliverychallan_id.save()
 
         print("so_items", dc_items, type(dc_items))
 
@@ -159,11 +153,11 @@ class dcitemsViewSet(viewsets.ModelViewSet):
                                                coa_id=COA.objects.get(
                                                    coa_id=dc_items[i]["coa_id"]))
 
-        new_dcitem.save()
-        print(i, "dc_items")
+            new_dcitem.save()
+            print(i, "dc_items")
 
-        serializer = DcItemSerializer(new_dcitem)  # browser
-        return Response(serializer.data)
+            # serializer = DcItemSerializer(new_dcitem)  # browser
+        return Response(status=status.HTTP_201_CREATED)
 
 
 ##################################################

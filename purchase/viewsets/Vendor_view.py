@@ -55,7 +55,8 @@ class vendorViewset(viewsets.ModelViewSet):
     permission_classes=[IsAuthenticated]
 
     def create(self, request, *args, **kwargs):
-        vendor_data_convert = request.data ['data']
+
+        vendor_data_convert = request.data['data']
         print("vendor_data", vendor_data_convert)
         
 
@@ -110,35 +111,25 @@ class vendorViewset(viewsets.ModelViewSet):
                                        
                                        company_id=Company.objects.get(company_id=vendor_data["company_id"]))
         vendor.save()
-        print("vendor_added", vendor, type(vendor))
-        if vendor_file_data is not None:
-            file_ext = os.path.splitext(vendor_file_data.name)[1]
-            new_file_path = f'media/Bill_{vendor.vendor_id}{file_ext}'
-            with open(new_file_path, 'wb+') as destination:
-                for chunk in vendor_file_data.chunks():
-                    destination.write(chunk)
-            pth = os.path.join(Path(__file__).parent.parent, new_file_path)
-            print('file is here', pth)
-            vendor.attach_file = pth
-            vendor.save()
+
+        contact_person = VendorContact.objects.create(vendor_id=vendor,
+                                                      contact_salutation=vendor_data["contact_salutation"],
+                                                      contact_name=vendor_data["contact_name"],
+                                                      contact_phone=vendor_data["contact_phone"],
+                                                      contact_mobile=vendor_data["contact_mobile"],
+                                                      contact_email=vendor_data["contact_email"],
+                                                      contact_designation=vendor_data["contact_designation"],
+                                                      contact_department=vendor_data["contact_department"])
+        contact_person.save()
+        print("contact_person", contact_person, type(contact_person))
 
        
             # here vendor is a variable that we taken from above and vendor_id is a
-            contact_person = VendorContact.objects.create(vendor_id=vendor,
-                                                          contact_salutation=vendor_data["contact_salutation"],
-                                                          contact_name=vendor_data["contact_name"],
-                                                          contact_phone=vendor_data["contact_phone"],
-                                                          contact_mobile=vendor_data["contact_mobile"],
-                                                          contact_email=vendor_data["contact_email"],
-                                                          contact_designation=vendor_data["contact_designation"],
-                                                          contact_department=vendor_data["contact_department"])
-            contact_person.save()
-            print("contact_person", contact_person, type(contact_person))
 
-        opening_balance_credit=vendor_data.get('credit')  
-        opening_balance_debit=vendor_data.get('debit') 
+        opening_balance_credit=float(vendor_data.get('credit'))
+        opening_balance_debit=float(vendor_data.get('debit'))
         print("************************* opening balance is",opening_balance_credit)         
-        if opening_balance_credit >0:
+        if opening_balance_credit > 0:
                 print("*************************",opening_balance_credit) 
                 vendor.opening_balance = opening_balance_credit
                 vendor.save()
