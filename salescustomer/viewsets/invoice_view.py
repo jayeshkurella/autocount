@@ -344,7 +344,8 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             invoice_id.company_id = company_id
             invoice_id.customer_id = cust_id
             invoice_id.save()
-            if invoice_id.invoice_serial:
+
+            if not invoice_id.invoice_serial:
                 sequence = invoice_id.company_id.invoice_sequence
                 invoice_no = sequence
                 invoice_id.invoice_serial = invoice_no
