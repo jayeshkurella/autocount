@@ -240,7 +240,7 @@ def invoicerefbycustomerid(request, pk):
         invoice_serial=invoice.invoice_serial
         customer_id=invoice.customer_id.customer_id
    
-        response_dict = {"invoice_id":invoice_id,"invoice_serial":invoice_serial,"customer_id":customer_id}
+        response_dict = {"invoice_id":invoice_id,"invoice_serial":invoice_serial,"customer_id":customer_id,"label":invoice_serial,"value":invoice_id}
         response_list.append(response_dict)  
     return Response(response_list)
 

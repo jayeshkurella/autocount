@@ -71,7 +71,10 @@ class PR(BaseDateid):
 
     class Meta:
         verbose_name_plural = 'Payment Receive'
+        ordering =['-created_date']
 
     def __str__(self):
-        return str(self.pr_id)
+        if(self.company_id):
+            return self.company_id.company_name
+        return self.pr_id
 

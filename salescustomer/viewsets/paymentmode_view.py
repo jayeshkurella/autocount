@@ -6,7 +6,7 @@ from salescustomer.serializers.Paymentmode_serializers import paymentmodeSeriali
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from rest_framework.views import APIView
 # Payment mode retun the All opbject in in Tabel
 class paymentmodeViewSet(viewsets.ModelViewSet):
     queryset = PaymentMode.objects.all()
@@ -21,8 +21,18 @@ class paymentmodeList(generics.ListAPIView):
     permission_classes=[IsAuthenticated]
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
-    def paymentmodeCreation(request,comp_id=None):
+    def paymentmodeCreation(self,request,comp_id=None):
         paymentmode = PaymentMode.objects.filter(company_id=comp_id)
+        print(paymentmode,comp_id)
         serializer = paymentmodeSerializer(paymentmode, many=True)
         return Response(serializer.data)
 
+class paymentModeView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+    
+    def get(self,request,comp_id=None):
+        paymentmode = PaymentMode.objects.filter(company_id=comp_id)
+        print(paymentmode, comp_id)
+        serializer = paymentmodeSerializer(paymentmode, many=True)
+        return Response(serializer.data)

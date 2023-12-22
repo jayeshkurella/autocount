@@ -28,7 +28,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 
-
+from rest_framework.parsers import MultiPartParser
 #Expense File Downloaded Section
 class ExpenseFileDownloadListAPIView(generics.ListAPIView):
     
@@ -128,6 +128,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
     serializer_class = ExpenseRecordSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+    parser_classes = [MultiPartParser]
     def create(self, request, *args, **kwargs):
        
         er_data_converte = request.data['data']
@@ -185,13 +186,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
             customer_id=cust_id,
             company_id=comp_id)
         er_id.save()
-        if er_file_data is not None:
-            file_ext = os.path.splitext(er_file_data.name)[1]
-            new_file_path = f'media/PRExpense_{er_id.er_id}{file_ext}'
-            pth=save_attach_file(er_file_data,new_file_path)
-            print('file is here', pth)
-            er_id.attach_file = pth
-            er_id.save()
+
             
         # 0% taxtion
         Zero_tax=er_data

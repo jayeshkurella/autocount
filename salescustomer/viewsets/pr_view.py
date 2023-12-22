@@ -251,6 +251,8 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
         # print('HIIIIIIII USER DATA',user,)
         # PR Convert Str to Dict Code
         pr_data = json.loads(pr_data_converte)
+        # print(pr_data)
+        # return Response(status=400)
         #pr_data=pr_data_converte
         pr_file_data = request.FILES.get('attach_file')
         
@@ -296,14 +298,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
         # coa_id = COA.objects.get(coa_id=pr_data["coa_id"]))
         pr_id.save()
 
-        if pr_file_data is not None:
 
-            file_ext = os.path.splitext(pr_file_data.name)[1]
-            new_file_path = f'media/PR_{pr_id.pr_id}{file_ext}'
-            pth=save_attach_file(pr_file_data,new_file_path)
-            pr_id.attach_file = pth
-            pr_id.save()
-            
         account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")    
         # transaction_list = []
         if pr_data['bank_charges'] is not None and float(pr_data['bank_charges']) >0:

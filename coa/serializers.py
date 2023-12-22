@@ -116,6 +116,14 @@ class accountnameSerializer(serializers.ModelSerializer):
         model = COA
         fields = ['coa_id','account_head','account_subhead','account_name','account_type','isdefault']
 
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['label'] = instance.account_name
+        representation['value'] = instance.coa_id
+        return representation
+
+
 class COAopbalanceSerializer(serializers.ModelSerializer):
     class Meta:
         model = COA

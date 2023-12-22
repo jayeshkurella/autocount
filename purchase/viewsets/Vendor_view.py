@@ -16,10 +16,10 @@ from rest_framework.decorators import api_view
 from purchase.models.Vendor_model import Vendor 
 from company.serializers import CompanySerializer
 from purchase.serializers .Vendor_contact_serializers import VendorContactSerializer
-from purchase.serializers .Vendor_serializers import VendorSerializer,allcontactofvendorSerializer,vendornameSerializer,BillbyVendorSerializer,vendorshortbycompanySerializer,VendorExAmountSerializer,VendorpaymenttrefSerializer
+from purchase.serializers .Vendor_serializers import  VendorSerializer,allcontactofvendorSerializer,vendornameSerializer,BillbyVendorSerializer,vendorshortbycompanySerializer,VendorExAmountSerializer,VendorpaymenttrefSerializer
 from company.models import Company
 from purchase.models.Vendor_contact_model import VendorContact
-from purchase.serializers.Vendor_serializers import VendorDebitNoteRefSerializer,ForPaginationvendorshortbycompanySerializer
+from purchase.serializers.Vendor_serializers import WholeVendorSerializer, VendorDebitNoteRefSerializer,ForPaginationvendorshortbycompanySerializer
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
@@ -277,6 +277,15 @@ def vendorshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     vendor = Vendor.objects.filter(company_id=company)
     serializer = vendorshortbycompanySerializer(vendor, many=True)
+    return Response(serializer.data)
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def vendorallshortbycompanyid(request, comp_id):
+    company = Company.objects.get(company_id=comp_id)
+    vendor = Vendor.objects.filter(company_id=company)
+    serializer = WholeVendorSerializer(vendor, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])

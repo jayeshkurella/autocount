@@ -18,12 +18,23 @@ class VendorSerializer(serializers.ModelSerializer):
         model = Vendor
         fields = '__all__'
 
+class WholeVendorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Vendor
+        fields = []
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['label'] = instance.vendor_name
+        representation['value'] = instance.vendor_id
+        return representation
 #vendorshortbycompanyid
 class vendorshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Vendor
-        fields = ['vendor_id','vendor_name','vendor_display_name'] 
-       
+        fields = ['vendor_id','vendor_name','vendor_display_name']
+
+
 #vendor serializer for by company id
 class VendorCompanySerializer(serializers.ModelSerializer):
     class Meta:

@@ -71,7 +71,7 @@ urlpatterns = [
     #get customer opening balance
     path('getcustomerob', CustomerGenericAPIView.as_view()),#customer opening balance join
     
-    #path('getcustomer', views.customerCreation, name='customer'),
+    #path('getcustomer', views.customerCreation, name='custinvoicerefbycustomeridomer'),
     path('getcustomershort', ShortCustomerDetails, name='customer'),
 
     #get customer by company id
@@ -193,7 +193,7 @@ urlpatterns = [
 
 
    # Payment mode 
-    path('getpaymentmode/<uuid:comp_id>', paymentmodeList.as_view()),
+    path('getpaymentmode/<uuid:comp_id>', paymentModeView.as_view()),
 
     # Payment Receive 
 

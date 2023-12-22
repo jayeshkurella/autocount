@@ -388,7 +388,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
 
         creditnote_id.save()
         
-        if creditnote_id. is_converted == True:
+        if creditnote_id.is_converted == True:
             print("*********************",creditnote_id. is_converted)
         
           #  Assign the relevant fields from the estimate object to the sales order object:            
@@ -419,12 +419,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
             else:
                 return Response("This Estimate Already Converted")
         #Attached Filed Coe Saving 
-        if creditnote_file_data is not None:
-            file_ext = os.path.splitext(creditnote_file_data.name)[1]
-            new_file_path = f'media/CreditNote_{creditnote_id.cn_id}{file_ext}'
-            pth=save_attach_file(creditnote_file_data,new_file_path)
-            creditnote_id.attach_file = pth
-            creditnote_id.save()
+
 
         account_receivable = COA.objects.get(
             company_id=comp_id, account_subhead="Account Receivables")
