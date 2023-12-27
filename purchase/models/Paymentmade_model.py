@@ -59,4 +59,9 @@ class PaymentMade(BaseDateid):
 
     class Meta:
         verbose_name_plural = 'Payment Made'
+        ordering = ['-created_date']
 
+
+    def __str__(self):
+        if self.company_id:
+            return self.company_id.company_name

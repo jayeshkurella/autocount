@@ -282,7 +282,7 @@ def adjustmentshortbycompanyid(request, company_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Item.objects.count()
+        "count": Item.objects.filter(company_id=company_id).count()
     }
     
     # Get the company object by comp_id and apply pagination
@@ -291,9 +291,10 @@ def adjustmentshortbycompanyid(request, company_id):
         items = Item.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
-    
-    response['results'] = AdjustmentSerializerForShortView(items, many=True).data  #JoinDebitNoteItemSerializer  
-    return Response(response)#
+
+    response['results'] = AdjustmentSerializerForShortView(items, many=True).data  #JoinDebitNoteItemSerializer
+    print(response['results'])
+    return Response(response)
 
 
 #Adjustment Full view

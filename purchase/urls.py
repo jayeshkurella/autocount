@@ -62,7 +62,7 @@ urlpatterns = [
     #path('getinvoicebycustomerid', sales.views.invoiceList.as_view()),
     #path('invoicestatus', sales.views.invoiceListView.as_view()),
     path('getbillshortbycompanyid/<uuid:comp_id>/', billshortbycompanyid, name='getbillshortbycompanyid'),
-    path('getbillbyvendorid/<uuid:pk>/', billbyvendorid, name='getbillbyvendorid'),#get invoices by customer id
+    # path('getbillbyvendorid/<uuid:pk>/', billbyvendorid, name='getbillbyvendorid'),#get invoices by customer id
     # path('getbilljournaltransaction', billjournaltransactionList.as_view()),
     # path('getbilljournaltransactionbybillid/<uuid:pk>/', billjournaltransactionDetail, name='getbilljournaltransactionbybillid'), # get bill journal  transaction by bill id
     path('getbillbyvendorid/<uuid:pk>/', billbyvendorid, name='getbillbyvendorid'),#get bills by vendor id

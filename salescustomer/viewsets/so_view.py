@@ -94,7 +94,7 @@ class salesorderitemsViewSet(viewsets.ModelViewSet):
                                           attach_file=so_file_data,
                                           customer_note=saleorder_data["customer_note"],
                                           discount=saleorder_data["discount"],
-                                          # no_of_days=saleorder_data["no_of_days"],
+                                          no_of_days=saleorder_data["no_of_days"],
                                           entered_discount=saleorder_data["entered_discount"],
                                           entered_shipping_charges=saleorder_data["entered_shipping_charges"],
                                           shipping_charges=saleorder_data["shipping_charges"],

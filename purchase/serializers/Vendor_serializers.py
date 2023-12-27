@@ -28,6 +28,7 @@ class WholeVendorSerializer(serializers.ModelSerializer):
         representation['label'] = instance.vendor_name
         representation['value'] = instance.vendor_id
         return representation
+
 #vendorshortbycompanyid
 class vendorshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:

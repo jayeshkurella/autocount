@@ -121,19 +121,20 @@ class new1journalViewSet(viewsets.ModelViewSet):
         print("journal_transactions",journal_transactions,type(journal_transactions))     
         #Selected contact Account
         for journal_transaction in journal_transactions:
-            if journal_transaction['selected_contact'] is not None:
-                cust=journal_transaction['selected_contact'].get('customer_id')
-                vend=journal_transaction['selected_contact'].get('vendor_id')
-                if cust is not None:
-                    customer=SalesCustomer.objects.get(customer_id=cust)
-                    print('OOOOO',customer)
+            if journal_transaction['contact'] is not None:
+                contact = journal_transaction['contact']
+                customer = SalesCustomer.objects.filter(customer_id=contact)
+                if customer.exists():
+                    customer = customer[0]
                 else:
-                    customer=None
-                if vend is not None:
-                    vendor=Vendor.objects.get(vendor_id=vend)
-                    print('QQQQQ',vendor)
-                else:
-                    vendor=None
+                    customer = None
+                vendor = None
+                if customer is None:
+                    vendor = Vendor.objects.filter(vendor_id=contact)
+                    if vendor.exists():
+                        vendor = vendor[0]
+                    else:
+                        vendor = None
             else:
                 customer=None
                 vendor=None
