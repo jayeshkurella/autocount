@@ -4,7 +4,7 @@ from .Bill_Item_serializers import BillItemSerializer
 class BillSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bill
-        fields = '__all__'
+        exclude = ('attach_file', )
 
 
 class BillSerializer1(serializers.ModelSerializer):

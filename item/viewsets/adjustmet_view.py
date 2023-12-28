@@ -30,6 +30,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
             Adj_data_converte = request.data
             print('@@',type(Adj_data_converte))
+
             #Adj_data = json.loads(Adj_data_converte)
             
             Adj_data=Adj_data_converte
@@ -45,23 +46,16 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
             Adj_serializer = AdjustmentSerializer(data=Adj_data)
             if Adj_serializer.is_valid():
                 Adj_id = Adj_serializer.save()
+                Adj_id.attach_file = Adj_file_data
                 Adj_id.company_id=comp_id
                 Adj_id.coa_id=coa_id
                 Adj_id.status='Adjusted'
                 Adj_id.save()
+                print("**********************Test******************************")
+                print(Adj_serializer.data)
             else:
                 return Response(Adj_serializer.errors)
-            if Adj_file_data is not None:
-                file_ext = os.path.splitext(Adj_file_data.name)[1]
-                new_file_path = f'media/Adjustment_{Adj_id.adj_id}{file_ext}'
-                with open(new_file_path, 'wb+') as destination:
-                    for chunk in Adj_file_data.chunks():
-                        destination.write(chunk)
-                pth = os.path.join(Path(__file__).parent.parent, new_file_path)
-                print('file is here', pth)
-                Adj_id.attach_file = pth
-                Adj_id.save()
-            
+
             #Selected Adjsument Item 
             for item in Adj_items:
                 item_adj=Item.objects.get(item_id=item["item_id"])
@@ -282,17 +276,18 @@ def adjustmentshortbycompanyid(request, company_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Item.objects.filter(company_id=company_id).count()
+        "count": Adjustment.objects.filter(company_id=company_id).count()
     }
     
     # Get the company object by comp_id and apply pagination
     try:
         company = Company.objects.get(company_id=company_id)
-        items = Item.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+        adjustments = Adjustment.objects.filter(company_id=company)[offset:offset + limit]
+        print(Adjustment.objects.filter(company_id=company))
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
-    response['results'] = AdjustmentSerializerForShortView(items, many=True).data  #JoinDebitNoteItemSerializer
+    response['results'] = AdjustmentSerializerForShortView(adjustments, many=True).data  #JoinDebitNoteItemSerializer
     print(response['results'])
     return Response(response)
 

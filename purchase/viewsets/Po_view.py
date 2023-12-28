@@ -84,9 +84,11 @@ class purchaseorderitemsViewSet(viewsets.ModelViewSet):
         po_serializer = UpdatePOSerializer(data=po_data)
         if po_serializer.is_valid():
             po_id = po_serializer.save()
+            po_id.attach_file = po_file_data
             po_id.save()
         else:
-            return Response(po_serializer.errors)
+            print(po_serializer.errors)
+            return Response(po_serializer.errors,400)
 
         if po_id. is_converted == True:
             print("*********************",po_id. is_converted)
@@ -121,12 +123,7 @@ class purchaseorderitemsViewSet(viewsets.ModelViewSet):
         
         
         
-        if po_file_data is not None:
-            file_ext = os.path.splitext(po_file_data.name)[1]
-            new_file_path = f'media/PO_{po_id.po_id}{file_ext}'
-            pth=save_attach_file(po_file_data,new_file_path)
-            po_id.attach_file = pth
-            po_id.save()
+
         print("po_created", po_id, type(po_id))
 
         for i in range(len(po_items)):

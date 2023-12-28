@@ -6,7 +6,7 @@ from .DebitItem_serializers import DebitNoteItemSerializer
 class DebitnoteSerializer(serializers.ModelSerializer):
     class Meta:
         model=DebitNote
-        fields='__all__'
+        exclude = ['attach_file',]
         
         
 class ShortDebitNoteSerializer(serializers.ModelSerializer):

@@ -30,7 +30,9 @@ class Adjustment(BaseDateid):
 
     
     class Meta:
-            verbose_name_plural = 'Adjustment'
+        verbose_name_plural = 'Adjustment'
+        ordering =['-created_date']
 
     def __str__(self):
-        return self.adj_id
+        if self.company_id:
+            return self.company_id.company_name

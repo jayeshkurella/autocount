@@ -232,6 +232,8 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
         debitnote_data = json.loads(dn_data_converte)
        # debitnote_data=dn_data_converte
         debit_note_items = debitnote_data["debit_note_items"]
+        dn_file_data = request.FILES.get('attach_file')
+        print("debitnote_data", type(dn_file_data))
         print("Hjerrrrrrrrrrrrrrrrrrrrrrrrr",debit_note_items)
         
         vendor_id = debitnote_data["vendor_id"]
@@ -255,6 +257,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
         dn_serializer = DebitnoteSerializer(data=debitnote_data)
         if dn_serializer.is_valid():
             debitnote_id = dn_serializer.save()
+            debitnote_id.attach_file = dn_file_data
             debitnote_id.save()
         else:
             return Response(dn_serializer.errors)
@@ -289,15 +292,9 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
                     return Response("This Estimate Already Converted")
         
         
-        dn_file_data = request.FILES.get('attach_file')
-        print("debitnote_data", type(dn_file_data))
 
-        if dn_file_data is not None:
-            file_ext = os.path.splitext(dn_file_data.name)[1]
-            new_file_path = f'media/Debitnote_{debitnote_id.dn_id}{file_ext}'
-            pth=save_attach_file(dn_file_data,new_file_path)
-            debitnote_id.attach_file = pth
-            debitnote_id.save()
+
+
         print("debitnote_created", debitnote_id, type(debitnote_id))
         #chart of account is get the Account Payables
         account_payable =COA.get_account_paybles(comp_id)

@@ -33,4 +33,4 @@ class UpdatePOSerializer(serializers.ModelSerializer):
       
     class Meta:
         model = PO
-        fields = '__all__'
+        exclude = ('attach_file', )

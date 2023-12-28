@@ -466,12 +466,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             
             
         # File Rename Code The File is Save By Invoice id
-        if invoice_file_data is not None:
-            file_ext = os.path.splitext(invoice_file_data.name)[1]
-            new_file_path = f'media/Invoice_{invoice_id.invoice_id}{file_ext}'
-            pth=save_attach_file(invoice_file_data,new_file_path)
-            invoice_id.attach_file = pth
-            invoice_id.save()
+
         items = sorted(all_invoice_items, key=itemgetter('coa_id'))
         print('@@@@@',items)
         

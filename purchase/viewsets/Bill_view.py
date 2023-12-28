@@ -249,7 +249,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
         bill_data = json.loads(bill_data_converte)
         #bill_data=bill_data_converte
         bill_file_data = request.FILES.get('attach_file')
-       
+        print("purchaseorder_data", type(bill_file_data))
 
      
         TCS_id = bill_data.get("tcs_id")
@@ -283,8 +283,10 @@ class BillitemsViewSet(viewsets.ModelViewSet):
         bill_serializer = BillSerializer(data=bill_data)
         if bill_serializer.is_valid():
             bill_id=bill_serializer.save()
+            bill_id.attach_file = bill_file_data
             bill_id.save()
         else:
+            print(bill_serializer.errors)
             return Response(bill_serializer.errors, 400)
         # Bill Fields
         if bill_id.is_converted == True:
@@ -314,12 +316,6 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                     po.save()
                 else:
                     return Response("This Estimate Already Converted")
-        if bill_file_data is not None:
-            file_ext = os.path.splitext(bill_file_data.name)[1]
-            new_file_path = f'media/Bill_{bill_id.bill_id}{file_ext}'
-            pth=save_attach_file(bill_file_data,new_file_path)
-            bill_id.attach_file = pth
-            bill_id.save()
         account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables')
         for items in bill_data["bill_items"]:
             # Created the bill items entries.for one bill many items to be created.
@@ -574,18 +570,11 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                 coa_amount_dict[bill_item['coa_id']] = float(coa_amount_dict[bill_item['coa_id']]) + float(bill_item['amount'])
 
         # Loop through each unique coa_id
-        for coa_id, amount in coa_amount_dict.items():
-            # Stock Journal Transaction
-            #The Stock Is Enable To replace the chart off Account Inventory
-            #the Sotck is Disable the no any account has replace to main section
-            
-            
-            stkbill_item=bill_data.get('bill_items')
-            purchase_account=stkbill_item[0].get('selected_item_name').get('purchase_account')
+
                         
         #user selected discount this code will be executed
         #get the COA Table discount Account 
-        if bill_data['discount']>0:  
+        if float(bill_data['discount'])>0:
             discount_account=bill_data['discount_account']
             TO_COA = COA.objects.get(coa_id=account_payable.coa_id)
             account_payable =COA.objects.get(company_id=comp_id, coa_id=discount_account)
