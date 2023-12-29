@@ -243,7 +243,7 @@ def getstockitemamountvalue(request,item_id):
     except Stock.DoesNotExist:
         stock_item=None
         #return the This data Becasue Ui Side Calcultation time Some Error Occurs
-        return Response({'stock_on_hand':0})
+        return Response([])
     st_in_hand=getstock_on_hand(item_id)
     response_list=[]
     response_dict = {"Item_Name":stock_item.item_name,"Stock_Id":stock_item.st_id,"Item_id":stock_item.item_id,"Amount":stock_item.amount,"Stock_on_hand":st_in_hand}

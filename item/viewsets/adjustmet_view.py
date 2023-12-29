@@ -46,7 +46,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
             Adj_serializer = AdjustmentSerializer(data=Adj_data)
             if Adj_serializer.is_valid():
                 Adj_id = Adj_serializer.save()
-                Adj_id.attach_file = Adj_file_data
+                # Adj_id.attach_file = Adj_file_data
                 Adj_id.company_id=comp_id
                 Adj_id.coa_id=coa_id
                 Adj_id.status='Adjusted'
@@ -62,7 +62,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                 if Stock.objects.filter(item_id=item["item_id"]).exists():
                         stock_item= Stock.objects.filter(item_id=item_adj.item_id).latest('created_date')
                         stock_rate=stock_item.rate
-                        stock_out=stock_item.stock_out-item["quantity"]
+                        stock_out=stock_item.stock_out-int(item["quantity"])
                        
                         
                 else:
@@ -119,7 +119,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                         stock_item= Stock.objects.filter(item_id=item_adj.item_id).latest('created_date')
                         stock_rate=stock_item.rate
                         stock_amount=stock_item.amount
-                        amount=stock_rate*abs(stock_out)
+                        # amount=stock_rate*abs(stock_out)
                         #stock_out=stock_item.stock_out-item["quantity"]
                         
                         if adj_in<0:
@@ -162,8 +162,8 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                     stock_items.save()
                         
                     #Items Puchase Account And Inventroy Account 
-                    purchase_account=Adj_items[0].get('selected_item_name').get('purchase_account')
-                    inventory_account=Adj_items[0].get('selected_item_name').get('inventory_account')
+                    purchase_account=Item.objects.get(item_id=item['item_id']).purchase_account
+                    inventory_account=Item.objects.get(item_id=item['item_id']).inventory_account
                         
                     FROM_COA=COA.objects.get(company_id=comp_id,coa_id=inventory_account)
                     TO_COA = COA.objects.get(company_id=comp_id,coa_id=purchase_account)
@@ -197,61 +197,57 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
             
             #User Can Select the Value AdjustMent This Section Can Excute
             else:
-                item_value=Item.objects.get(item_id=Adj_items[0]['selected_item_name'].get('item_id'))
-                print('Item is herer',item_value)
-               
-                    
-            
-                stock_items=Stock.objects.create(
-                    item_id=Adj_items[0]['item_id'],
-                    item_name=Adj_items[0]["item_name"],
-                    stock_in=Adj_items[0]["quantity"],
-                    amount=Adj_items[0]["changed_value"],
-                    rate=Adj_items[0]["changed_value"]/Adj_items[0]["stock_on_hand"],
-                    quantity=Adj_items[0]["stock_on_hand"],
-                  
-                    ref_id=Adj_id.adj_id,
-                    ref_tblname='Adjustment',
-                    module='Adjustment',
-                    formname='Value',
-                    stage='Add Stages',
-                    date=Adj_data["adj_date"],               
-                    company_id=comp_id)
 
-                    
-                    #=Adj_data.get('adjustment_items')
-                purchase_account=Adj_items[0].get('selected_item_name').get('purchase_account')
-                inventory_account=Adj_items[0].get('selected_item_name').get('inventory_account')
-                        
-                FROM_COA=COA.objects.get(company_id=comp_id,coa_id=inventory_account)
-                TO_COA = COA.objects.get(company_id=comp_id,coa_id=purchase_account)
-                stkmast = MasterTransaction.objects.create(
-                L1detail_id=Adj_id.adj_id,
-                L1detailstbl_name='Adjusment',
-                L2detail_id=stock_items.st_id,
-                L2detailstbl_name='Stock',
-                main_module='Inventory',
-                module='Inventory',
-                sub_module='Adjusment',
-                transc_deatils='Adjusment',
-                banking_module_type='Inventory',
-                journal_module_type='Inventory',
-                trans_date=Adj_data["adj_date"],
-                trans_status='Manually Added',
-                debit=Adj_items[0]["stock_on_hand"],
-                to_account=FROM_COA.coa_id,
-                to_acc_type=FROM_COA.account_type,
-                to_acc_head=FROM_COA.account_head,
-                to_acc_subhead=FROM_COA.account_subhead,
-                to_acc_name=FROM_COA.account_name,
-                credit=Adj_items[0]["stock_on_hand"],
-                from_account=TO_COA.coa_id,
-                from_acc_type=TO_COA.account_type,
-                from_acc_head=TO_COA.account_head,
-                from_acc_subhead=TO_COA.account_subhead,
-                from_acc_name=TO_COA.account_name,
-                company_id=comp_id)
-                stkmast.save()
+                for item in Adj_items:
+                    stock_items=Stock.objects.create(
+                        item_id=item['item_id'],
+                        item_name=item["item_name"],
+                        stock_in=item["quantity"],
+                        amount=item["changed_value"],
+                        rate=float(item["changed_value"])/float(item["stock_on_hand"]),
+                        quantity=item["stock_on_hand"],
+                        ref_id=Adj_id.adj_id,
+                        ref_tblname='Adjustment',
+                        module='Adjustment',
+                        formname='Value',
+                        stage='Add Stages',
+                        date=Adj_data["adj_date"],
+                        company_id=comp_id)
+
+
+                        #=Adj_data.get('adjustment_items')
+                    purchase_account = Item.objects.get(item_id=item['item_id']).purchase_account
+                    inventory_account = Item.objects.get(item_id=item['item_id']).inventory_account
+
+                    FROM_COA=COA.objects.get(company_id=comp_id,coa_id=inventory_account)
+                    TO_COA = COA.objects.get(company_id=comp_id,coa_id=purchase_account)
+                    stkmast = MasterTransaction.objects.create(
+                    L1detail_id=Adj_id.adj_id,
+                    L1detailstbl_name='Adjusment',
+                    L2detail_id=stock_items.st_id,
+                    L2detailstbl_name='Stock',
+                    main_module='Inventory',
+                    module='Inventory',
+                    sub_module='Adjusment',
+                    transc_deatils='Adjusment',
+                    banking_module_type='Inventory',
+                    journal_module_type='Inventory',
+                    trans_date=Adj_data["adj_date"],
+                    trans_status='Manually Added',
+                    debit=Adj_items[0]["stock_on_hand"],
+                    to_account=FROM_COA.coa_id,
+                    to_acc_type=FROM_COA.account_type,
+                    to_acc_head=FROM_COA.account_head,
+                    to_acc_subhead=FROM_COA.account_subhead,
+                    to_acc_name=FROM_COA.account_name,
+                    credit=Adj_items[0]["stock_on_hand"],
+                    from_account=TO_COA.coa_id,
+                    from_acc_type=TO_COA.account_type,
+                    from_acc_head=TO_COA.account_head,
+                    from_acc_subhead=TO_COA.account_subhead,
+                    from_acc_name=TO_COA.account_name,
+                    company_id=comp_id)
+                    stkmast.save()
                 
             serializer = AdjustmentSerializer(Adj_id)   
             return Response(serializer.data)
