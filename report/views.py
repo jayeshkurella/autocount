@@ -827,12 +827,11 @@ def getJRNLbyFormID(self, form_id):
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def getsales_gstreport_bycompanyid(request,to_date, from_date, comp_id):
-    company = Company.objects.get(company_id=comp_id)
+    # company = Company.objects.get(company_id=comp_id)
     invoice_item=InvoiceItem.objects.filter(invoice_id__invoice_date__range=(from_date, to_date),invoice_id__company_id=comp_id).exclude(tax_name__isnull=True)
     cn_item=CreditItem.objects.filter(cn_id__cn_date__range=(from_date, to_date),cn_id__company_id=comp_id).exclude(tax_name__isnull=True)
     invoice_serializer = GSTReportsInvoiceItemSerializer(invoice_item, many=True)
     cr_serializer = GSTReportsCnItemSerializer(cn_item, many=True)
-    
     return Response({'invoice':invoice_serializer.data,'credit_note':cr_serializer.data})
     
     

@@ -10,7 +10,7 @@ urlpatterns = [
     path('getcreditnotereportbycompanyid/<uuid:comp_id>/', views.cnshortbycompanyid, name='getcreditnotereportbycompanyid'),   
     # get invoice by company id
     path('getinvoicedetailsbycompanyid/<uuid:comp_id>/', views.invoiceshortbycompanyid, name='getinvoiceshortbycompanyid'),
-    # get sales order short by company id
+    # get sales order short by company idBillExcelReport
     path('getsalesorderdetailsbycompanyid/<uuid:comp_id>/', views.ShortSalesOrderDetails, name='getsalesorderdetailsbycompanyid'),
     # get delivery challan short by company id
     path('getdeliverychallandetailsbycompanyid/<uuid:comp_id>/', views.dcshortbycompanyid, name='getdeliverychallandetailsbycompanyid'),

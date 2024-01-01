@@ -28,25 +28,31 @@ class FileUploadView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    def get(self,request,company_id):
-        if company_id:
-            limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
-            offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-
-            # Build the response links for pagination
-            url = str(request.build_absolute_uri()).split("?")[0]
-            response = {
-                'next': url + f"?limit={limit}&offset={offset + limit}",
-                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": FileUpload.objects.filter(company_id=company_id).count()
-            }
+    def get(self,request,company_id,filename=None,bank_name=None):
+        limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+        offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+        if filename and company_id:
+            data = FileUpload.objects.filter(company_id=company_id,filename__icontains=filename)[offset:offset + limit]
+        elif company_id and bank_name:
+            data = FileUpload.objects.filter(company_id=company_id, bank_id__name__icontains=bank_name)[offset:offset + limit]
+        elif company_id:
             data = FileUpload.objects.filter(company_id=company_id)[offset:offset + limit]
-            serializer = FileUploadSerializer(data=data, many=True)
-            serializer.is_valid()
-            response['results'] = serializer.data
+            # Build the response links for pagination
+        else:
+            return Response(status=400)
 
-            return Response(response)
-        return Response(status=400)
+        url = str(request.build_absolute_uri()).split("?")[0]
+        response = {
+            'next': url + f"?limit={limit}&offset={offset + limit}",
+            'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+            "count": FileUpload.objects.filter(company_id=company_id).count()
+        }
+
+        serializer = FileUploadSerializer(data=data, many=True)
+        serializer.is_valid()
+        response['results'] = serializer.data
+        return Response(response)
+
 
     def post(self,request):
         print(request.data)

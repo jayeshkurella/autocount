@@ -45,7 +45,7 @@ class Base:
             traceback.print_exc()
             print(e)
             errorMessage = str(e)
-            stat_bank_upl_obj.error_message = errorMessage
+            stat_bank_upl_obj.error_message = "File Cannot be Parsed"
             stat_bank_upl_obj.error = True
             stat_bank_upl_obj.error = True
         stat_bank_upl_obj.save()

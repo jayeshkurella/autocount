@@ -27,6 +27,10 @@ def parseStatement(*args):
         msg = Transaction.objects.bulk_create(rows_statements)
         print(msg)
     except Exception as e:
+        stat_bank_upl_obj.parse = False
+        stat_bank_upl_obj.error = True
+        stat_bank_upl_obj.error_message = "File Cannot be Parsed"
+        stat_bank_upl_obj.save()
         traceback.print_exc()
         print(e)
 

@@ -79,7 +79,8 @@ class ShortEstimateSerializer(serializers.ModelSerializer):
 class billshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Bill
-        fields = ['bill_id', 'bill_date', 'bill_serial', 'vendor_id', 'bill_status', 'total', 'due_date', 'company_id','branch_id'] 
+        fields = ['bill_id', 'bill_date', 'bill_serial',
+                  'amount_due','vendor_id', 'bill_status', 'total', 'due_date', 'company_id','branch_id']
         depth=1
 
 #getdebitnotedetailsbycompanyid      

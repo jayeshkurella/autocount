@@ -3,8 +3,9 @@ from company.models import Company, Branch,Company_Year
 from django.utils.timezone import now
 import uuid
 from salescustomer.BaseModel import *
-
-
+from company.models import Company
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 # Create your models here.
 class COA(BaseDateid):
     coa_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
@@ -125,3 +126,17 @@ class BaseCOA(BaseDateid):
 
     def __str__(self):
         return str(self.account_name)
+
+@receiver(post_save, sender=BaseCOA)
+def base_coa_post_save(sender, instance, **kwargs):
+    comp = Company.objects.all()
+    basecoa = instance
+    for company in comp:
+        COA.objects.create(
+            account_head=basecoa.account_head,
+            account_subhead=basecoa.account_subhead,
+            account_name=basecoa.account_name,
+            account_type=basecoa.account_type,
+            isdefault=True,
+            company_id_id=str(company.company_id)
+        )
