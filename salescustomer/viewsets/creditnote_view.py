@@ -1158,20 +1158,20 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getCNDetailsByCN_number(request, cn_serial):
+def getCNDetailsByCN_number(request, cn_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    credits = CreditNote.objects.filter(company_id=company_id,cn_serial__icontains=cn_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": CreditNote.objects.count()}
+                "count": credits.count()}
     
-    instance = CreditNote.objects.filter(cn_serial__icontains=cn_serial)[offset:offset + limit]
-    serializer = CreditNoteSerializer(instance, many=True)
+    instance = credits[offset:offset + limit]
+    serializer = ShortCreditNoteSerializer(instance, many=True)
     
-    response['results'] = CreditNoteSerializer(instance, many=True).data
+    response['results'] = serializer.data
     return Response(response)
 
 
@@ -1181,29 +1181,19 @@ def getCNDetailsByCN_number(request, cn_serial):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getCNshortbyCustomer_name(request,customer_name):   
+def getCNshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    credits = CreditNote.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.count()}
+                "count": credits.count()}
     
-    instance = SalesCustomer.objects.filter(customer_name__icontains=customer_name)[offset:offset + limit]
-    
-    serializer = SalesCustomerSerializer(instance, many=True)
-   # return Response(serializer.data)
+    instance = credits[offset:offset + limit]
 
-    if serializer.data:
-        customer_id = serializer.data[0].get('customer_id')
-        print("Estimate data is **********************", customer_id)
-        coa = CreditNote.objects.filter(customer_id=customer_id)
-    else:
-        # Handle the case where there are no instances in the list
-        coa = None  # You may want to handle this differently based on your use case
-    serializer = CreditNoteSerializer(coa, many=True)
+    serializer = ShortCreditNoteSerializer(instance, many=True)
     
-    response['results'] = CreditNoteSerializer(coa, many=True).data
+    response['results'] = serializer.data
     return Response(response)

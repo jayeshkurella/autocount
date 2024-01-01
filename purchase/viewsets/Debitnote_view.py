@@ -1109,20 +1109,37 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
     
 # Get search details by po serial number
 @api_view(['GET'])
-##@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
-def getDNDetailsBydn_serial(request, dn_serial):
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getDNDetailsBydn_serial(request, dn_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    dns = DebitNote.objects.filter(company_id=company_id, dn_serial__icontains=dn_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": DebitNote.objects.count()}
+                "count": dns.count()}
     
-    instance = DebitNote.objects.filter(dn_serial__icontains=dn_serial)[offset:offset + limit]
-    serializer = DebitnoteSerializer(instance, many=True)
-    
-    response['results'] = DebitnoteSerializer(instance, many=True).data
+    instance = dns[offset:offset + limit]
+    serializer = ShortDebitNoteSerializer(instance, many=True)
+    response['results'] =serializer.data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getDNDetailsByvendor_name(request, company_id,vendor_name):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    dns = DebitNote.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": dns.count()}
+
+    instance = dns[offset:offset + limit]
+    serializer = ShortDebitNoteSerializer(instance, many=True)
+    response['results'] = serializer.data
     return Response(response)

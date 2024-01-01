@@ -486,4 +486,43 @@ def getcoashortbycompanyid(request, comp_id):
     return Response(serializer)
 
 
+@api_view(['GET'])
+@renderer_classes([JSONRenderer])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getCOADetailsByaccount_name(request, company_id,name):
+    # Get the 'limit' and 'offset' parameters from the query string
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+    coas = COA.objects.filter(company_id=company_id,account_name__icontains=name, account_name__isnull=False)
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": coas.count()
+    }
+    coa = coas[offset:offset + limit]
+    response['results'] = COASerializerShortbyCompany(coa, many=True).data
+    return Response(response)
 
+
+@api_view(['GET'])
+@renderer_classes([JSONRenderer])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getCOADetailsByaccount_type(request, company_id,account_type):
+    # Get the 'limit' and 'offset' parameters from the query string
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+    coas = COA.objects.filter(company_id=company_id,account_type__icontains=account_type, account_name__isnull=False)
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": coas.count()
+    }
+    coa = coas[offset:offset + limit]
+    response['results'] = COASerializerShortbyCompany(coa, many=True).data
+    return Response(response)

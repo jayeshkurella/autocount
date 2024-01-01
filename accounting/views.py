@@ -355,6 +355,8 @@ def budgetDetail(request, pk):
     serializer = BudgetSerializer(budget, many=False)
     return Response(serializer.data)
 
+
+
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
@@ -465,5 +467,48 @@ class ManualJournalupdateViewsets(viewsets.ModelViewSet):
             topics = MasterTransaction.objects.filter(L1detail_id=mj.mj_id,).exclude(to_account__in=coa_list).delete()
 
             serializer = manualjournalSerializer(mj)
-            return Response(serializer.data)    
-           
+            return Response(serializer.data)
+
+
+@api_view(['GET'])
+@renderer_classes([JSONRenderer])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getMJDetailsByserial(request, company_id,journal_serial):
+    # Get the 'limit' and 'offset' parameters from the query string
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+    mjs = ManualJournal.objects.filter(company_id=company_id,journal_serial_no__icontains=journal_serial)
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": mjs.count()
+    }
+
+    manualjournal = mjs[offset:offset + limit]
+    response['results'] = JoinJournalTransSerializer(manualjournal, many=True).data
+    return Response(response)
+
+
+@api_view(['GET'])
+@renderer_classes([JSONRenderer])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getMJDetailsByreference(request, company_id,journal_ref):
+    # Get the 'limit' and 'offset' parameters from the query string
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+    mjs = ManualJournal.objects.filter(company_id=company_id,journal_ref_no__icontains=journal_ref)
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": mjs.count()
+    }
+
+    manualjournal = mjs[offset:offset + limit]
+    response['results'] = JoinJournalTransSerializer(manualjournal, many=True).data
+    return Response(response)

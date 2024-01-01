@@ -23,6 +23,6 @@ class Banking(BaseDateid):
 
     class Meta:
         verbose_name_plural = 'Banking '
-
+        ordering = ['-created_date']
     def __str__(self):
         return str(self.bank_id)

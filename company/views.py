@@ -459,9 +459,9 @@ def getCompanyDetailsByCompanyrName(request, company_name):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count":  Company.objects.count()}
+                "count":  Company.objects.filter(user=request.user).count()}
     
-    instance = Company.objects.filter(company_name__icontains=company_name)[offset:offset + limit]
+    instance = Company.objects.filter(company_name__icontains=company_name,user=request.user)[offset:offset + limit]
     serializer = CompanySerializer(instance, many=True)
     
     response['results'] = CompanySerializer(instance, many=True).data
@@ -480,9 +480,9 @@ def getCompanyDetailsByCompanyType(request, company_type):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count":  Company.objects.count()}
+                "count":  Company.objects.filter(user=request.user).count()}
     
-    instance = Company.objects.filter(company_type__icontains=company_type)[offset:offset + limit]
+    instance = Company.objects.filter(company_type__icontains=company_type,user=request.user)[offset:offset + limit]
     serializer = CompanySerializer(instance, many=True)
     
     response['results'] = CompanySerializer(instance, many=True).data

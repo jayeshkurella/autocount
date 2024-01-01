@@ -16,6 +16,9 @@ class Bank(BaseDateid):
     bank_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     name = models.CharField(max_length=50,blank=True, null=True)
 
+    class Meta:
+        ordering = ['-created_date']
+
     def __str__(self):
         return self.name
 
@@ -30,6 +33,7 @@ class FileUpload(BaseDateid):
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL,blank=True, null=True,related_name='company_files')
     branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL,blank=True, null=True)
     user_id = models.ForeignKey(user, on_delete=models.SET_NULL, null=True)
+    filename = models.CharField(max_length=200,blank=True,null=True)
     # file = models.FileField(upload_to=statement_path)
     parse = models.BooleanField(default=False)
     error = models.BooleanField(default=False)
@@ -37,6 +41,8 @@ class FileUpload(BaseDateid):
     start_date = models.DateField(blank=True,null=True)
     end_date = models.DateField(blank=True,null=True)
 
+    class Meta:
+        ordering = ['-created_date']
 
 class Transaction(BaseDateid):
     transaction_id = models.UUIDField(primary_key=True, default=uuid.uuid4)

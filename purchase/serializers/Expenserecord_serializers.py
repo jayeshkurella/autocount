@@ -5,15 +5,23 @@ class ExpenseRecordSerializer(serializers.ModelSerializer):
         model = ExpenseRecord
         fields = '__all__'
         depth=1
-        
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['expense_date'] = instance.expense_date.date()
+        return representation
         
 class ershortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = ExpenseRecord
         fields = ['er_id', 'company_id', 'expense_date', 'coa_id', 'vendor_id', 'paid_through', 'customer_id', 'expense_serial','expense_status', 'amount']
         depth = 1
-        
-        
+
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['expense_date'] = instance.expense_date.date()
+        return representation
         
 
 class UpdTExpenseRecordSerializer(serializers.ModelSerializer):
@@ -37,4 +45,9 @@ class ForPaginationExpenseRecordSerializer(serializers.ModelSerializer):
         fields =['er_id', 'expense_date', 'expense_ref_no', 'expense_serial', 'expense_status', 'expense_total', 'expense_type', 
                  'amount', 'vendor_id', 'customer_id', 'is_converted']
         depth=1
-        
+
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['expense_date'] = instance.expense_date.date()
+        return representation

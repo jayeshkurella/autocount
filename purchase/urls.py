@@ -137,59 +137,23 @@ urlpatterns = [
     path('getvendoradvrefshortbycompanyid/<uuid:comp_id>/', varshortbycompanyid, name='getvendoradvrefshortbycompanyid'), # get details by company id    
     path('getpurchasevaby_id/<uuid:pk>/', VendorAdvGenericAPIView.as_view()),
     path('varffile_download/<uuid:va_id>/',VARFFileDownloadListAPIView.as_view()),
-    # #ExpenseRecord
-    # path('getExpenseRecord', views.expenserecordCreation, name='expenserecord'),
-    # path('getExpenseRecordById/<int:pk>/', views.expenserecordDetail, name='getExpenseRecordById'),
-    # path('UpdateById/<int:pk>/', views.expenserecordUpdate, name='UpdateById'),
 
-    # #ExpenseMileage
-    # path('getExpenseMileage', views.expensemileageCreation, name='expensemileage'),
-    # path('getExpenseMileageById/<int:pk>/', views.expensemileageDetail, name='getExpenseMileageById'),
-    # path('UpdateById/<int:pk>/', views.expensemileageUpdate, name='UpdateById'),
 
-    # #ExpenseBulk
-    # path('getExpenseBulk', views.expensebulkCreation, name='expensebulk'),
-    # path('getExpenseBulkById/<int:pk>/', views.expensebulkDetail, name='getExpenseBulkById'),
-    # path('UpdateById/<int:pk>/', views.expensebulkUpdate, name='UpdateById'),
-
-    # #RecExpense
-    # path('getRecExpense', views.recexpenseCreation, name='recexpense'),
-    # path('getRecExpenseById/<int:pk>/', views.recexpenseDetail, name='getRecExpenseById'),
-    # path('UpdateById/<int:pk>/', views.recexpenseUpdate, name='UpdateById'),
-
-    # #PO
-    # path('getPO', views.poCreation, name='po'),
-    # path('getPOById/<int:pk>/', views.poDetail, name='getPOById'),
-    # path('UpdateById/<int:pk>/', views.poUpdate, name='UpdateById'),
-
-    # #Bills
-    # path('getBills', views.billsCreation, name='bills'),
-    # path('getBillsById/<int:pk>/', views.billsDetail, name='getBillsById'),
-    # path('UpdateById/<int:pk>/', views.billsUpdate, name='UpdateById'),
-
-    # #PayMade
-    # path('getPayMade', views.paymadeCreation, name='paymade'),
-    # path('getPayMadeById/<int:pk>/', views.paymadeDetail, name='getPayMadeById'),
-    # path('UpdateById/<int:pk>/', views.paymadeUpdate, name='UpdateById'),
-
-    # #RecBills
-    # path('getRecBills', views.recbillsCreation, name='recbills'),
-    # path('getRecBillsById/<int:pk>/', views.recbillsDetail, name='getRecBillsById'),
-    # path('UpdateById/<int:pk>/', views.recbillsUpdate, name='UpdateById'),
-
-    # #VC
-    # path('getVC', views.vcCreation, name='vc'),
-    # path('getVCById/<int:pk>/', views.vcDetail, name='getVCById'),
-    # path('UpdateById/<int:pk>/', views.vcUpdate, name='UpdateById'),
     path('getbillitembybillid/<uuid:bill_id>/',getbillitembybillid),
     path('getdebitnotebydn_id/<uuid:dn_id>/',getdebitnoteitembydn_id),
     path('getcoatransactionsbyvendor_id/<uuid:from_to_id>',getJRNLTransbyVENDORID),
-    path('getVendorDetailsByVendorName/<str:vendor_name>/',getVendorDetailsByVendorName),
-    path('getPODetailsByPo_serial/<str:po_serial>/',getPODetailsByPo_serial),
-    path('getBillDetailsBybill_serial/<str:bill_serial>/',getBillDetailsBybill_serial),
-    path('getDNDetailsBydn_serial/<str:dn_serial>/',getDNDetailsBydn_serial),
-    path('getExpenseRecordDetailsByexpense_serial/<str:expense_serial>/',getExpenseRecordDetailsByexpense_serial),
-    path('getVADetailsBypm_serial/<str:payment_serial>/',getVADetailsBypm_serial),
-    path('getVendorDetailsByVendorContact/<str:vendor_mobile>/',getVendorDetailsByVendorContact),
-    
+    path('getVendorDetailsByVendorName/<uuid:company_id>/<str:vendor_name>/',getVendorDetailsByVendorName),
+    path('getPODetailsByPo_serial/<uuid:company_id>/<str:po_serial>/',getPODetailsByPo_serial),
+    path('getBillDetailsBybill_serial/<uuid:company_id>/<str:bill_serial>/',getBillDetailsBybill_serial),
+    path('getDNDetailsBydn_serial/<uuid:company_id>/<str:dn_serial>/',getDNDetailsBydn_serial),
+    path('getExpenseRecordDetailsByexpense_serial/<uuid:company_id>/<str:expense_serial>/',getExpenseRecordDetailsByexpense_serial),
+    path('getVADetailsBypm_serial/<uuid:company_id>/<str:payment_serial>/',getVADetailsBypm_serial),
+    path('getPMDetailsBypm_serial/<uuid:company_id>/<str:payment_serial>/',getPMDetailsBypm_serial),
+
+    path('getVendorDetailsByVendorContact/<uuid:company_id>/<str:vendor_mobile>/',getVendorDetailsByVendorContact),
+    path('getExpenseRecordDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getExpenseRecordDetailsByvendor_name),
+    path('getPODetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getPODetailsByvendor_name),
+    path('getBillDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getBillDetailsByvendor_name),
+    path('getPMDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getPMDetailsByvendor_name),
+    path('getDNDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getDNDetailsByvendor_name)
 ]

@@ -304,7 +304,7 @@ def addjustmentfullview(request, adj_id):
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
 #@permission_classes([IsAuthenticated])
-def getAdjustmentDetailsByItemName(request, name):
+def getAdjustmentDetailsByItemName(request,company_id, name):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -312,9 +312,9 @@ def getAdjustmentDetailsByItemName(request, name):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count":Item.objects.count()}
+                "count":Item.objects.filter(name__icontains=name,company_id=company_id).count()}
     
-    instance = Item.objects.filter(name__icontains=name)[offset:offset + limit]
+    instance = Item.objects.filter(name__icontains=name,company_id=company_id)[offset:offset + limit]
     serializer = AdjustmentSerializer(instance, many=True)
     
     response['results'] = AdjustmentSerializer(instance, many=True).data
@@ -339,4 +339,44 @@ def getAdjustmentDetailsBystatus(request, track_inventory):
     serializer = AdjustmentSerializer(instance, many=True)
     
     response['results'] = AdjustmentSerializer(instance, many=True).data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getAdjustmentDetailsByReference(request, company_id,reference):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": Adjustment.objects.filter(ref_no__icontains=reference,company_id=company_id).count()}
+
+    instance = Adjustment.objects.filter(ref_no__icontains=reference,company_id=company_id)[offset:offset + limit]
+    serializer = AdjustmentSerializer(instance, many=True)
+
+    response['results'] = serializer.data
+
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getAdjustmentDetailsByType(request, company_id,typ):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": Adjustment.objects.filter(adj_type__icontains=typ,company_id=company_id).count()}
+
+    instance = Adjustment.objects.filter(adj_type__icontains=typ,company_id=company_id)[offset:offset + limit]
+    serializer = AdjustmentSerializer(instance, many=True)
+
+    response['results'] = serializer.data
+
     return Response(response)

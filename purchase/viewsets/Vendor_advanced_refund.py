@@ -440,7 +440,7 @@ def download_va(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getVADetailsBypm_serial(request, payment_serial):
+def getVADetailsBypm_serial(request, payment_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])

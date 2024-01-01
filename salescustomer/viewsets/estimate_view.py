@@ -558,9 +558,9 @@ def getest_byestid(request, est_id):
 
 # Get search Estimete  by Estimate Number
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
-def getEsatimateDetailsByEstimateNumber(request, est_serial):
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getEsatimateDetailsByEstimateNumber(request, est_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -568,21 +568,21 @@ def getEsatimateDetailsByEstimateNumber(request, est_serial):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": Estimate.objects.count()}
+                "count": Estimate.objects.filter(company_id=company_id,est_serial__icontains=est_serial).count()}
     
-    instance = Estimate.objects.filter(est_serial__icontains=est_serial)[offset:offset + limit]
+    instance = Estimate.objects.filter(company_id=company_id,est_serial__icontains=est_serial)[offset:offset + limit]
     serializer = EstimateSerializer(instance, many=True)
     
     response['results'] = EstimateSerializer(instance, many=True).data
     return Response(response)
 
 
-
+import time
 #getitemshortbycompanyid
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
-def getEstimateshortbyCustomer_name(request,customer_name):
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getEstimateshortbyCustomer_name(request,customer_name,company_id):
     
     
     
@@ -592,23 +592,13 @@ def getEstimateshortbyCustomer_name(request,customer_name):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.count()}
-    
-    instance = SalesCustomer.objects.filter(customer_name__icontains=customer_name)[offset:offset + limit]
-    
-    serializer = SalesCustomerSerializer(instance, many=True)
-   # return Response(serializer.data)
+                "count": SalesCustomer.objects.filter(company_id=company_id).count()}
+    start_time = time.time()
+    coa = Estimate.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
 
-    if serializer.data:
-        customer_id = serializer.data[0].get('customer_id')
-        print("Estimate data is **********************", customer_id)
-        coa = Estimate.objects.filter(customer_id=customer_id)
-    else:
-        # Handle the case where there are no instances in the list
-        coa = None  # You may want to handle this differently based on your use case
     serializer = EstimateSerializer(coa, many=True)
     
-    response['results'] = EstimateSerializer(coa, many=True).data
+    response['results'] = serializer.data
     return Response(response)
     
     

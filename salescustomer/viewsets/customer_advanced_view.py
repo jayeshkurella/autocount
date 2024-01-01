@@ -652,17 +652,17 @@ def getCADetailsBypm_serial(request, payment_serial):
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
 #@permission_classes([IsAuthenticated])
-def getCAhortbyCustomer_name(request,customer_name):   
+def getCAhortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    credits = CreditNote.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
                 "count": SalesCustomer.objects.count()}
     
-    instance = SalesCustomer.objects.filter(customer_name__icontains=customer_name)[offset:offset + limit]
+    instance = credits[offset:offset + limit]
     
     serializer = SalesCustomerSerializer(instance, many=True)
    # return Response(serializer.data)

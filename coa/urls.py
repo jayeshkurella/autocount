@@ -73,7 +73,8 @@ urlpatterns = [
     #this Api is used to updating the customer opening balance in id wise
     path('updatecustomerobbyid/<uuid:pk>/', views.customerobUpdate, name='updatecustomerobbyid'),
     
-    path('getcoashortbycompanyid/<uuid:comp_id>/',views.getcoashortbycompanyid,name='CoaCompany'),
+    path('getCOADetailsByaccount_name/<uuid:company_id>/<str:name>/',views.getCOADetailsByaccount_name),
+    path('getCOADetailsByaccount_type/<uuid:company_id>/<str:account_type>/',views.getCOADetailsByaccount_type),
     
 ]
 

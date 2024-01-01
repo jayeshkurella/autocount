@@ -488,39 +488,39 @@ def getJRNLTransbyVENDORID(request,from_to_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getVendorDetailsByVendorName(request, vendor_name):
+def getVendorDetailsByVendorName(request, vendor_name,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    vendors = Vendor.objects.filter(company_id=company_id,vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": Vendor.objects.count()}
+                "count": vendors.count()}
     
-    instance = Vendor.objects.filter(vendor_name__icontains=vendor_name)[offset:offset + limit]
+    instance = vendors[offset:offset + limit]
     serializer = VendorSerializer(instance, many=True)
     
-    response['results'] = VendorSerializer(instance, many=True).data
+    response['results'] = serializer.data
     return Response(response)
 
 
 # Get Vendor details by vendor mobile number 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
-def getVendorDetailsByVendorContact(request, vendor_mobile):
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getVendorDetailsByVendorContact(request, vendor_mobile,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    vendors = Vendor.objects.filter(company_id=company_id,vendor_mobile__icontains=vendor_mobile)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
                 "count": Vendor.objects.count()}
     
-    instance = Vendor.objects.filter(vendor_mobile__icontains=vendor_mobile)[offset:offset + limit]
+    instance = vendors[offset:offset + limit]
     serializer = VendorSerializer(instance, many=True)
     
-    response['results'] = VendorSerializer(instance, many=True).data
+    response['results'] = serializer.data
     return Response(response)

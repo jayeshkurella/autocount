@@ -322,7 +322,7 @@ class ItemUpdateViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getItemDetailsByItemName(request, name):
+def getItemDetailsByItemName(request,company_id, name):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -330,9 +330,9 @@ def getItemDetailsByItemName(request, name):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count":Item.objects.count()}
+                "count":Item.objects.filter(name__icontains=name,company_id=company_id).count()}
     
-    instance = Item.objects.filter(name__icontains=name)[offset:offset + limit]
+    instance = Item.objects.filter(name__icontains=name,company_id=company_id)[offset:offset + limit]
     serializer = ItemSerializer(instance, many=True)
     
     response['results'] = ItemSerializer(instance, many=True).data
@@ -346,7 +346,7 @@ def getItemDetailsByItemName(request, name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getItemDetailsByItemCatagory(request, item_category):
+def getItemDetailsByItemCatagory(request, company_id,item_category):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -354,9 +354,9 @@ def getItemDetailsByItemCatagory(request, item_category):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count":Item.objects.count()}
+                "count":Item.objects.filter(item_category__icontains=item_category,company_id=company_id).count()}
     
-    instance = Item.objects.filter(item_category__icontains=item_category)[offset:offset + limit]
+    instance = Item.objects.filter(item_category__icontains=item_category,company_id=company_id)[offset:offset + limit]
     serializer = ItemSerializer(instance, many=True)
     
     response['results'] = ItemSerializer(instance, many=True).data

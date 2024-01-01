@@ -984,23 +984,13 @@ def PMRecieveExcelReport(request,comp_id,from_date,to_date):
     df=pd.DataFrame(serializer1.data)
     #apply Function To use the excel download time splite the dictionary formated data
     #customer_id saved customer name is data type dic
-    print(serializer.data)
+    print(serializer1.data)
     try:
-        df['customer_id']=df['customer_id'].apply(lambda x: x['customer_name'])
+        df['customer_id']=df['customer_id'].apply(lambda x: x['customer_name'] if x else None)
     except KeyError:
         pass
-    #path Storing in report
-    # df.to_excel(f"media/reports/{output_excel}")
-    # data = df.to_dict('records')
-    # return Response(data)
-    # output_path=os.path.join("media/excel",output_excel)
-    # if output_excel:
-    #     http = 'https' if request.is_secure() else 'http'
-    #     excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
-    #
-    # else:
-    #     excel_url = 'File Not found'
-    return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
+    print(serializer1.data)
+    return Response({'data':serializer1.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
 
 #Download in excel Payment Recived report
 def download_PR_Report_Excel(request, file_name):

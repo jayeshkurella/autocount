@@ -447,20 +447,39 @@ class MultipleBill_Paid_At_onetime(viewsets.ModelViewSet):
            
 # Get search details by payment serial
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
-def getPMDetailsBypm_serial(request, payment_serial):
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getPMDetailsBypm_serial(request, payment_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    pms = PaymentMade.objects.filter(company_id=company_id,payment_serial__icontains=payment_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": PaymentMade.objects.count()}
+                "count": pms.count()}
     
-    instance = PaymentMade.objects.filter(payment_serial__icontains=payment_serial)[offset:offset + limit]
-    serializer = PaymentmadeSerializer(instance, many=True)
+    instance = pms[offset:offset + limit]
+    serializer = paymentmadeshortbycompanySerializer(instance, many=True)
     
-    response['results'] = PaymentmadeSerializer(instance, many=True).data
+    response['results'] = serializer.data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getPMDetailsByvendor_name(request, company_id,vendor_name):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    pms = PaymentMade.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": pms.count()}
+
+    instance = pms[offset:offset + limit]
+    serializer = paymentmadeshortbycompanySerializer(instance, many=True)
+
+    response['results'] = serializer.data
     return Response(response)

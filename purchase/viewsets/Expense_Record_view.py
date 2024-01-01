@@ -500,20 +500,39 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
             
 # Get search details by expense_serial
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
-def getExpenseRecordDetailsByexpense_serial(request, expense_serial):
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getExpenseRecordDetailsByexpense_serial(request, expense_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    exps = ExpenseRecord.objects.filter(company_id=company_id,expense_serial__icontains=expense_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": ExpenseRecord.objects.count()}
+                "count": exps.count()}
     
-    instance = ExpenseRecord.objects.filter(expense_serial__icontains=expense_serial)[offset:offset + limit]
+    instance = exps[offset:offset + limit]
     serializer = ExpenseRecordSerializer(instance, many=True)
     
-    response['results'] = ExpenseRecordSerializer(instance, many=True).data
+    response['results'] = serializer.data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getExpenseRecordDetailsByvendor_name(request, vendor_name, company_id):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    exps = ExpenseRecord.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": exps.count()}
+
+    instance = exps[offset:offset + limit]
+    serializer = ExpenseRecordSerializer(instance, many=True)
+
+    response['results'] = serializer.data
     return Response(response)

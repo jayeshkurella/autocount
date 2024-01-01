@@ -137,6 +137,8 @@ urlpatterns = [
   
     path('getexcessamountpaymentbyvendorid/<uuid:pk>/',getexcessamountpaymentbyvendorid),
     path('getvendorpaymentrefbyvendorid/<uuid:pk>/',getvendorpaymentrefbyvendorid),
+    path('getBKDetailsByaccount_name/<uuid:company_id>/<str:name>/',getBKDetailsByaccount_name),
+    path('getBKDetailsByaccount_type/<uuid:company_id>/<str:account_type>/',getBKDetailsByaccount_type),
 #region
 
     #Vendor Payment

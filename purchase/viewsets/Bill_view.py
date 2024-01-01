@@ -1076,20 +1076,39 @@ def getbillitembybillid(request, bill_id):
 
 # Get search details by bill serial number
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#permission_classes([IsAuthenticated])
-def getBillDetailsBybill_serial(request, bill_serial):
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getBillDetailsBybill_serial(request, bill_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    bills = Bill.objects.filter(company_id=company_id,bill_serial__icontains=bill_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": PO.objects.count()}
+                "count": bills.count()}
     
-    instance = Bill.objects.filter(bill_serial__icontains=bill_serial)[offset:offset + limit]
-    serializer = BillSerializer(instance, many=True)
+    instance = bills[offset:offset + limit]
+    serializer = ForPaginationJoinBillAndBillItemSerializer(instance, many=True)
     
-    response['results'] = BillSerializer(instance, many=True).data
+    response['results'] = serializer.data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getBillDetailsByvendor_name(request, company_id,vendor_name):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    bills = Bill.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": bills.count()}
+
+    instance = bills[offset:offset + limit]
+    serializer = ForPaginationJoinBillAndBillItemSerializer(instance, many=True)
+
+    response['results'] = serializer.data
     return Response(response)

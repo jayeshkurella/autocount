@@ -57,8 +57,10 @@ urlpatterns = [
     path('fullviewadj/<uuid:adj_id>/',addjustmentfullview, name='addjustmentfullview'),
     #Inventory valutiion 
     path('getstockiteminventoyvalution/<uuid:item_id>/', getstockiteminventoyvalution, name='getstockiteminventoyvalution'),
-    path('getItemDetailsByItemName/<str:name>/', getItemDetailsByItemName, name='getItemDetailsByItemName'),
-    path('getItemDetailsByItemCatagory/<str:item_category>/', getItemDetailsByItemCatagory, name='getItemDetailsByItemCatagory'),
-    path('getAdjustmentDetailsByItemName/<str:name>/', getAdjustmentDetailsByItemName, name='getAdjustmentDetailsByItemName'),
+    path('getItemDetailsByItemName/<uuid:company_id>/<str:name>/', getItemDetailsByItemName, name='getItemDetailsByItemName'),
+    path('getItemDetailsByItemCatagory/<uuid:company_id>/<str:item_category>/', getItemDetailsByItemCatagory, name='getItemDetailsByItemCatagory'),
+    path('getAdjustmentDetailsByItemName/<uuid:company_id>/<str:name>/', getAdjustmentDetailsByItemName, name='getAdjustmentDetailsByItemName'),
     path('getAdjustmentDetailsBystatus/<str:track_inventory>/', getAdjustmentDetailsBystatus, name='getAdjustmentDetailsBystatus'),
+    path('getAdjustmentDetailsByReference/<uuid:company_id>/<str:reference>/', getAdjustmentDetailsByReference),
+    path('getAdjustmentDetailsByType/<uuid:company_id>/<str:typ>/', getAdjustmentDetailsByType),
 ]

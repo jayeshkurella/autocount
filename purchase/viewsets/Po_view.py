@@ -447,20 +447,39 @@ class PurchaseOrderUpdateViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getPODetailsByPo_serial(request, po_serial):
+def getPODetailsByPo_serial(request, po_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    pos = PO.objects.filter(company_id=company_id,po_serial__icontains=po_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": PO.objects.count()}
+                "count": pos.count()}
     
-    instance = PO.objects.filter(po_serial__icontains=po_serial)[offset:offset + limit]
+    instance = pos[offset:offset + limit]
     serializer = POSerializer(instance, many=True)
     
-    response['results'] = POSerializer(instance, many=True).data
+    response['results'] = serializer.data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getPODetailsByvendor_name(request,  company_id,vendor_name):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    pos = PO.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": pos.count()}
+
+    instance = pos[offset:offset + limit]
+    serializer = POSerializer(instance, many=True)
+
+    response['results'] = serializer.data
     return Response(response)
 
 

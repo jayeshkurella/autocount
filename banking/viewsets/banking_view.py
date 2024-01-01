@@ -115,6 +115,44 @@ def getbankshortbycompanyid(request, comp_id):
     return Response(response)
 
 
+@api_view(['GET'])
+@renderer_classes([JSONRenderer])
+@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+def getBKDetailsByaccount_name(request, company_id,name):
+    # Get the 'limit' and 'offset' parameters from the query string
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+    banks = Banking.objects.filter(company_id=company_id, account_name__icontains=name)
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": banks.count()
+    }
+    bank = banks[offset:offset + limit]
+    response['results'] = BankCompanySerializer(bank, many=True).data
+    return Response(response)
 
+@api_view(['GET'])
+@renderer_classes([JSONRenderer])
+@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+def getBKDetailsByaccount_type(request, company_id,account_type):
+    # Get the 'limit' and 'offset' parameters from the query string
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+    banks = Banking.objects.filter(company_id=company_id, account_type__icontains=account_type)
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": Banking.objects.count()
+    }
+    bank = banks[offset:offset + limit]
+    response['results'] = BankCompanySerializer(bank, many=True).data
+    return Response(response)
 ###################################################
 #endregion

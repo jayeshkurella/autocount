@@ -464,20 +464,20 @@ def getShortPeginatedDeliveryChallanDetails(request):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getDCDetailsByDC_Serial(request, dc_serial):
+def getDCDetailsByDC_Serial(request, dc_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    dcs = DC.objects.filter(company_id=company_id,dc_serial__icontains=dc_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": DC.objects.count()}
+                "count": dcs.count()}
     
-    instance = DC.objects.filter(dc_serial__icontains=dc_serial)[offset:offset + limit]
+    instance = dcs[offset:offset + limit]
     serializer = DCSerializer(instance, many=True)
     
-    response['results'] = DCSerializer(instance, many=True).data
+    response['results'] = serializer.data
     return Response(response)
 
 
@@ -486,29 +486,19 @@ def getDCDetailsByDC_Serial(request, dc_serial):
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
 #@permission_classes([IsAuthenticated])
-def getDCshortbyCustomer_name(request,customer_name):   
+def getDCshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    dcs =  DC.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.count()}
+                "count":dcs.count()}
     
-    instance = SalesCustomer.objects.filter(customer_name__icontains=customer_name)[offset:offset + limit]
-    
-    serializer = SalesCustomerSerializer(instance, many=True)
-   # return Response(serializer.data)
+    instance = dcs[offset:offset + limit]
 
-    if serializer.data:
-        customer_id = serializer.data[0].get('customer_id')
-        print("Estimate data is **********************", customer_id)
-        coa = DC.objects.filter(customer_id=customer_id)
-    else:
-        # Handle the case where there are no instances in the list
-        coa = None  # You may want to handle this differently based on your use case
-    serializer = DCSerializer(coa, many=True)
+    serializer = DCSerializer(instance, many=True)
     
-    response['results'] = DCSerializer(coa, many=True).data
+    response['results'] = serializer.data
     return Response(response)

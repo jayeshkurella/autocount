@@ -1397,20 +1397,20 @@ def updateinvoice(request, invoice_id):
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
 #@permission_classes([IsAuthenticated])
-def getInvoiceDetailsByInvoice_Serial(request, invoice_serial):
+def getInvoiceDetailsByInvoice_Serial(request, invoice_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    invs = Invoice.objects.filter(company_id=company_id,invoice_serial__icontains=invoice_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": Invoice.objects.count()}
+                "count": invs.count()}
     
-    instance = Invoice.objects.filter(invoice_serial__icontains=invoice_serial)[offset:offset + limit]
+    instance = invs[offset:offset + limit]
     serializer = InvoiceSerializer(instance, many=True)
     
-    response['results'] = InvoiceSerializer(instance, many=True).data
+    response['results'] = serializer.data
     return Response(response)
 
 
@@ -1420,29 +1420,20 @@ def getInvoiceDetailsByInvoice_Serial(request, invoice_serial):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getInvoiceshortbyCustomer_name(request,customer_name):   
+def getInvoiceshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    invs = Invoice.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.count()}
+                "count": invs.count()}
     
-    instance = SalesCustomer.objects.filter(customer_name__icontains=customer_name)[offset:offset + limit]
+    instance = invs[offset:offset + limit]
     
-    serializer = SalesCustomerSerializer(instance, many=True)
-   # return Response(serializer.data)
 
-    if serializer.data:
-        customer_id = serializer.data[0].get('customer_id')
-        print("Estimate data is **********************", customer_id)
-        coa = Invoice.objects.filter(customer_id=customer_id)
-    else:
-        # Handle the case where there are no instances in the list
-        coa = None  # You may want to handle this differently based on your use case
-    serializer = InvoiceSerializer(coa, many=True)
+    instance = InvoiceSerializer(instance, many=True)
     
-    response['results'] = InvoiceSerializer(coa, many=True).data
+    response['results'] = instance.data
     return Response(response)

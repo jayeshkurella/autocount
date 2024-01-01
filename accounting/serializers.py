@@ -58,5 +58,4 @@ class BudgetSerializer(serializers.ModelSerializer):
 class JoinJournalTransSerializer(serializers.ModelSerializer):    
     class Meta:
         model = ManualJournal
-        fields = ['mj_id', 'journal_serial_no', 'journal_ref_no', 'journal_status', 'sub_total']
-      
+        fields = ['mj_id', 'journal_serial_no', 'journal_ref_no', 'journal_status', 'sub_total','journal_date']

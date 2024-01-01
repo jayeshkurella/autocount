@@ -502,20 +502,20 @@ class SalesOrderUpdateViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getSODetailsBySoNumber(request, so_serial):
+def getSODetailsBySoNumber(request, so_serial,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    sos = SO.objects.filter(company_id=company_id,so_serial__icontains=so_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SO.objects.count()}
+                "count": sos.count()}
     
-    instance = SO.objects.filter(so_serial__icontains=so_serial)[offset:offset + limit]
+    instance = sos[offset:offset + limit]
     serializer = SOSerializer(instance, many=True)
     
-    response['results'] = SOSerializer(instance, many=True).data
+    response['results'] = serializer.data
     return Response(response)
 
 
@@ -524,29 +524,20 @@ def getSODetailsBySoNumber(request, so_serial):
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
 #@permission_classes([IsAuthenticated])
-def getSOshortbyCustomer_name(request,customer_name):   
+def getSOshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    sos = SalesCustomer.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.count()}
+                "count": sos.count()}
     
-    instance = SalesCustomer.objects.filter(customer_name__icontains=customer_name)[offset:offset + limit]
+    instance = sos[offset:offset + limit]
     
-    serializer = SalesCustomerSerializer(instance, many=True)
-   # return Response(serializer.data)
 
-    if serializer.data:
-        customer_id = serializer.data[0].get('customer_id')
-        print("Estimate data is **********************", customer_id)
-        coa = SO.objects.filter(customer_id=customer_id)
-    else:
-        # Handle the case where there are no instances in the list
-        coa = None  # You may want to handle this differently based on your use case
-    serializer = SOSerializer(coa, many=True)
+    serializer = SOSerializer(instance, many=True)
     
-    response['results'] = SOSerializer(coa, many=True).data
+    response['results'] = serializer.data
     return Response(response)

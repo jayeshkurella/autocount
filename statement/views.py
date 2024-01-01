@@ -40,7 +40,7 @@ class FileUploadView(APIView):
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
                 "count": FileUpload.objects.filter(company_id=company_id).count()
             }
-            data = FileUpload.objects.filter(company_id=company_id)
+            data = FileUpload.objects.filter(company_id=company_id)[offset:offset + limit]
             serializer = FileUploadSerializer(data=data, many=True)
             serializer.is_valid()
             response['results'] = serializer.data
@@ -70,7 +70,7 @@ class FileUploadView(APIView):
         return Response({"message":"successful parsed"},status=status.HTTP_201_CREATED)
 
 
-class TransactionView(APIView):
+class TransactionOldView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
@@ -92,6 +92,36 @@ class TransactionView(APIView):
         serializer.save()
         return Response(status=status.HTTP_201_CREATED)
 
+
+class TransactionView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self,request,file_id=None):
+        limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+        offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+        # Build the response links for pagination
+        url = str(request.build_absolute_uri()).split("?")[0]
+
+        file_obj = FileUpload.objects.get(file_id=file_id)
+        response = {
+            'next': url + f"?limit={limit}&offset={offset + limit}",
+            'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+            "count": file_obj.transactions.filter(paid=False).count()
+        }
+        data = file_obj.transactions.filter(paid=False)[offset:offset + limit]
+        serializer = TransactionSerializer(data=data, many=True)
+        serializer.is_valid()
+        response['results'] = serializer.data
+        return Response(response)
+
+
+    def post(self,request):
+        serializer = TransactionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_201_CREATED)
 
 class TransactionDetailView(APIView):
     authentication_classes = [TokenAuthentication]
