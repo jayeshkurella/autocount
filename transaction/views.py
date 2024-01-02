@@ -3,8 +3,8 @@ import json
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 import pandas as pd
-from .models import MasterTransaction
-from .serializers import MasterTransactionSerializer
+from .models import MasterTransaction,Charges,ChargeTransaction
+from .serializers import MasterTransactionSerializer,ChargesSerializer,ChargeTransactionSerializer
 
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
@@ -12,6 +12,21 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 @permission_classes([IsAuthenticated])
 #get all transaction for banking in Master Transaction
 #Group By All Transaction Fields
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getChargesBycompany(self,request,company_id):
+    chgs = Charges.objects.filter(company_id=company_id)
+    serializer = ChargesSerializer(chgs,many=True)
+    return Response(serializer.data,status=200)
+
+@api_view(['POST'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def postChargesTransactionBycompany(self,request):
+    data = request.data
+
+    return Response(serializer.data,status=201)
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])

@@ -32,6 +32,7 @@ class Bill(BaseDateid,BaseTaxTotal,BaseTaxAmount):
     sub_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     cess_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
+    charges = models.ManyToManyField('transaction.ChargeTransaction', related_name='bill_charges_transaction', blank=True)
     total_gst = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     tcs_id = models.ForeignKey("salescustomer.TCS", on_delete=models.SET_NULL, null=True)
     tds_id = models.ForeignKey(TDS, on_delete=models.SET_NULL, null=True)

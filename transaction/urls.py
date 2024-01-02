@@ -14,13 +14,15 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.urls import include, path
-from rest_framework import routers 
-
+from rest_framework import routers
+from .views import *
 
 router = routers.SimpleRouter()
 
 urlpatterns = [
     path('', include(router.urls)),
+    path("getChargesBycompany/<uuid:company_id>/",getChargesBycompany),
+
    
     
 ]

@@ -23,7 +23,7 @@ from salescustomer.models.Invoice_model import Invoice
 from salescustomer.serializers.Invoice_serializers import JoinInvoiceAndInvoiceItemSerializer,InvoiceAndInvoiceItem2ASerializer,invoiceshortbycompanySerializer,InvoiceSerializer,ShortInvoiceSerializer,reports2AInvoiceItemSerializer
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from salescustomer.serializers.Salescustomer_serializers import InvoicebyCustomerSerializer
-from transaction.models import MasterTransaction
+from transaction.models import MasterTransaction,ChargeTransaction
 from coa.models import COA
 from item.models.item_model import Item
 from item.models.stock_model import Stock
