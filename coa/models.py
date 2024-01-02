@@ -127,9 +127,11 @@ class BaseCOA(BaseDateid):
     def __str__(self):
         return str(self.account_name)
 
+
 @receiver(post_save, sender=BaseCOA)
 def base_coa_post_save(sender, instance, **kwargs):
     comp = Company.objects.all()
+    print("Creating coa for company")
     basecoa = instance
     for company in comp:
         COA.objects.create(

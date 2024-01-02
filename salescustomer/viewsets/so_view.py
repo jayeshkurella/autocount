@@ -522,13 +522,13 @@ def getSODetailsBySoNumber(request, so_serial,company_id):
 
 #getitemshortbycompanyid
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def getSOshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    sos = SalesCustomer.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
+    sos = SO.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
