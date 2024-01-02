@@ -107,7 +107,7 @@ def create_transaction(sender, instance=None, created=False, **kwargs):
     if created:
         company_id = instance.company_id
         if instance.invoice_id:
-            if instance.invoice_idpayment_status == "paid":
+            if instance.invoice_id.payment_status == "paid":
                 account_receivable = COA.objects.get(company_id=company_id, account_name="Sales to Customer(Cash)")
             else:
                 account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
@@ -137,7 +137,37 @@ def create_transaction(sender, instance=None, created=False, **kwargs):
                 from_acc_name=TO_COA.account_name,
                 company_id=company_id,
                 customer_id=instance.invoice_id.customer_id)
-# #
+
+        if instance.bill_id:
+            account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables')
+            TO_COA = COA.objects.get(company_id=company_id, account_name="Input Charges")
+            MasterTransaction.objects.create(
+                L1detail_id=instance.bill_id.bill_id,
+                L1detailstbl_name='Bill',
+                main_module='Purchase',
+                module='Bill',
+                sub_module='Bill',
+                transc_deatils='Bill',
+                banking_module_type='Bill',
+                journal_module_type='Bill',
+                trans_date=instance.bill_id.bill_date,
+                trans_status='Manually Added',
+                debit=instance.total_charge,
+                to_account=account_payable.coa_id,
+                to_acc_type=account_payable.account_type,
+                to_acc_head=account_payable.account_head,
+                to_acc_subhead=account_payable.account_subhead,
+                to_acc_name=account_payable.account_name,
+                credit=instance.total_charge,
+                from_account=TO_COA.coa_id,
+                from_acc_type=TO_COA.account_type,
+                from_acc_head=TO_COA.account_head,
+                from_acc_subhead=TO_COA.account_subhead,
+                from_acc_name=TO_COA.account_name,
+                company_id=company_id,
+                customer_id=instance.bill_id.vendor_id)
+
+
 @receiver(post_save,sender=MasterTransaction)
 def reduce_from_account(sender, instance,created,*args,**kwargs):
     if created:
