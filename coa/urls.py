@@ -35,7 +35,7 @@ urlpatterns = [
     #get the Coa By Company Id Coa Will be Created base Featch Data in 
     #company creation Time and company creted and then company id added in Coa table
     path('getcoashortpaginationbycompanyid/<uuid:comp_id>/',views.getcoashortpaginationbycompanyid,name='CoaCompany'),
-    path('getcoashortbycompanyid/<uuid:comp_id>',views.getcoashortbycompanyid),
+    path('getcoashortbycompanyid/<uuid:comp_id>/',views.getcoashortbycompanyid),
     #Featch the Account name in Coa Table in account name wise
     path('getcoabyaccountname/', views.accountname, name='account'),
     #featch the data company id wise account name
