@@ -15,8 +15,10 @@ class ChargesSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         # Customize the representation of the serialized data
         representation = super().to_representation(instance)
-        representation['label'] = instance.charge_name
 
+        representation['label'] = instance.charge_name
+        representation['value'] = instance.chg_id
+        return representation
 
 
 

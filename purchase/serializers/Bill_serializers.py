@@ -21,7 +21,8 @@ class VendorBillSerializer(serializers.ModelSerializer):
 class billshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Bill
-        fields = ['bill_id','vendor_id','bill_date','order_no','bill_serial','payment_status','bill_status','total','due_date','amount_due','company_id','branch_id'] 
+        fields = ['bill_id','vendor_id','bill_date','order_no','bill_serial',
+                  'payment_status','bill_status','total','due_date','amount_due','company_id','branch_id', 'charges']
         depth=1
         
         

@@ -25,7 +25,8 @@ from coa.models import COA
 from purchase.models.Tds_model import TDS
 from purchase.models.Bill_Item_model import Bill_Item
 from salescustomer.models.Tcs_model import TCS
-from transaction .models import MasterTransaction
+from transaction .models import MasterTransaction,ChargeTransaction
+from transaction.serializers import ChargeTransactionSerializer
 from utility import render_to_pdf
 from purchase.serializers.Bill_Item_serializers import GETBillItemSerializer
 from rest_framework.authentication import TokenAuthentication
@@ -288,6 +289,20 @@ class BillitemsViewSet(viewsets.ModelViewSet):
         else:
             print(bill_serializer.errors)
             return Response(bill_serializer.errors, 400)
+        charges_items = bill_data['charges_items']
+        if charges_items:
+            for each in charges_items:
+                each['bill_id'] = bill_id.bill_id
+                ser = ChargeTransactionSerializer(data=each)
+
+                if not ser.is_valid():
+                    print(ser.errors)
+                else:
+                    ser.save()
+                    print(ser.data['chg_transaction_id'])
+                    chg = ChargeTransaction.objects.get(chg_transaction_id=ser.data['chg_transaction_id'])
+                    bill_id.charges.add(chg)
+                    bill_id.save()
         # Bill Fields
         if bill_id.is_converted == True:
             if bill_id.From_convt_type == "PO to Bill":
@@ -482,6 +497,8 @@ class BillitemsViewSet(viewsets.ModelViewSet):
             transaction_list.append(["TCS Receivable", "tcs_amount"],)
         if float(bill_data['cess_total']) > 0:
             transaction_list.append(["Input CESS", "cess_total"], )
+        if float(bill_data['total_charges']) > 0:
+            transaction_list.append(["Input Charges", "total_charges"], )
         for transaction in transaction_list:
             print(transaction)
             #List Of index added 0 is get Account_name

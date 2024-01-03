@@ -974,8 +974,8 @@ def PMRecieveExcelReport(request,comp_id,from_date,to_date):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
     #Filter date and Company id wise
-    company = Company.objects.get(company_id=comp_id)
-    paymentreceive = PR.objects.filter(company_id=company,payment_date__range=(from_date, to_date))
+
+    paymentreceive = PR.objects.filter(company_id=comp_id,payment_date__range=(from_date, to_date))
     serializer = prshortbycompanySerializer(paymentreceive, many=True)
     serializer1=PrExlReportSerializer(paymentreceive,many=True)
     #Creating the Pr name in path 

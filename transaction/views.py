@@ -15,7 +15,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getChargesBycompany(self,request,company_id):
+def getChargesBycompany(request,company_id):
     chgs = Charges.objects.filter(company_id=company_id)
     serializer = ChargesSerializer(chgs,many=True)
     return Response(serializer.data,status=200)
@@ -23,11 +23,13 @@ def getChargesBycompany(self,request,company_id):
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def postChargesBycompany(self,request):
+def postChargesBycompany(request):
     data = request.data
+    print(data)
     serializer = ChargesSerializer(data=data)
-    serializer.is_valid(raise_exec=True)
+    serializer.is_valid(raise_exception=True)
     serializer.save()
+    print(serializer.data)
     return Response(serializer.data,status=201)
 
 @api_view(['GET'])

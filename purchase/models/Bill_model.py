@@ -73,4 +73,7 @@ class Bill(BaseDateid,BaseTaxTotal,BaseTaxAmount):
     To_is_converted = models.BooleanField(default=False)
     class Meta:
         verbose_name_plural = 'Bills'
+        ordering = ['-created_date']
 
+    def __str__(self):
+        return self.bill_serial

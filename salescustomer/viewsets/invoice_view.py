@@ -24,6 +24,7 @@ from salescustomer.serializers.Invoice_serializers import JoinInvoiceAndInvoiceI
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from salescustomer.serializers.Salescustomer_serializers import InvoicebyCustomerSerializer
 from transaction.models import MasterTransaction,ChargeTransaction
+from transaction.serializers import ChargeTransactionSerializer
 from coa.models import COA
 from item.models.item_model import Item
 from item.models.stock_model import Stock
@@ -355,7 +356,22 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         else:
             return Response(invoice_serializer.errors)
         print(invoice_serializer.data)
-        # check if the is_convertwd is true    
+        # check if the is_convertwd is true
+        charges_items = invoice_data['charges_items']
+        if charges_items:
+            for each in charges_items:
+                each['invoice_id'] = invoice_id.invoice_id
+                ser = ChargeTransactionSerializer(data=each)
+
+                if not ser.is_valid():
+                    print(ser.errors)
+                else:
+                    ser.save()
+                    print(ser.data['chg_transaction_id'])
+                    chg = ChargeTransaction.objects.get(chg_transaction_id=ser.data['chg_transaction_id'])
+                    invoice_id.charges.add(chg)
+                    invoice_id.save()
+
         if invoice_id.is_converted == True:
             if invoice_id.From_convt_type == "Estimate to Invoice":
                 print("*********************", invoice_id.is_converted)
@@ -704,6 +720,8 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Output IGST", "igst_total"],)
         if float(invoice_data['cess_total']) > 0:
             transaction_list.append(["Output CESS", "cess_total"], )
+        if float(invoice_data['total_charges']) > 0:
+            transaction_list.append(["Output Charges", "total_charges"], )
         for transaction in transaction_list:
             
             #List Of index added 0 is get Account_name
