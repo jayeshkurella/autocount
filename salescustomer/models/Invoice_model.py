@@ -47,6 +47,7 @@ class Invoice(BaseDateid):
     igst_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     cess_total = models.DecimalField(default=0.00, decimal_places=2, max_digits=15)
     charges = models.ManyToManyField('transaction.ChargeTransaction',related_name='charges_transaction', blank=True)
+    total_charges = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     sub_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     shipping_charges = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     shipping_tax_rate = models.PositiveIntegerField(default=0, blank=True, null=True)

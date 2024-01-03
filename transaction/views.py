@@ -23,9 +23,11 @@ def getChargesBycompany(self,request,company_id):
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def postChargesTransactionBycompany(self,request):
+def postChargesBycompany(self,request):
     data = request.data
-
+    serializer = ChargesSerializer(data=data)
+    serializer.is_valid(raise_exec=True)
+    serializer.save()
     return Response(serializer.data,status=201)
 
 @api_view(['GET'])
