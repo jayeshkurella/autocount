@@ -245,7 +245,8 @@ def common_dict(invoice_response):
         "credit_remaining":invoice_response['total'],
         "customer_note":invoice_response['customer_note'],
         "customer_name":invoice_response['customer_id']['customer_name'],
-    
+        "customer_mobile":invoice_response['customer_id']['customer_mobile'],
+        "customer_email": invoice_response['customer_id']['customer_email'],
     }
 
    
@@ -856,15 +857,16 @@ if __name__ == '__main__':
 def generate_invoice_pdf(data,output_path):
     # first dict data give in y object
     y = invoice_data(data)
+    print(data)
     # second dict data give in x object
     x = common_dict(data)
     # use update method to combine both dictionaries
     # here we use update method to give x dict data in y
     y.update(x)
     print("-------------------")
-    print(y)
+    # print(y)
     print("-------------------")
 
     # and here y is passed as a parameter to the render function context=y
-    html = render(None, "core/invoice.html", y)
+    html = render(None, "core/invoice_test.html", y)
     return html

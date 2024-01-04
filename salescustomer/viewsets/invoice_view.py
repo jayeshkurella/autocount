@@ -262,9 +262,9 @@ def invoiceUpdate(request, pk):
 
 
 
-@api_view(['GET'])
-@authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @api_view(['GET'])
+# @authentication_classes([TokenAuthentication])
+# @permission_classes([IsAuthenticated])
 def download_inv(request, comp_id, invoice_id):
     # invoice = Invoice.objects.all().order_by('created_date')
     company = Company.objects.get(company_id=comp_id)
@@ -279,6 +279,22 @@ def download_inv(request, comp_id, invoice_id):
     html = generate_invoice_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
     return html
 
+# @api_view(['GET'])
+# @authentication_classes([TokenAuthentication])
+# @permission_classes([IsAuthenticated])
+def download_inv_test(request, comp_id, invoice_id):
+    # invoice = Invoice.objects.all().order_by('created_date')
+    company = Company.objects.get(company_id=comp_id)
+    inv = Invoice.objects.get(invoice_id=invoice_id)
+    invoice = Invoice.objects.filter(
+        company_id=comp_id, invoice_id=invoice_id).order_by('created_date')
+
+    #serializer = invoiceshortbycompanySerializer(invoice, many=True)
+    serializers = JoinInvoiceAndInvoiceItemSerializer(invoice, many=True)
+
+    output_pdf = f"INV_{datetime.datetime.now().timestamp()}.pdf"
+    html = render(None, "core/invoice_test.html")
+    return html
 
 def download_invoice(request, file_name):
     file_path = f"media/{file_name}"
@@ -357,7 +373,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             return Response(invoice_serializer.errors)
         print(invoice_serializer.data)
         # check if the is_convertwd is true
-        charges_items = invoice_data['charges_items']
+        charges_items = invoice_data.get('charges_items',[])
         if charges_items:
             for each in charges_items:
                 each['invoice_id'] = invoice_id.invoice_id
