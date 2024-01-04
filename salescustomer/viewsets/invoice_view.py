@@ -736,7 +736,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Output IGST", "igst_total"],)
         if float(invoice_data['cess_total']) > 0:
             transaction_list.append(["Output CESS", "cess_total"], )
-        if float(invoice_data['total_charges']) > 0:
+        if float(invoice_data.get('total_charges',0)) > 0:
             transaction_list.append(["Output Charges", "total_charges"], )
         for transaction in transaction_list:
             
