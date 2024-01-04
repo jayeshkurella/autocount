@@ -868,5 +868,5 @@ def generate_invoice_pdf(data,output_path):
     print("-------------------")
 
     # and here y is passed as a parameter to the render function context=y
-    html = render(None, "core/invoice_test.html", y)
+    html = render(None, "core/invoice.html", y)
     return html
