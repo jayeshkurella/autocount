@@ -1,92 +1,326 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bill</title>
-  </head>
-  
- <body>
-
-  <TABLE style=" width:100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
-    <TR >
-     <TD>{{company_name}}</TD>
-     <TD></TD>
-     <TD></TD>
-    </TR>
-    <TR>
-     <TD>{{address}}</TD>
-     <TD></TD>
-     <TD></TD>
-    </TR>
-    <TR>
-     <TD>{{city}}</TD>
-     <TD></TD>
-     <TD></TD>
-    </TR>
-    <TR>
-     <TD>{{gst_in}}</TD>
-     <TD></TD>
-     <TD style="text-align: right;font-size: x-large;"><b>Bill</b></TD>
-    </TR>
-   </TABLE>
- 
-    <TABLE style=" width: 100%; border-top: 1px solid black;border-collapse: collapse;border-bottom: 1px solid black;border-left: 1px solid black;border-right: 1px solid black" cellpadding="4">
-      <TR>
-       <TH style="width:25%; "></TH>
-       <TH style="width:25%" ></TH>
-       <TH style="width:25%"></TH>
-       <TH style="width:25%"></TH>
-      </TR>
-      <TR>
-       <TD >Bill#</TD>
-       <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp;  {{bill_serial}}</TD>
-       <TD >Source of Supply</TD>
-       <TD >:&nbsp;&nbsp;&nbsp;  {{place_of_supply}}</TD>
-       
-      </TR>
-      <TR>
-       <TD >Bill Date</TD>
-       <TD style="border-right: 1px solid" >:&nbsp;&nbsp;&nbsp; {{bill_date}}</TD>
-       <TD></TD>
-       <TD ></TD>         
-      </TR>
-      <TR>
-       <TD >Terms</TD>
-       <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp;  {{term_name}}</TD>
-       <TD></TD>
-       <TD ></TD>
-       
-      </TR>
-      <TR>
-       <TD >Due Date:</TD> 
-       <TD style="border-right: 1px solid">:&nbsp;&nbsp;&nbsp;  {{due_date}} </TD>
-       <TD></TD>
-       <TD ></TD>
-      </TR>
-     </TABLE>
-    {% include 'section3.html' %}    
-    <TABLE border="1" style="border: 1px solid #000000; border-collapse: collapse;width: 100%;" cellpadding="4">
-      <TR>
-        <TH style="text-align: left;width: 10%;">#</TH>
-        <TH style="text-align: left;width: 30%;">Item & Description</TH>
-        <TH style="text-align: left;width: 10%;">HSN/SAC</TH>
-        <TH style="text-align: left;width: 10%;">Qty</TH>
-        <TH style="text-align: left;width: 20%;">Rate</TH>
-        <TH style="text-align: left;width: 20%;">Amount</TH>
-       </TR>
-       {% for item in bill_items %}
-        <TR >
-          <TD>{{ forloop.counter }}</TD>
-          <TD>{{ item.item_name }}</TD>
-          <TD>{{ item.hsn_sac }}</TD>
-          <TD>{{ item.quantity }}</TD>
-          <TD>{{ item.rate }}</TD>
-          <TD>{{ item.amount }}</TD>
-          
-        </TR> 
-        {% endfor %}
-    {% include 'section5.html' %}     
-  </body>
+<html lang="en">
+   <head>
+      <meta charset="utf-8">
+      <title>Invoice - Bootdey.com</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link href="https://netdna.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+      <style type="text/css">
+         body{
+         background:#eee;
+         margin-top:20px;
+         width: 210mm;
+         height: 297mm;
+         }
+         .text-danger strong {
+         color: #9f181c;
+         }
+         .receipt-main {
+         background: #ffffff none repeat scroll 0 0;
+         border-bottom: 12px solid #333333;
+         border-top: 12px solid #9f181c;
+         margin-top: 25px;
+         margin-bottom: 50px;
+         padding: 5px 30px !important;
+         position: relative;
+         box-shadow: 0 1px 21px #acacac;
+         color: #333333;
+         font-family: open sans;
+         }
+         .receipt-main p {
+         color: #333333;
+         font-family: open sans;
+         line-height: 1.42857;
+         }
+         .receipt-footer h1 {
+         font-size: 15px;
+         font-weight: 400 !important;
+         margin: 0 !important;
+         }
+         .receipt-main::after {
+         background: #414143 none repeat scroll 0 0;
+         content: "";
+         height: 5px;
+         left: 0;
+         position: absolute;
+         right: 0;
+         top: -13px;
+         }
+         .receipt-main thead {
+         background: #414143 none repeat scroll 0 0;
+         }
+         .receipt-main thead th {
+         color:#fff;
+         }
+         .receipt-right h5 {
+         font-size: 16px;
+         font-weight: bold;
+         margin: 0 0 7px 0;
+         }
+         .receipt-right p {
+         font-size: 12px;
+         margin: 0px;
+         }
+         .receipt-right p i {
+         text-align: center;
+         width: 18px;
+         }
+         .receipt-main td {
+         padding: 9px 20px !important;
+         }
+         .receipt-main th {
+         padding: 5px 5px !important;
+         text-align:center;
+         }
+         .receipt-main td {
+         font-size: 13px;
+         font-weight: initial !important;
+         }
+         .receipt-main td p:last-child {
+         margin: 0;
+         padding: 0;
+         }
+         .receipt-main td h2 {
+         font-size: 20px;
+         font-weight: 900;
+         margin: 0;
+         text-transform: uppercase;
+         }
+         .receipt-header-mid .receipt-left h1 {
+         font-weight: 100;
+         margin: 34px 0 0;
+         text-align: right;
+         text-transform: uppercase;
+         }
+         .receipt-header-mid {
+         margin: 24px 0;
+         overflow: hidden;
+         }
+         #container {
+         background-color: #dcdcdc;
+         }
+      </style>
+   </head>
+   <body>
+      <div class="col-md-12">
+         <div class="row">
+            <div class="receipt-main col-lg-12">
+               <div class="row">
+                  <div class="text-center">
+                     <h2>Bill</h2>
+                  </div>
+                  <div class="receipt-header">
+                     <div class="col-xs-6 col-sm-6 col-md-6">
+                        <div class="receipt-left">
+                           <img class="img-responsive" alt="iamgurdeeposahan" src="https://bootdey.com/img/Content/avatar/avatar6.png" style="width: 71px; border-radius: 43px;">
+                        </div>
+                     </div>
+                     <div class="col-xs-6 col-sm-6 col-md-6 text-right">
+                        <div class="receipt-right">
+                           <h5>{{company_id.company_name}}</h5>
+                           <p>{{company_id.primary_mobile_number}}</p>
+                           <p><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9cfff3f1ecfdf2e5dcfbf1fdf5f0b2fff3f1">{{company_id.primary_email}}</a> </p>
+                           <p>{{company_id.address}}</p>
+                           <p><strong>GSTIN : </strong>{{company_id.gstin}}</p>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+               <div class="row">
+                  <div class="receipt-header receipt-header-mid">
+                     <div class="col-xs-8 col-sm-8 col-md-8 text-left">
+                        <div class="receipt-right">
+                           {% if vendor_id %}
+                           <h5>{{vendor_id.vendor_name}} </h5>
+                           <p>{{vendor_id.vendor_mobile}}</p>
+                           <p><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4625333532292b233406212b272f2a6825292b">{{vendor_id.vendor_email}}</a></p>
+                           {% endif  %}
+                        </div>
+                     </div>
+                     <div class="col-xs-4 col-sm-4 col-md-4">
+                        <div class="receipt-left">
+                           <h3>Bill No: {{bill_serial}}</h3>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+               <div class="row">
+                  <table class="table table-bordered">
+                     <tbody>
+                        <tr>
+                           <td>
+                              <p>
+                                 <strong >Bill Date : </strong>
+                                 <span>{{bill_date}}</span>
+                              </p>
+                              <p>
+                                 <strong>Terms</strong>
+                                 <span>{{term_name}}</span>
+                              </p>
+                              <p>
+                                 <strong >Due Date </strong>
+                                 <span>{{due_date}}</span>
+                              </p>
+                           </td>
+                           <td>
+                              <p>
+                                 <strong>Place Of Supply : </strong>
+                                 <span>{{supply_place}}</span>
+                              </p>
+                              {% if salesman %}
+                              <p>
+                                 <strong>SalesMan : </strong>
+                                 <span>{{emp_id.emp_name}}</span>
+                              </p>
+                              {% endif  %}
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <table class="table table-bordered">
+                     <thead>
+                        <tr>
+                           <th>Sr.No</th>
+                           <th>Item & Description</th>
+                           <th>HSN/SAC</th>
+                           <th>Qty</th>
+                           {% if cess_total > "1" %}
+                           <th>Cess</th>
+                           {% endif  %}
+                           {% if discount_type == "Item level" %}
+                           <th>Discount</th>
+                           {% endif  %}
+                           <th>Rate</th>
+                           <th>Amount</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        {% for item in bill_items %}
+                        <tr>
+                           <td class="col-lg-1">{{ forloop.counter }}</td>
+                           <td class="col-lg-4">{{ item.item_name }}</td>
+                           <td >{{ item.hsn_sac }}</td>
+                           <td >{{ item.quantity }}</td>
+                           {% if cess_total > "1" %}
+                           <td>{{item.cess_amount}}</td>
+                           {% endif  %}
+                           {% if discount_type == "Item level" %}
+                           <td>{{item.discount}}</td>
+                           {% endif  %}
+                           <td class="col-lg-2">{{ item.rate }}</td>
+                           <td class="col-lg-2 text-right">{{ item.amount }}</td>
+                        </tr>
+                        {% endfor %}
+                     </tbody>
+                  </table>
+                  <table class="table table-bordered">
+                     <tbody>
+                        <tr>
+                           <td class="text-right">
+                              <p>
+                                 <strong>Sub Total</strong>
+                              </p>
+                              {% if discount > "1" %}
+                              <p>
+                                 <strong>Discount</strong>
+                              </p>
+                              {% endif  %}
+                              {% if igst_total > "1"  %}
+                              <p>
+                                 <strong>IGST Total</strong>
+                              </p>
+                              {% endif  %}
+                              {% if cgst_total > "1" %}
+                              <p>
+                                 <strong>CGST Total </strong>
+                              </p>
+                              {% endif  %}
+                              {% if sgst_total > "1"  %}
+                              <p>
+                                 <strong>SGST Total </strong>
+                              </p>
+                              {% endif  %}
+                              {% if tcs > "1" %}
+                              <p>
+                                 <strong>TCS </strong>
+                              </p>
+                              {% endif  %}
+                              {% if shipping_charges > "1" %}
+                              <p>
+                                 <strong>Shipping Charges</strong>
+                              </p>
+                              {% endif  %}
+                              {% for chg in charges %}
+                              <p>
+                                 <strong>{{chg.name}} Charges</strong>
+                              </p>
+                              {% endfor %}
+                           </td>
+                           <td class="text-right col-lg-2">
+                              <p>
+                                 <strong><i class="fa fa-inr"></i> {{sub_total}}</strong>
+                              </p>
+                              {% if discount > "1" %}
+                              <p>
+                                 <strong><i class="fa fa-inr"></i>(-) {{discount}}</strong>
+                              </p>
+                              {% endif  %}
+                              {% if igst_total > "1" %}
+                              <p>
+                                 <strong><i class="fa fa-inr"></i>{{igst_total}}</strong>
+                              </p>
+                              {% endif  %}
+                              {% if cgst_total > "1" %}
+                              <p>
+                                 <strong><i class="fa fa-inr"></i>{{cgst_total}}</strong>
+                              </p>
+                              {% endif  %}
+                              {% if sgst_total > "1"  %}
+                              <p>
+                                 <strong><i class="fa fa-inr"></i>{{sgst_total}}</strong>
+                              </p>
+                              {% endif  %}
+                              {% if tcs > "1" %}
+                              <p>
+                                 <strong><i class="fa fa-inr"></i>{{tcs}}</strong>
+                              </p>
+                              {% endif  %}
+                              {% if shipping_charges > "1" %}
+                              <p>
+                                 <strong>{{shipping_charges}}</strong>
+                              </p>
+                              {% endif  %}
+                              {% for chg in charges %}
+                              <p>
+                                 <strong><i class="fa fa-inr"></i>{{chg.total_amt}}</strong>
+                              </p>
+                              {% endfor %}
+                           </td>
+                        </tr>
+                        <tr>
+                           <td class="text-right ">
+                              <h2><strong>Total </strong></h2>
+                           </td>
+                           <td class="text-right col-lg-2 text-danger">
+                              <h2><strong>{{total}}</strong></h2>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+               <div class="row">
+                  <table style="height:100px" class="table table-bordered">
+                     <tbody>
+                        <td class="col-lg-8">{{terms_condition}}</td>
+                        <td style="vertical-align:bottom" class="text-center col-lg-4">Authorized Signature</td>
+                     </tbody>
+                  </table>
+               </div>
+            </div>
+         </div>
+      </div>
+      <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="https://code.jquery.com/jquery-1.10.2.min.js"></script>
+      <script src="https://netdna.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+      <script type="text/javascript"></script>
+   </body>
 </html>

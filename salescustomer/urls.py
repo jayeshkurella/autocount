@@ -186,7 +186,7 @@ urlpatterns = [
     path('in/',generate_invoice_pdf),
     path('Downloadinvoice/<str:file_name>',download_invoice),
     path('DownloadINV/<uuid:comp_id>/<uuid:invoice_id>/',download_inv),
-    path('DownloadINV-test/<uuid:comp_id>/<uuid:invoice_id>/',download_inv_test),
+
     path('getAllInvoicedetails/',getAllInvoicedetails),
 
 

@@ -263,39 +263,21 @@ def invoiceUpdate(request, pk):
 
 
 @api_view(['GET'])
-# @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def download_inv(request, comp_id, invoice_id):
-    # invoice = Invoice.objects.all().order_by('created_date')
-    company = Company.objects.get(company_id=comp_id)
-    inv = Invoice.objects.get(invoice_id=invoice_id)
-    invoice = Invoice.objects.filter(
-        company_id=comp_id, invoice_id=invoice_id).order_by('created_date')
+
+    invoice = Invoice.objects.select_related('customer_id','company_id').prefetch_related('charges').get(
+        company_id=comp_id, invoice_id=invoice_id)
 
     #serializer = invoiceshortbycompanySerializer(invoice, many=True)
-    serializers = JoinInvoiceAndInvoiceItemSerializer(invoice, many=True)
-    import pprint
+    serializers = JoinInvoiceAndInvoiceItemSerializer(invoice)
     output_pdf = f"INV_{datetime.datetime.now().timestamp()}.pdf"
 
     html = generate_invoice_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
     return html
 
-# @api_view(['GET'])
-# @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
-def download_inv_test(request, comp_id, invoice_id):
-    # invoice = Invoice.objects.all().order_by('created_date')
-    company = Company.objects.get(company_id=comp_id)
-    inv = Invoice.objects.get(invoice_id=invoice_id)
-    invoice = Invoice.objects.filter(
-        company_id=comp_id, invoice_id=invoice_id).order_by('created_date')
 
-    #serializer = invoiceshortbycompanySerializer(invoice, many=True)
-    serializers = JoinInvoiceAndInvoiceItemSerializer(invoice, many=True)
-
-    output_pdf = f"INV_{datetime.datetime.now().timestamp()}.pdf"
-    html = render(None, "core/invoice_test.html")
-    return html
 
 def download_invoice(request, file_name):
     file_path = f"media/{file_name}"

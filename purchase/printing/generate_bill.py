@@ -642,12 +642,13 @@ def generate_bill_pdf(data, output_path):
     # first dict data give in y object
   #  y=invoice_data(data)
     # second dict data give in x object
-    x=bill_data(data)
+    # x=bill_data(data)
     # use update method to combine both dictionaries
     # here we use update method to give x dict data in y
    # y.update(x)
     # and here y is passed as a parameter to the render function context=y
-    html = render(None, "core/bill.html",x)
+
+    html = render(None, "core/bill.html",data)
     return html
     # config = pdfkit.configuration(
     #         wkhtmltopdf=os.path.join(Path(__file__).parent.parent.parent, r'wkhtmltox\bin\wkhtmltopdf.exe'))

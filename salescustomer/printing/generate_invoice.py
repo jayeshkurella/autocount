@@ -216,6 +216,7 @@ def common_dict(invoice_response):
         "company_name":invoice_response['company_id']['company_name'],
         "company_email":invoice_response['company_id']['primary_email'],
         "company_mobile": invoice_response['company_id']['primary_mobile_number'],
+        "company_gst":invoice_response['company_id']["gstin"],
         "address":invoice_response['company_id']['address'],
         "city":invoice_response['company_id']['city'],
         "gst_in":invoice_response['company_id']['gstin'],
@@ -231,8 +232,8 @@ def common_dict(invoice_response):
         "cgst_total":invoice_response['cgst_total'],
         "sgst_total":invoice_response['sgst_total'],
         "igst_total":invoice_response['igst_total'],
-        "tcs":invoice_response['igst_total'],
-        "discount":invoice_response['tcs_amount'],
+        "tcs":invoice_response['tcs_amount'],
+        "discount":invoice_response['discount'],
         "total_in_words":'',
         "cgst_0":'',
         "itemdescription":'',
@@ -246,19 +247,21 @@ def common_dict(invoice_response):
         "shipping_charges":invoice_response['shipping_charges'],
         "total":invoice_response['total'],
         "credit_remaining":invoice_response['total'],
-        "customer_note":invoice_response['customer_note'],
-        "customer_name":invoice_response['customer_id']['customer_name'],
-        "customer_mobile":invoice_response['customer_id']['customer_mobile'],
-        "customer_email": invoice_response['customer_id']['customer_email'],
+        "customer":invoice_response["customer_id"],
         "total_charges":invoice_response["total_charges"],
-        "charges":invoice_response["charges"]
+        "charges":invoice_response["charges"],
+        "cess_total":invoice_response["cess_total"],
+        "discount_type":invoice_response["discount_type"],
+        "salesman":invoice_response["emp_id"],
+        "terms_condition":invoice_response["terms_condition"]
     }
 
 
 
     invoice_response=invoice_response['invoice_items']
+
     for items in invoice_response:
-        print(type(items)) 
+
 
         item_name=items['item_name']
         print("@@@@@@@@@@",item_name)   
@@ -268,7 +271,7 @@ def common_dict(invoice_response):
         print("@@@@@@@@@@@@",item_rate)
         item_amount=items['amount']
         print("@@@@@@@@@@@@",item_amount)
- 
+
 
      
     print("*************************************************************************",contents)
@@ -862,17 +865,7 @@ if __name__ == '__main__':
 
 def generate_invoice_pdf(data,output_path):
     # first dict data give in y object
-    y = invoice_data(data)
-
-    # second dict data give in x object
-    x = common_dict(data)
-    # use update method to combine both dictionaries
-    # here we use update method to give x dict data in y
-    y.update(x)
-    print("-------------------")
-    # print(y)
-    print("-------------------")
 
     # and here y is passed as a parameter to the render function context=y
-    html = render(None, "core/invoice_test.html", y)
+    html = render(None, "core/invoice.html", data)
     return html

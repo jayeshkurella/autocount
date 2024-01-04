@@ -185,20 +185,19 @@ def Billrefbyvendorid(request, pk):
 
 
 
-
+import time
 
 # api for get bill by company id and bill id
 @api_view(['GET'])
-@authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])  
+# @authentication_classes([TokenAuthentication])
+# @permission_classes([IsAuthenticated])
 def download_bill_data(request, comp_id,bill_id):
-    company = Company.objects.get(company_id=comp_id)
-    bill = Bill.objects.get(bill_id=bill_id)
-    # here filter the object of bill id and company id
-    bl = Bill.objects.filter(
-        company_id=comp_id,bill_id=bill_id).order_by('created_date')
-    serializers = JoinBillAndBillItemSerializer(bl, many=True)
+
+
+    bl = Bill.objects.select_related('vendor_id','company_id').prefetch_related('charges').get(company_id=comp_id,bill_id=bill_id)
+    serializers = JoinBillAndBillItemSerializer(bl)
     output_pdf=f"Bill_{datetime.datetime.now().timestamp()}.pdf"
+
     html = generate_bill_pdf(data=serializers.data,output_path=os.path.join("media/purchase/",output_pdf))
 
 #return Response(response)
