@@ -112,6 +112,7 @@ class ChargeTransaction(BaseDateid):
     invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True)
     total_amt = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     amt = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    name = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         ordering = ['-created_date']

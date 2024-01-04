@@ -262,7 +262,7 @@ def invoiceUpdate(request, pk):
 
 
 
-# @api_view(['GET'])
+@api_view(['GET'])
 # @authentication_classes([TokenAuthentication])
 # @permission_classes([IsAuthenticated])
 def download_inv(request, comp_id, invoice_id):
@@ -274,8 +274,9 @@ def download_inv(request, comp_id, invoice_id):
 
     #serializer = invoiceshortbycompanySerializer(invoice, many=True)
     serializers = JoinInvoiceAndInvoiceItemSerializer(invoice, many=True)
-
+    import pprint
     output_pdf = f"INV_{datetime.datetime.now().timestamp()}.pdf"
+
     html = generate_invoice_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
     return html
 

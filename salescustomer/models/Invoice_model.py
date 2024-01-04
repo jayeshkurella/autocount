@@ -82,12 +82,11 @@ class Invoice(BaseDateid):
     From_convt_ref_no = models.CharField(max_length=50, blank=True, default='null', null=True)
     From_is_converted = models.BooleanField(default=False)
     class Meta:
-        ordering = ('-invoice_date',)
+        ordering = ('-created_date',)
         verbose_name_plural = 'Invoice'
         # ordering=('date')
     def __str__(self):
         return self.invoice_serial
-
 # @receiver(post_save, sender=Invoice)
 # def subscribe_user(sender,created, instance, **kwargs):
 #     if created:

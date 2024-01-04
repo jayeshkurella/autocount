@@ -212,7 +212,10 @@ def common_dict(invoice_response):
     }
   
     contents={
+        "heading":"Tax Invoice",
         "company_name":invoice_response['company_id']['company_name'],
+        "company_email":invoice_response['company_id']['primary_email'],
+        "company_mobile": invoice_response['company_id']['primary_mobile_number'],
         "address":invoice_response['company_id']['address'],
         "city":invoice_response['company_id']['city'],
         "gst_in":invoice_response['company_id']['gstin'],
@@ -247,9 +250,12 @@ def common_dict(invoice_response):
         "customer_name":invoice_response['customer_id']['customer_name'],
         "customer_mobile":invoice_response['customer_id']['customer_mobile'],
         "customer_email": invoice_response['customer_id']['customer_email'],
+        "total_charges":invoice_response["total_charges"],
+        "charges":invoice_response["charges"]
     }
 
-   
+
+
     invoice_response=invoice_response['invoice_items']
     for items in invoice_response:
         print(type(items)) 
@@ -857,7 +863,7 @@ if __name__ == '__main__':
 def generate_invoice_pdf(data,output_path):
     # first dict data give in y object
     y = invoice_data(data)
-    print(data)
+
     # second dict data give in x object
     x = common_dict(data)
     # use update method to combine both dictionaries
@@ -868,5 +874,5 @@ def generate_invoice_pdf(data,output_path):
     print("-------------------")
 
     # and here y is passed as a parameter to the render function context=y
-    html = render(None, "core/invoice.html", y)
+    html = render(None, "core/invoice_test.html", y)
     return html
