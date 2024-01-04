@@ -189,8 +189,8 @@ import time
 
 # api for get bill by company id and bill id
 @api_view(['GET'])
-# @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def download_bill_data(request, comp_id,bill_id):
 
 
