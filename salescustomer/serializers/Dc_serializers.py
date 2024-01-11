@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from salescustomer.models.Dc_model import DC
 from .Dc_item_serializers import DcItemSerializer
-
+from .Dc_item_serializers import DcItemSerializer
 class DCSerializer(serializers.ModelSerializer):
     class Meta:
         model = DC
@@ -21,10 +21,13 @@ class ShortDeliveryChallanSerializer(serializers.ModelSerializer):
 class dcshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = DC
-        fields = ['is_converted', 'total', 'dc_date', 'dc_ref_no', 'dc_serial', 'customer_id', 'dc_status', 'dc_id',
-                  ]
+        exclude = ['attach_file']
         depth = 1
-
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['dc_items'] = DcItemSerializer(instance.dc_items.all(),many=True).data
+        return representation
 
 class JoinDcItemSerializer(serializers.ModelSerializer):
     dc_items = DcItemSerializer(many=True)
@@ -33,6 +36,13 @@ class JoinDcItemSerializer(serializers.ModelSerializer):
         model = DC
         fields = '__all__'
         depth = 1
+
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['dc_date'] = instance.dc_date.date()
+
+        return representation
 
 
 

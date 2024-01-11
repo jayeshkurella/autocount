@@ -254,28 +254,17 @@ class EstimateDownloadPdf(View):
 
 # api for get bill by company id and bill id
 @api_view(['GET'])
-@authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])   
+# @authentication_classes([TokenAuthentication])
+# @permission_classes([IsAuthenticated])
 def download_est_data(request, comp_id,est_id):
-    company = Company.objects.get(company_id=comp_id)
-    est = Estimate.objects.get(est_id=est_id)
-    # here filter the object of bill id and company id
-    estimate = Estimate.objects.filter(
-        company_id=comp_id,est_id=est_id).order_by('created_date')
-    serializers =JoinEstimateItemSerializer(estimate, many=True)
-    print("8888888888888",serializers.data)
-    output_pdf = f"EST_{datetime.datetime.now().timestamp()}.pdf"
-    generate_estimate_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-  
-    if output_pdf:
-        http = 'https' if request.is_secure() else 'http'
-        pdf_url = f'{http}://{request.get_host()}/salescustomer/Downloadest/{output_pdf}'
-    else:
-        pdf_url = 'File Not found'
-     # give pdf url to download path
-    response = pdf_url
-#return Response(response)
-    return Response(response)
+
+    estimate = Estimate.objects.select_related('customer_id','company_id').get(
+        company_id=comp_id,est_id=est_id)
+    serializers =JoinEstimateItemSerializer(estimate)
+    # return Response(serializers.data,status=200)
+    html = generate_estimate_pdf(data=serializers.data)
+    return html
+
 
 def download_est(request, file_name):
    # file_path = f"media/{file_name}"

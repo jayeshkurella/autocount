@@ -1,7 +1,6 @@
 import uuid
 from salescustomer.BaseModel import *
 
-
 # Create your models here.
 class Company(BaseDateid):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
@@ -36,7 +35,7 @@ class Company(BaseDateid):
     password = models.CharField(max_length=50, blank=True, default='null', null=True)
     security_control = models.CharField(max_length=50, blank=True, default='null', null=True)
     audit_feature = models.CharField(max_length=50, blank=True, default='null', null=True)
-    logo_image = models.ImageField(upload_to=None, height_field=None, width_field=None, max_length=None, blank=True,
+    logo_image = models.ImageField(upload_to='logo/', height_field=None, width_field=None, max_length=None, blank=True,
                                    default='null', null=True)
     report_basis = models.CharField(max_length=80, blank=True, default='null', null=True)
     company_edit_id = models.CharField(max_length=50, blank=True, default='null', null=True)
@@ -51,9 +50,11 @@ class Company(BaseDateid):
     class Meta:
         db_table = "company"
         verbose_name_plural = 'company'
+        ordering= ['-created_date']
 
     def __str__(self):
-        return self.company_name
+        if self.company_name:
+            return self.company_name
     
 
 
@@ -100,3 +101,9 @@ class Company_Year(BaseDateid):
     comp_yearid = models.UUIDField(primary_key=True, default=uuid.uuid4)
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
     branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
+
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+

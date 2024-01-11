@@ -16,6 +16,18 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path, re_path
 
+# myapp/views.py
+from rest_framework import generics, status
+from rest_framework.response import Response
+
+import time
+class FileUploadView(generics.CreateAPIView):
+
+
+    def create(self, request, *args, **kwargs):
+        files = request.FILES.getlist('file')
+        time.sleep(10)
+        return Response( status=status.HTTP_201_CREATED)
 
 
 
@@ -34,5 +46,6 @@ urlpatterns = [
     path('transaction/', include('transaction.urls')), 
     path('registration/', include('registration.urls')),
     path('statement/', include('statement.urls')),
+    path('upload-test',FileUploadView.as_view())
  
 ]

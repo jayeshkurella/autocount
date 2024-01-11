@@ -33,7 +33,7 @@ class ShortItemSerializer(serializers.ModelSerializer):
 class ShortItemAllSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
-        fields = ['sales_account','sale_price','track_inventory']
+        fields = ['sales_account','purchase_account','sale_price','track_inventory']
 
     def to_representation(self, instance):
         # Customize the representation of the serialized data

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from purchase.models.Expense_Record_model import ExpenseRecord
+from coa.models import COA
 class ExpenseRecordSerializer(serializers.ModelSerializer):
     class Meta:
         model = ExpenseRecord
@@ -9,6 +10,7 @@ class ExpenseRecordSerializer(serializers.ModelSerializer):
         # Customize the representation of the serialized data
         representation = super().to_representation(instance)
         representation['expense_date'] = instance.expense_date.date()
+        representation['paid_through'] = COA.objects.get(coa_id=instance.paid_through).account_name
         return representation
         
 class ershortbycompanySerializer(serializers.ModelSerializer):

@@ -204,16 +204,17 @@ def prshortbycompanyid(request, comp_id):
     return Response(response)
     
 # api for get bill by company id and bill id
-@api_view(['GET'])   
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def download_pr_data(request, comp_id,pr_id):
-    company = Company.objects.get(company_id=comp_id)
-    pr = PR.objects.get(pr_id=pr_id)
+
     # here filter the object of bill id and company id
-    precieved = PR.objects.filter(
-        company_id=comp_id,pr_id=pr_id).order_by('created_date')
-    serializers =prshortbycompanySerializer(precieved, many=True)
-    output_pdf=f"PR_{datetime.datetime.now().timestamp()}.pdf"
-    html = generate_pr_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    precieved = PR.objects.select_related('company_id','customer_id').get(
+        company_id=comp_id,pr_id=pr_id)
+    serializers =prshortbycompanySerializer(precieved)
+
+    html = generate_pr_pdf(data=serializers.data)
     return html
 
 def download_pr(request, file_name):

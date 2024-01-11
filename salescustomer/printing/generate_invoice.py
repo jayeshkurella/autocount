@@ -861,11 +861,17 @@ if __name__ == '__main__':
 
 
 
-
-
+from company.models import Company
+import base64
 def generate_invoice_pdf(data,output_path):
     # first dict data give in y object
-
+    # encoded_string = base64.b64encode(data['company_id']['logo_image'])
+    # print(encoded_string)
+    # data['company_id']['logo_image'] =
     # and here y is passed as a parameter to the render function context=y
+    company_id = data['company_id']['company_id']
+    obj = Company.objects.get(company_id=company_id)
+    print(obj.logo_image)
     html = render(None, "core/invoice.html", data)
     return html
+    # return None

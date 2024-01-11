@@ -81,7 +81,7 @@ urlpatterns = [
     path('DownloadVA/<uuid:comp_id>/<uuid:ca_id>/',download_vendor_advanced_data),
 
    # Get TDS
-    path('gettds', tdsList.as_view()),
+    path('gettds/<uuid:comp_id>', tdsList.as_view()),
 
 
     # Expense Record 

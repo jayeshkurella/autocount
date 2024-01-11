@@ -82,3 +82,4 @@ class SO(BaseTaxTotal, BaseDateid):
     To_is_converted = models.BooleanField(default=False)
     class Meta:
         verbose_name_plural = 'Sales Order'
+        ordering = ['-created_date']

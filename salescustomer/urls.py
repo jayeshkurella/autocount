@@ -215,7 +215,7 @@ urlpatterns = [
     path('getemployee/<uuid:comp_id>', employeeList.as_view()),
     path('getemployeeAll/<uuid:comp_id>', employeeAllList),
     # TCS
-    path('gettcs', tcsList.as_view()),
+    path('gettcs/<uuid:comp_id>', tcsList.as_view()),
     
     path('Downloadpr/<str:file_name>',download_pr),
     path('DownloadPR/<uuid:comp_id>/<uuid:pr_id>/',download_pr_data),
@@ -244,7 +244,7 @@ urlpatterns = [
     path('getcoatransactionsbycustomer_id/<uuid:from_to_id>',getJRNLTransbyCUSTOMERID),
     
     path('getCustomerDetailsByCustomerName/<uuid:company_id>/<str:customer_name>/',getCustomerDetailsByCustomerName),
-    path('getCustomerDetailsByCustomerMobileNo/<uuid:company_id>/<str:customer_mobile>/',getCustomerDetailsByCustomerMobileNo),
+    path('getCustomerDetailsByCugetcoatransactionsbycustomer_id/stomerMobileNo/<uuid:company_id>/<str:customer_mobile>/',getCustomerDetailsByCustomerMobileNo),
     path('getEsatimateDetailsByEstimateNumber/<uuid:company_id>/<str:est_serial>/',getEsatimateDetailsByEstimateNumber),
     path('getSODetailsBySoNumber/<uuid:company_id>/<str:so_serial>/',getSODetailsBySoNumber),
     path('getDCDetailsByDC_Serial/<uuid:company_id>/<str:dc_serial>/',getDCDetailsByDC_Serial),

@@ -10,7 +10,7 @@ from collections import OrderedDict
 import datetime
 
 def est_data(est_response):
-    est_response = est_response[0]
+    est_response = est_response
     est_response_sadfsa=[OrderedDict([('est_id', '23bf0fba-5db3-4028-9e97-51cf44869fcf'), 
             ('estimate_items', [OrderedDict
                       ([('est_id', ('23bf0fba-5db3-4028-9e97-51cf44869fcf')),
@@ -321,14 +321,6 @@ if __name__ == '__main__':
 
 
 # api to generate credit note pdf
-def generate_estimate_pdf(data,output_path):
-    # first dict data give in y object
-  #  y=invoice_data(data)
-    # second dict data give in x object
-    x=est_data(data)
-    # use update method to combine both dictionaries
-    # here we use update method to give x dict data in y
-   # y.update(x)
-    # and here y is passed as a parameter to the render function context=y
-    html =  render(None, "core/estimate.html",x)
+def generate_estimate_pdf(data):
+    html =  render(None, "core/estimate.html",data)
     return html

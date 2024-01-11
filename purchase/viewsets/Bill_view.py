@@ -123,12 +123,12 @@ class BillItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mix
         return self.list(request)
 
 
-
+import time
 
 #Get the Bill By Company Id Wise
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def billshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -137,30 +137,23 @@ def billshortbycompanyid(request, comp_id):
 
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
+    start = time.time()
+    objs = Bill.objects.select_related('vendor_id').prefetch_related('bill_items').filter(company_id=comp_id).order_by('-created_date')
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Bill.objects.count()
+        "count": objs.count()
     }
 
-    # Get the company object by comp_id and apply pagination
-    try:
-        company = Company.objects.get(company_id=comp_id)
-        items = Bill.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
-    except Company.DoesNotExist:
-        return Response("Company not found.", status=404)
+
+    items = objs[offset:offset + limit]
 
     # Serialize the items and return the paginated response
     response['results'] = ForPaginationJoinBillAndBillItemSerializer(items, many=True).data
+    end = time.time()
+    print(f"time take is {end-start}")
     return Response(response)
-    
-    
-    company = Company.objects.get(company_id=comp_id)
-    billshort = Bill.objects.filter(company_id=company)
- #   serializer = billshortbycompanySerializer(billshort, many=True)
-    serializer = JoinBillAndBillItemSerializer(billshort, many=True)
 
-    return Response(serializer.data)
 
 
 #Bill By Vendor id wise
@@ -199,9 +192,8 @@ def download_bill_data(request, comp_id,bill_id):
     output_pdf=f"Bill_{datetime.datetime.now().timestamp()}.pdf"
 
     html = generate_bill_pdf(data=serializers.data,output_path=os.path.join("media/purchase/",output_pdf))
-
-#return Response(response)
     return html
+#return Response(response)
 
 def download_bl(request, file_name):
     file_path = f"media/{file_name}"
@@ -361,6 +353,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
             items_inventory=bill_data.get('bill_items')
             track_inventory=items_inventory[0].get('selected_item_name',{}).get('track_inventory')
             coa=items_inventory[0].get('coa_id')
+            print(">>>>>>>>>>>>>>>>>>>>{coa}>>>>>>>>")
             amount=items_inventory[0].get('amount')
             item_value=Item.objects.get(item_id=items["item_id"])
             print('Item is herer',item_value)

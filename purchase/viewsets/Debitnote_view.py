@@ -178,18 +178,12 @@ def dnshortbycompanyid(request, comp_id):
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])  
 def download_dn_data(request, comp_id,dn_id):
-    company = Company.objects.get(company_id=comp_id)
-    dn = DebitNote.objects.get(dn_id=dn_id)
-    # here filter the object of bill id and company id
-    dnnote = DebitNote.objects.filter(
-        company_id=comp_id,dn_id=dn_id).order_by('created_date')
-    output_pdf=f"DN_{datetime.datetime.now().timestamp()}.pdf"
-    serializers = JoinDebitNoteItemSerializer(dnnote, many=True)
-    print("**************************",serializers.data)
-    html = generate_dn_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
-    response = {"html_data": html, "filename": output_pdf}
-    # return Response(response)
-    return Response(response)
+
+    dnnote = DebitNote.objects.select_related('vendor_id','company_id').get(
+        company_id=comp_id,dn_id=dn_id)
+    serializers = JoinDebitNoteItemSerializer(dnnote)
+    html = generate_dn_pdf(data=serializers.data)
+    return html
 
 def download_dn(request, file_name):
     file_path = f"media/{file_name}"

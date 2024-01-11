@@ -290,7 +290,7 @@ def getitemstockreport(request,from_date,to_date,comp_id):
         
         response_dict = {"rate":stock_item.rate,"Amount":stock_item.amount,"Item_id":stock_item.item_id,"Item_Name":stock_item.item_name,"Stock_In":st_in_sum,"Stock_Out":st_out_sum,"Stock_in_Hand":st_in_hand}
         response_list.append(response_dict)
-    return Response(response_list)
+    return Response({"data":response_list})
 
 #getitemshortbycompanyid
 #All the Stock Item Get In Company Id Wise

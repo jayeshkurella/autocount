@@ -25,6 +25,13 @@ class JoinCreditNoteItemSerializer(serializers.ModelSerializer):
         fields = '__all__'
         depth = 1
 
+    def to_representation(self, instance):
+        # Customize the representation of the serialized data
+        representation = super().to_representation(instance)
+        representation['cn_date'] = instance.cn_date.date()
+
+        return representation
+
 
 
 

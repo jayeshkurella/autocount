@@ -31,7 +31,7 @@ class tdsList(generics.ListAPIView):
     permission_classes=[IsAuthenticated]
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
-    def tdsCreation(request):
-        tds = TDS.objects.all()
+    def tdsCreation(request,comp_id=None):
+        tds = TDS.objects.filter(company_id=comp_id)
         serializer = tdsSerializer(tds, many=True)
         return Response(serializer.data)

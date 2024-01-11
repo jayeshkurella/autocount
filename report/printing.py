@@ -216,7 +216,7 @@ def convert_balance_sheet_response(input_response):
 
     
 from importlib.resources import contents   
-def print_balance_sheet(response_data, output_path):
+def print_balance_sheet(response_data):
     current_date = str(datetime.now().strftime("%Y-%m-%d"))
     html = render(None, 'ba_html.html', context={"bill_items": response_data['data'],
                                                  'total_data': response_data['total'],
@@ -225,7 +225,9 @@ def print_balance_sheet(response_data, output_path):
                                                  'profit':response_data['profit_loss']['profit'],
                                                  'loss':response_data['profit_loss']['loss'],
                                                   'current_date':current_date,
+                                                 'company_name':response_data['company_name'],
                                                  'company': response_data['company']})
+    print(response_data['company'][0])
 
     return html
 

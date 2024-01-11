@@ -564,14 +564,7 @@ if __name__ == '__main__':
 # debit note item and debit note join
 # API POST for poitem
 # api to generate credit note pdf
-def generate_dn_pdf(data,output_path):
-    # first dict data give in y object
-  #  y=invoice_data(data)
-    # second dict data give in x object
-    x=dn_data(data)
-    # use update method to combine both dictionaries
-    # here we use update method to give x dict data in y
-   # y.update(x)
-    # and here y is passed as a parameter to the render function context=y
-    html =  render(None, "core/dn.html",x)
+def generate_dn_pdf(data):
+
+    html =  render(None, "core/dn.html",data)
     return html

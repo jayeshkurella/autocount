@@ -54,8 +54,11 @@ class COA(BaseDateid):
         db_table = "coa"
         verbose_name_plural = 'Chart Of Account'
         ordering = ['-created_date']
+
     def __str__(self):
-        return self.account_name
+        if self.account_name:
+            return self.account_name
+        return self.account_subhead
 
     @classmethod
     def get_account_paybles(cls, comp_id):
@@ -125,7 +128,9 @@ class BaseCOA(BaseDateid):
         verbose_name_plural = 'BaseCOA'
 
     def __str__(self):
-        return str(self.account_name)
+        if self.account_name:
+            return self.account_name
+        return self.account_subhead
 
 
 @receiver(post_save, sender=BaseCOA)

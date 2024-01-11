@@ -295,11 +295,11 @@ def download_po_data(request, comp_id,po_id):
     company = Company.objects.get(company_id=comp_id)
     po = PO.objects.get(po_id=po_id)
     # here filter the object of bill id and company id
-    purchaseo = PO.objects.filter(
-        company_id=comp_id,po_id=po_id).order_by('created_date')
-    serializers = JoinPoItemSerializer(purchaseo, many=True)
-    output_pdf=f"PO_{datetime.datetime.now().timestamp()}.pdf"
-    html = generate_po_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    purchaseo = PO.objects.select_related('vendor_id','company_id').get(
+        company_id=comp_id,po_id=po_id)
+    serializers = JoinPoItemSerializer(purchaseo)
+
+    html = generate_po_pdf(data=serializers.data)
     return html
 
 def download_po(request, file_name):

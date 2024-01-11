@@ -43,9 +43,15 @@ class prshortbycompanyserializer(serializers.ModelSerializer):
 class invoiceshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Invoice
-        fields = ['invoice_id','invoice_status', 'invoice_date', 'due_date', 'invoice_serial', 'order_no', 'customer_id', 'total', 'amount_due','company_id','branch_id']  
-        depth=1        
+        fields = ['invoice_id','invoice_status', 'invoice_date', 'due_date', 'invoice_serial', 'order_no', 'customer_id', 'total', 'amount_due','company_id','branch_id']
 
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        customer_name = None
+        if instance.customer_id:
+            customer_name = instance.customer_id.customer_name
+        ret['customer_id'] = customer_name
+        return ret
 #getsalesordershortbycompanyid      
 class ShortSalesOrderSerializer(serializers.ModelSerializer):
     class Meta:
@@ -80,8 +86,15 @@ class billshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Bill
         fields = ['bill_id', 'bill_date', 'bill_serial',
-                  'amount_due','vendor_id', 'bill_status', 'total', 'due_date', 'company_id','branch_id']
-        depth=1
+                  'amount_due','vendor_id', 'bill_status', 'total', 'due_date']
+
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        vendor_name = None
+        if instance.vendor_id:
+            vendor_name = instance.vendor_id.vendor_name
+        ret['vendor_id'] = vendor_name
+        return ret
 
 #getdebitnotedetailsbycompanyid      
 class debitnoteshortSerializer(serializers.ModelSerializer):
@@ -94,8 +107,15 @@ class debitnoteshortSerializer(serializers.ModelSerializer):
 class paymadeshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentMade
-        fields=['pm_id','bill_serial','vendor_id','payment_date','payment_ref_no','payment_mode','paid_through','note', 'bill_amount','amount_excess','amount_payable']
-        depth=1              
+        fields=['pm_id','payment_serial','bill_serial','vendor_id','payment_date','payment_ref_no','payment_mode','paid_through','note', 'bill_amount','amount_excess','amount_payable']
+
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        vendor_name = None
+        if instance.vendor_id:
+            vendor_name = instance.vendor_id.vendor_name
+        ret['vendor_id'] = vendor_name
+        return ret
 
 #getpurchaseordershortbycompanyid    
 class poshortbycompanySerializer(serializers.ModelSerializer):
@@ -171,7 +191,15 @@ class PrExlReportSerializer(serializers.ModelSerializer):
         model = PR
         fields = [ 'payment_serial', 'amount_excess', 'payment_ref_no', 'invoice_serial', 'invoice_amount',
                   'balance_amount', 'payment_date', 'payment_mode', 'amount_received', 'customer_id', 
-                  ]  
+                  ]
+
+    def to_representation(self,instance):
+        ret = super().to_representation(instance)
+        customer_name = None
+        if instance.customer_id:
+            customer_name = instance.customer_id.customer_name
+        ret['customer_id'] = customer_name
+        return ret
 class ven_dorSerializer(serializers.ModelSerializer):
     class Meta:
         model=Vendor

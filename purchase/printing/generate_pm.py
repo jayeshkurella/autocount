@@ -282,9 +282,7 @@ if __name__ == '__main__':
     ]
     a = pm_data(pm_Response)
 
-def generate_payment_made_pdf(data,output_path):
-    x=pm_data(data)
-    print("------------------------------------",x)
-    
-    html =  render(None, "core/pm.html",x)
+def generate_payment_made_pdf(data):
+
+    html =  render(None, "core/pm.html",data)
     return html

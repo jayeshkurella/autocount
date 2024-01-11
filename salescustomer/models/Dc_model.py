@@ -46,6 +46,7 @@ class DC(BaseTaxTotal, BaseDateid):
     total_quantity = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     shipping_charges = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     shipping_tax_name = models.CharField(max_length=50, blank=True, default='null', null=True)
+    shipping_tax_rate = models.PositiveIntegerField(default=0, blank=True, null=True)
     entered_shipping_charges = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     adjustment = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     round_off = models.IntegerField(default=0, blank=True, null=True)

@@ -303,11 +303,11 @@ def download_exp_data(request, comp_id,er_id):
     company = Company.objects.get(company_id=comp_id)
     expr = ExpenseRecord.objects.get(er_id=er_id)
     # here filter the object of bill id and company id
-    er = ExpenseRecord.objects.filter(
+    er = ExpenseRecord.objects.select_related('vendor_id','company_id').get(
         company_id=comp_id,er_id=er_id)
-    serializers = ExpenseRecordSerializer(er, many=True)#############
-    output_pdf=f"EXP_{datetime.datetime.now().timestamp()}.pdf"
-    html = generate_expense_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    serializers = ExpenseRecordSerializer(er)#############
+
+    html = generate_expense_pdf(data=serializers.data)
     return html
 
 

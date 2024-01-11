@@ -30,6 +30,7 @@ from item.models.item_model import Item
 from item.models.stock_model import Stock
 from salescustomer.models.Employee_model import Employee
 from salescustomer.models.Invoice_item_model import InvoiceItem
+from salescustomer.models.Tcs_model import TCS
 from salescustomer.serializers.Invoice_item_serializers import InvoiceItemSerializer
 from utility import save_attach_file
 
@@ -159,13 +160,13 @@ def invoiceshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Invoice.objects.count()
+        "count": Invoice.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        invoice = Invoice.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        invoice = Invoice.objects.filter(company_id=comp_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     print( invoiceshortbycompanySerializer(invoice, many=True).data)
@@ -175,8 +176,8 @@ def invoiceshortbycompanyid(request, comp_id):
 
 #########################################################
 @api_view(['GET'])
-@authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @authentication_classes([TokenAuthentication])
+# @permission_classes([IsAuthenticated])
 def download_inv(request, comp_id, invoice_id):
     # invoice = Invoice.objects.all().order_by('created_date')
     company = Company.objects.get(company_id=comp_id)
@@ -329,9 +330,14 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             customer_id=invoice_data["customer_id"])
         except:
             cust_id = None
+        employee_id = None
         employee_id = invoice_data["emp_id"]
         if employee_id is not None:
             employee_id = Employee.objects.get(emp_id=employee_id)
+        tcs_id = None
+        tcs_id = invoice_data['tcs_id']
+        if tcs_id is not None:
+            tcs_id = TCS.objects.get(tcs_id=tcs_id)
         # Invoice fields
         # global invoice_id
         # Creating the invoice And Save the Invoice salescustomer_invoice table
@@ -339,9 +345,10 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         invoice_serializer = InvoiceSerializer(data=invoice_data)
         if invoice_serializer.is_valid():
             invoice_id = invoice_serializer.save()
-
+            invoice_id.tcs_id = tcs_id
             invoice_id.attach_file = invoice_file_data
             invoice_id.company_id = company_id
+            invoice_id.emp_id = employee_id
             invoice_id.customer_id = cust_id
             invoice_id.save()
 
@@ -354,7 +361,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 invoice_id.company_id.save()
         else:
             return Response(invoice_serializer.errors)
-        print(invoice_serializer.data)
+        print(invoice_serializer.data['tcs_id'])
         # check if the is_convertwd is true
         charges_items = invoice_data.get('charges_items',[])
         if charges_items:

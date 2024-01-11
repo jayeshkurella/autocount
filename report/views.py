@@ -345,16 +345,17 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         transactions = MasterTransaction.objects.filter(
             trans_date__range=(from_date, to_date), company_id=comp_id)
         
-        print("**************TRANSACTION IS*************",transactions)
+        # print("**************TRANSACTION IS*************",transactions)
         # gruop=transactions.aggregate(Sum('debit'),Sum('credit'))
         # print('""""""""""""""""""""',gruop)
+        print(transactions)
         if not transactions:
             return Response(status=status.HTTP_400_BAD_REQUEST)
         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
                           'from_acc_type', 'from_acc_subhead','from_acc_head','from_acc_name','debit', 'credit'))
-        print("***************************df",df)
-        print("***************************df",df['credit'])
-        print("***************************df",df['debit'])
+        # print("***************************df",df)
+        # print("***************************df",df['credit'])
+        # print("***************************df",df['debit'])
         df['amount'] = df['credit'] - df['debit']
         amount_total= df['amount'].sum()
         json_res = df.to_json(orient='columns')
@@ -535,11 +536,12 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
                 },
             'company': n_data,
             'report_url':excel_url,
+            'company_name':Company.objects.get(company_id=comp_id).company_name
             }
         
-        output_pdf = "BS.pdf"   # f"BS_{datetime.datetime.now().timestamp()}.pdf"
+
         
-        html = print_balance_sheet(response_data=response, output_path=os.path.join("media/reports", output_pdf))
+        html = print_balance_sheet(response_data=response)
         return html
     except COA.DoesNotExist:
         return Response("Transaction Not Avilable")
@@ -921,6 +923,7 @@ def get3Bs_gstreport_bycompanyid(request,to_date, from_date, comp_id):
   
     return Response({'report':serializer.data})
             
+import time
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
@@ -932,32 +935,13 @@ def InvoiceExcelReport(request,comp_id,from_date,to_date):
     
     if to_date < from_date:
             return Response(f"From date {from_date} is less than to date {to_date}", status=400)
-
-#Filter the Date and Comapny id 
-    company = Company.objects.get(company_id=comp_id)
-    invoice = Invoice.objects.filter(company_id=company,invoice_date__range=(from_date, to_date))
+    start = time.time()
+    invoice = Invoice.objects.filter(company_id=comp_id,invoice_date__range=(from_date, to_date))
     serializer = invoiceshortbycompanySerializer(invoice, many=True)
-    serializer1=invoiceExcelReportSerializer(invoice,many=True)
     output_excel=f"inv_{datetime.datetime.now().timestamp()}.xlsx"
-    df=pd.DataFrame(serializer1.data)
-    print(serializer.data)
-    print(serializer1.data)
-    #apply Function To use the excel download time splite the dictionary formated data
-    #customer_id saved customer name is data type dic
-    try:
-        df['customer_id']=df['customer_id'].apply(lambda x: x['customer_name'])
-        # print(df['customer_id'])
-    except Exception:
-            pass
-    #Storing the path 
-    # df.to_excel(f"media/reports/{output_excel}")
-    # output_path=os.path.join("media/excel",output_excel)
-    # if output_excel:
-    #     http = 'https' if request.is_secure() else 'http'
-    #     #Download the excel report
-    #     excel_url = f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
-    # else:
-    #     excel_url = 'File Not found'
+    end = time.time()
+    print(f"total query time {end-start}")
+
     return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200,})
             
 #Download the Excel Invoice Report          
@@ -976,20 +960,11 @@ def PMRecieveExcelReport(request,comp_id,from_date,to_date):
     #Filter date and Company id wise
 
     paymentreceive = PR.objects.filter(company_id=comp_id,payment_date__range=(from_date, to_date))
-    serializer = prshortbycompanySerializer(paymentreceive, many=True)
+
     serializer1=PrExlReportSerializer(paymentreceive,many=True)
-    #Creating the Pr name in path 
-    output_excel=f"pr_{datetime.datetime.now().timestamp()}.xlsx"
-    df=pd.DataFrame(serializer1.data)
-    #apply Function To use the excel download time splite the dictionary formated data
-    #customer_id saved customer name is data type dic
-    print(serializer1.data)
-    try:
-        df['customer_id']=df['customer_id'].apply(lambda x: x['customer_name'] if x else None)
-    except KeyError:
-        pass
-    print(serializer1.data)
-    return Response({'data':serializer1.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
+
+
+    return Response({'data':serializer1.data,'status':200})
 
 #Download in excel Payment Recived report
 def download_PR_Report_Excel(request, file_name):
@@ -1009,25 +984,8 @@ def BillExcelReport(request,comp_id,from_date,to_date):
     company = Company.objects.get(company_id=comp_id)
     billed = Bill.objects.filter(company_id=company,bill_date__range=(from_date, to_date))
     serializer = billshortbycompanySerializer(billed, many=True)
-    serializer1=billExlReportSerializer(billed,many=True)
-    #name to store this path
-    output_excel=f"bill_{datetime.datetime.now().timestamp()}.xlsx"
-    df=pd.DataFrame(serializer1.data)
-    #apply Function To use the excel download time splite the dictionary formated data
-    #vendor_id saved customer name is data type dic
-    # try:
-    #     df['vendor_id']=df['vendor_id'].apply(lambda x: x['vendor_name'])
-    # except KeyError:
-    #     pass
-    # #Store the path this path
-    # df.to_excel(f"media/reports/{output_excel}")
-    # output_path=os.path.join("media/excel",output_excel)
-    # if output_excel:
-    #     http = 'https' if request.is_secure() else 'http'
-    #     excel_url =f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}'
-    # else:
-    #     excel_url = 'File Not found'
-    return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
+
+    return Response({'data':serializer.data,'status':200})
 
 #Download Bill excel report
 def download_Bill_Report_Excel(request, file_name):
@@ -1045,20 +1003,12 @@ def PMExcelReport(request,comp_id,from_date,to_date):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    #Fiter the Date from and to 
-    company = Company.objects.get(company_id=comp_id)
-    pm = PaymentMade.objects.filter(company_id=company,payment_date__range=(from_date, to_date))
-    serializer = paymadeshortbycompanySerializer(pm, many=True)
-    serializer1=PMExlReportSerializer(pm,many=True)
-    #File Name 
-    output_excel=f"pm_{datetime.datetime.now().timestamp()}.xlsx"
-    df=pd.DataFrame(serializer1.data)
-    try:
-        df['vendor_id']=df['vendor_id'].apply(lambda x: x['vendor_name'])
-    except KeyError:
-        pass
 
-    return Response({'data':serializer.data,'url':f'https://auto-count-bucket.s3.amazonaws.com/media/reports/{output_excel}','status':200})
+    pm = PaymentMade.objects.filter(company_id=comp_id,payment_date__range=(from_date, to_date))
+    serializer = paymadeshortbycompanySerializer(pm, many=True)
+
+
+    return Response({'data':serializer.data,'status':200})
 
 #Download Excel Pm this Function Call 
 def download_PM_Report_Excel(request, file_name):

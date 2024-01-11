@@ -13,7 +13,7 @@ class CompanySerializer(serializers.ModelSerializer):
 class AllCompanyNameSerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
-        fields = ['company_id', 'company_name','state','financial_year','user']
+        fields = ['company_id', 'company_name','state','financial_year','user','logo_image']
 
 class BranchSerializer(serializers.ModelSerializer):
     class Meta:

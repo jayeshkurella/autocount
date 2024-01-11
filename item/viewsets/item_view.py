@@ -65,40 +65,7 @@ class itemViewSet(viewsets.ModelViewSet):
             return Response(serialzier.errors,status=status.HTTP_400_BAD_REQUEST)
         data = serialzier.data
         print(data)
-        #Item fields        
-        # item_id=Item.objects.create(item_category=item_data['item_category'],
-        # name=item_data['name'],
-        # unit=item_data['unit'],
-        # hsn_code=item_data['hsn_code'],
-        # sac=item_data['sac'],
-        # sale_price=item_data['sale_price'],
-        # cost_price=item_data['cost_price'],
-        # sales_account=sales_account,
-        # purchase_account=purchase_account,
-        # sale_description=item_data['sale_description'],
-        # purchase_description=item_data['purchase_description'],
-        # tax_preference=item_data['tax_preference'],
-        # inter_rate=item_data['inter_rate'],
-        # intra_rate=item_data['intra_rate'],
-        # exemption_reason=item_data['exemption_reason'],
-        # opening_stock=item_data['opening_stock'],
-        # opening_stock_rate=item_data['opening_stock_rate'],
-        # inventory_account=inventory_account,
-        # track_inventory=item_data['track_inventory'],
-        # reorder_point=item_data['reorder_point'],
-        #
-        # total=total,
-        # # sale_information=item_data['sale_information'],
-        # # purchase_information=item_data['purchase_information'],
-        # company_id = comp_id)
-        # item_id.save()
-        # print("item_id",item_id,type(item_id))
-        
-        
-        # Opeining Balance Journal Transaction Section 
-        # the Opening Stock is Greater to opeing balnce trasction 
-        #Total = openig stock and opening stock rate  multipliction
-        #Transaction Date is added to Ui send the date 
+
         
         if int(item_data['opening_stock']) >0:
             item=Item.objects.get(item_id=data['item_id'])

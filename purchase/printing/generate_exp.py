@@ -481,19 +481,9 @@ if __name__ == '__main__':
 
 # get expense record byid
 # get expense transaction by pr id
-def generate_expense_pdf(data,output_path):
-    # first dict data give in y object
-  #  y=invoice_data(data)
-    # second dict data give in x object
-    print("-===============================================================")
+def generate_expense_pdf(data):
 
-    x=exp_data(data)
-    print("{{{{{{{{{{{{{{{{{{{{{",x)
-    # use update method to combine both dictionaries
-    # here we use update method to give x dict data in y
-   # y.update(x)
-    # and here y is passed as a parameter to the render function context=y
-    html =  render(None, "core/exp.html",x)
+    html =  render(None, "core/exp.html",data)
     return html
 
 

@@ -218,14 +218,12 @@ def getpaymentmadeshortbycompanyid(request, comp_id):
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated]) 
 def download_pm_data(request, comp_id,pm_id):
-    company = Company.objects.get(company_id=comp_id)
-    pay= PaymentMade.objects.get(pm_id=pm_id)
-    # here filter the object of bill id and company id
-    paymt = PaymentMade.objects.filter(
-        company_id=comp_id,pm_id=pm_id).order_by('created_date')
-    serializers = paymentmadeshortbycompanySerializer(paymt, many=True)
-    output_pdf=f"PM_{datetime.datetime.now().timestamp()}.pdf"
-    html = generate_payment_made_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+
+    paymt = PaymentMade.objects.select_related('vendor_id','company_id').get(
+        company_id=comp_id,pm_id=pm_id)
+    serializers = paymentmadeshortbycompanySerializer(paymt)
+
+    html = generate_payment_made_pdf(data=serializers.data)
     return html
 
 def download_pm(request, file_name):

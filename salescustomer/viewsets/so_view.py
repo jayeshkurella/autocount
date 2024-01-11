@@ -99,6 +99,7 @@ class salesorderitemsViewSet(viewsets.ModelViewSet):
                                           entered_shipping_charges=saleorder_data["entered_shipping_charges"],
                                           shipping_charges=saleorder_data["shipping_charges"],
                                           shipping_tax_name=saleorder_data["shipping_tax_name"],
+                                          shipping_tax_rate=saleorder_data['shipping_tax_rate'],
                                           # subject=saleorder_data["subject"],
                                           supply_place=saleorder_data["supply_place"],
                                           terms_condition=saleorder_data["terms_condition"],
@@ -265,17 +266,16 @@ class SalesorderDownloadPdf(View):
 
 # api for get bill by company id and bill id
 @api_view(['GET'])
-@authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])   
+# @authentication_classes([TokenAuthentication])
+# @permission_classes([IsAuthenticated])
 def download_so_data(request, comp_id,so_id):
-    company = Company.objects.get(company_id=comp_id)
-    so = SO.objects.get(so_id=so_id)
+
     # here filter the object of bill id and company id
-    sls = SO.objects.filter(
-        company_id=comp_id,so_id=so_id).order_by('created_date')
-    serializers = JoinSoItemSerializer(sls, many=True)
-    output_pdf=f"SO_{datetime.datetime.now().timestamp()}.pdf"
-    html = generate_so_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    sls = SO.objects.select_related('customer_id','company_id').get(
+        company_id=comp_id,so_id=so_id)
+    serializers = JoinSoItemSerializer(sls)
+
+    html = generate_so_pdf(data=serializers.data)
     return html
 
 def download_so(request, file_name):
@@ -328,8 +328,8 @@ def getsalesordershortbycompanyid(request, comp_id):
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        salesorder = SO.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        salesorder = SO.objects.filter(company_id=comp_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     

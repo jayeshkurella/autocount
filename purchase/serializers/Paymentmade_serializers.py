@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from purchase.models.Paymentmade_model import PaymentMade
+from coa.models import COA
 
 
 
@@ -13,8 +14,14 @@ class PaymentmadeSerializer(serializers.ModelSerializer):
 class paymentmadeshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentMade
-        fields=['pm_id','payment_ref_no','paid_through','amount_payable','bill_serial','balance_amount','vendor_id','company_id','bill_date','bill_amount','payment_date','payment_ref_no','payment_mode','amount_payable','amount_due','payment_serial']
+        fields=['pm_id','payment_ref_no','paid_through','amount_excess','amount_payable','bill_serial','balance_amount','vendor_id','company_id','bill_date','bill_amount','payment_date','payment_ref_no','payment_mode','amount_payable','amount_due','payment_serial']
         depth=1
+
+    def to_representation(self,instance):
+        data = super().to_representation(instance)
+        data['bill_date'] = instance.bill_date.date()
+        data["paid_through"] = COA.objects.get(coa_id=instance.paid_through).account_name
+        return data
         
 class UpdtPaymentmadeSerializer(serializers.ModelSerializer):
     class Meta:

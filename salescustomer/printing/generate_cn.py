@@ -635,14 +635,6 @@ if __name__ == '__main__':
     print(a)
 
 
-def generate_credit_note_pdf(data,output_path):
-    # first dict data give in y object
-  #  y=invoice_data(data)
-    # second dict data give in x object
-    x = credit_data(data)
-    # use update method to combine both dictionaries
-    # here we use update method to give x dict data in y
-   # y.update(x)
-    # and here y is passed as a parameter to the render function context=y
-    html = render(None, "core/credit_note.html", x)
+def generate_credit_note_pdf(data):
+    html = render(None, "core/credit_note.html", data)
     return html

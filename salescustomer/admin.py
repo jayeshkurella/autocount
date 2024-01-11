@@ -10,6 +10,7 @@ from salescustomer.models.Paymentterms_model import PaymentTerms
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from salescustomer.models.Employee_model import Employee
 from salescustomer.models.Dc_model import DC
-
+from salescustomer.models.So_model import SO
+from salescustomer.models.Creditnote_model import CreditNote
 admin.site.register([Estimate,EstimatedItem,RI,Invoice,PR,PaymentTerms,
-                     PaymentMode,InvoiceItem,SalesCustomer,Employee,DC])
+                     PaymentMode,InvoiceItem,SalesCustomer,Employee,DC,SO,CreditNote])

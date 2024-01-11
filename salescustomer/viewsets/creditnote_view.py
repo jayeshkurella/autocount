@@ -273,15 +273,13 @@ def creditnoteUpdate(request, pk):
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def download_cn_data(request, comp_id, cn_id):
-    # invoice = Invoice.objects.all().order_by('created_date')
-    company = Company.objects.get(company_id=comp_id)
-    inv = CreditNote.objects.get(cn_id=cn_id)
-    cn = CreditNote.objects.filter(
-        company_id=comp_id, cn_id=cn_id).order_by('created_date')
-    #serializer = invoiceshortbycompanySerializer(invoice, many=True)
-    serializers = JoinCreditNoteItemSerializer(cn, many=True)
-    output_pdf=f"CN_{datetime.datetime.now().timestamp()}.pdf"
-    html = generate_credit_note_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+
+    cn = CreditNote.objects.select_related('customer_id','company_id').get(
+        company_id=comp_id, cn_id=cn_id)
+
+    serializers = JoinCreditNoteItemSerializer(cn)
+
+    html = generate_credit_note_pdf(data=serializers.data)
     return html
 
 

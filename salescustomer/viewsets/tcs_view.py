@@ -25,8 +25,8 @@ class tcsList(generics.ListAPIView):
     permission_classes=[IsAuthenticated]
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
-    def tcsCreation(request):
-        tcs = TCS.objects.all()
+    def tcsCreation(request,comp_id=None):
+        tcs = TCS.objects.filter(company_id=comp_id)
         serializer = tcsSerializer(tcs, many=True)
         return Response(serializer.data)
 

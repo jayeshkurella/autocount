@@ -561,7 +561,7 @@ def getJRNLTransbyCUSTOMERID(request,from_to_id):
             df_accounts = to_acc
             
         else:
-            return Response("Data not found") 
+            return Response("Data not found",status=200)
         df_accounts = df_accounts.sort_values(by='trans_date',ascending=True)
         from_response = json.loads(df_accounts.to_json(orient='records'))
         from_serializer = MasterTransactionSerializer(from_mast, many=True)

@@ -80,7 +80,7 @@ class dcitemsViewSet(viewsets.ModelViewSet):
                                                entered_shipping_charges=dc_data["entered_shipping_charges"],
                                                shipping_charges=dc_data["shipping_charges"],
                                                shipping_tax_name=dc_data["shipping_tax_name"],
-                                               # shipping_tax_rate=dc_data["shipping_tax_rate"],
+                                               shipping_tax_rate=dc_data["shipping_tax_rate"],
                                                dc_type=dc_data["dc_type"],
                                                supply_place=dc_data["supply_place"],
                                                terms_condition=dc_data["terms_condition"],
@@ -313,11 +313,11 @@ def download_dc_data(request, comp_id,dc_id):
     company = Company.objects.get(company_id=comp_id)
     dc = DC.objects.get(dc_id=dc_id)
     # here filter the object of bill id and company id
-    dec = DC.objects.filter(
-        company_id=comp_id,dc_id=dc_id).order_by('created_date')
-    serializers =JoinDcItemSerializer(dec, many=True)
-    output_pdf=f'DC_{datetime.datetime.now().timestamp()}.pdf'
-    html = generate_dc_pdf(data=serializers.data,output_path=os.path.join("media",output_pdf))
+    dec = DC.objects.select_related('customer_id','company_id').get(
+        company_id=comp_id,dc_id=dc_id)
+    serializers =JoinDcItemSerializer(dec)
+
+    html = generate_dc_pdf(data=serializers.data)
     
     return html
 

@@ -261,18 +261,7 @@ if __name__ == '__main__':
 
 
 # api to generate credit note pdf
-def generate_pr_pdf(data,output_path):
-    # first dict data give in y object
-  #  y=invoice_data(data)
-    # second dict data give in x object
-    x=pr_data(data)
-    #print("{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{[[[",x)
-    # use update method to combine both dictionaries
-    # here we use update method to give x dict data in y
-   # y.update(x)
-    # and here y is passed as a parameter to the render function context=y
-   # a =  render(request, "core/pr.html",x)
-    #print(a.content.decode())
-    #here data is stored in pdf 
-    html =  render(None, "core/pr.html",x)
+def generate_pr_pdf(data):
+
+    html =  render(None, "core/pr.html",data)
     return html

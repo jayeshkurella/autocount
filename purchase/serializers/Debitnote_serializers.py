@@ -29,6 +29,10 @@ class JoinDebitNoteItemSerializer(serializers.ModelSerializer):
         model = DebitNote
         fields = '__all__'
         depth=1
+    def to_representation(self,instance):
+        representation = super().to_representation(instance)
+        representation['dn_date'] = instance.dn_date.date()
+        return representation
         
 class GSTReportsONLYDebitnoteSerializer(serializers.ModelSerializer):
     class Meta:

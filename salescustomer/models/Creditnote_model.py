@@ -74,4 +74,7 @@ class CreditNote(BaseTaxTotal, BaseDateid):
     To_is_converted = models.BooleanField(default=False)
     class Meta:
         verbose_name_plural = 'Credit Note'
+        ordering = ['-created_date']
 
+    def __str__(self):
+        return self.cn_serial
