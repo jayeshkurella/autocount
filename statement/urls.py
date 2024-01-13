@@ -13,5 +13,7 @@ urlpatterns = [
     path('bank-transactions/<uuid:file_id>',TransactionView.as_view()),
     path('transaction-details/',TransactionDetailView.as_view()),
     path('transaction-details/<uuid:transaction_id>',TransactionDetailView.as_view()),
+    path('multipayment/',MultiPaymentView.as_view()),
+    path('multipayment-made/',MultiPaymentMadeView.as_view())
 
 ]

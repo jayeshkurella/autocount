@@ -44,6 +44,9 @@ class FileUpload(BaseDateid):
     class Meta:
         ordering = ['-created_date']
 
+    def __str__(self):
+        return self.filename if self.filename else "No Name"
+
 class Transaction(BaseDateid):
     transaction_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     file_id = models.ForeignKey(FileUpload, on_delete=models.SET_NULL,blank=True, null=True,related_name='transactions')
@@ -55,6 +58,11 @@ class Transaction(BaseDateid):
     balance = models.FloatField(default=0)
     paid = models.BooleanField(default=False)
 
+    class Meta:
+        ordering = ['-created_date']
+
+    def __str__(self):
+        return str(self.balance)
 
 class TransactionDetail(BaseDateid):
     transaction_detail_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
@@ -66,6 +74,8 @@ class TransactionDetail(BaseDateid):
     voucher_id = models.ManyToManyField(ManualJournal,blank=True,related_name='voucher_transactions')
     payment_id = models.ManyToManyField(PR,blank=True,related_name='payment_transactions')
 
+    class Meta:
+        ordering = ['-created_date']
 
 @receiver(post_save,sender=Transaction)
 def create_balance(sender,instance,created,**kwargs):
@@ -81,8 +91,12 @@ def create_balance(sender,instance,created,**kwargs):
 def update_balance(sender,instance,created,**kwargs):
     if created:
         if instance.transaction_id:
-            instance.transaction_id.balance -= instance.amount if instance.amount else 0
+
+            instance.transaction_id.balance -= float(instance.amount)
+            instance.transaction_id.balance = round(instance.transaction_id.balance,2)
             instance.transaction_id.save()
+
+            print(instance.transaction_id.balance,instance.amount)
             if instance.transaction_id.balance <= 0:
                 instance.transaction_id.paid = True
                 instance.transaction_id.save()

@@ -8,6 +8,9 @@ class CompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
         fields = '__all__'
+
+
+
 #This Serilazers Used to only company name ans State return
 
 class AllCompanyNameSerializer(serializers.ModelSerializer):

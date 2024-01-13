@@ -917,6 +917,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
     def update(self, request, pk, *args, **kwargs):
         #dxfxfddfc
         invoice_data=request.data
+        print(invoice_data)
         invoice = Invoice.objects.get(invoice_id=pk)
         comp_id = Company.objects.get(company_id=invoice_data["company_id"])
         try:
@@ -1407,7 +1408,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
 def updateinvoice(request, invoice_id):
     invoice = Invoice.objects.get(invoice_id=invoice_id)
     serializer=InvoiceSerializer(instance=invoice,data=request.data)
-    print(serializer)
+    print(request.data)
     if serializer.is_valid():
         serializer.invoice_serial=serializer.data[''],
         serializer.save()

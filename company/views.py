@@ -120,14 +120,33 @@ class companyViewSet(viewsets.ModelViewSet):
         # if Company.objects.filter(user=request.user).count() > 0:
         #     return Response({"message":"Company Already created"},status=400)# company Data Serialize
         is_copied_coa = request.data.get("is_copied_coa", False)  # Use get() to handle missing key gracefully
-        print(request.data)
-        serializer = CompanySerializer(data=request.data)
+        company_id = request.data.get("company_id",None)
+        is_new_company = request.data.get('is_new_company',True)
+        financial_year = request.data.get('financial_year',None)
+
+        if is_new_company == "false":
+
+            if Company.objects.filter(user=request.user,financial_year=financial_year).exists():
+                return Response({"message":"Financial Year Company already Exist"},status=400)
+        print(is_copied_coa,company_id)
+        data = request.data
+        if company_id:
+            data._mutable=True
+            del data['company_id']
+            data['logo_image'] = None
+
+
+        serializer = CompanySerializer(data=data)
 
         if serializer.is_valid():
 
             company = serializer.save(user=request.user)
-            
-            # Fetch the base Coa Data and Store COA table
+            print(company_id)
+            if company_id:
+                obj = Company.objects.get(company_id=company_id)
+                company.logo_image = obj.logo_image
+                company.save()
+            # # Fetch the base Coa Data and Store COA table
             Base_COAS = BaseCOA.objects.all()
             for basecoa in Base_COAS:
                 COA.objects.create(
@@ -136,26 +155,22 @@ class companyViewSet(viewsets.ModelViewSet):
                     account_name=basecoa.account_name,
                     account_type=basecoa.account_type,
                     isdefault=True,
-                    company_id_id=str(company.company_id)
+                    company_id=company
                 )
-            
-            if is_copied_coa ==True:  # No need for comparison with True
-                print("///////////////////////////////", is_copied_coa)
-                with connection.cursor() as cursor:
-                    cursor.execute('''SELECT *
-                                    FROM coa
-                                    WHERE isdefault = false;''')
-                    rows = cursor.fetchall()
-                    for row in rows:
-                        print(row)
-                        COA.objects.create(
-                        account_head=row[8],
-                        account_subhead=row[9],
-                        account_name=row[10],
-                        account_type=row[7],
+            print(is_copied_coa)
+            if is_copied_coa == "true":  # No need for comparison with True
+                rows = COA.objects.filter(company_id=company_id,isdefault=False)
+                print(rows)
+                for row in rows:
+
+                    COA.objects.create(
+                        account_head=row.account_head,
+                        account_subhead=row.account_subhead,
+                        account_name=row.account_name,
+                        account_type=row.account_type,
                         isdefault=False,
-                        company_id_id=str(company.company_id)
-            )
+                        company_id=company
+                    )
 
             for each in ["Card", "Cash", "Online"]:
                 PaymentMode.objects.create(
@@ -285,6 +300,7 @@ def companyDetail(request, pk):
 def AllCompanyNameDetails(request):
     # Get the company queryset and order it by the 'created_date' field in descending order
     company = Company.objects.filter(user=request.user).order_by('-created_date')
+
     serializer = AllCompanyNameSerializer(company, many=True)
     return Response(serializer.data)
 
@@ -358,16 +374,17 @@ class CompanyUpdateViewset(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
-    def update(self, request, pk, *args, **kwargs):
-        customer_data=request.data     
-        #check the company id is Exist or not
+    def partial_update(self, request, pk, *args, **kwargs):
+        company_data=request.data
+
+
         try:
             company= Company.objects.get(company_id=pk)
             print("////////////////",company)
         except Company.DoesNotExist:
             pass
 
-        cust_serializers = CompanySerializer(company, data=customer_data)
+        cust_serializers = CompanySerializer(company, data=company_data)
 
         if cust_serializers.is_valid():
                 cust_serializers.save()

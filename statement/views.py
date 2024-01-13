@@ -7,6 +7,14 @@ from statement.serializers import *
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from statement.tasks import parseStatement
+from salescustomer.viewsets.pr_view import new1paymentreceiveViewSet
+from salescustomer.serializers.Pr_serializers import updtPRMSerializer
+from coa.models import COA
+from transaction.models import MasterTransaction
+from salescustomer.models.Salescustomer_model import SalesCustomer
+from salescustomer.models.Invoice_model import Invoice
+from purchase.serializers.Paymentmade_serializers import PaymentmadeSerializer
+from purchase.models.Vendor_model import Vendor
 import threading
 # Create your views here.
 
@@ -149,3 +157,162 @@ class TransactionDetailView(APIView):
             serializer.save()
             return Response(status=status.HTTP_201_CREATED)
         return Response(status=status.HTTP_400_BAD_REQUEST)
+
+
+class MultiPaymentView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self,request):
+        data = request.data
+        payments = data.get('payments',None)
+        if payments:
+            serializers = updtPRMSerializer(data=payments,many=True)
+            serializers.is_valid(raise_exception=True)
+            print(serializers.errors)
+            serializers.save()
+            payment_id = []
+            for ser in serializers.data:
+                From_Bank = COA.objects.get(coa_id=ser["coa_id"])
+                account_receivable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Receivables")
+                customer_id = SalesCustomer.objects.get(customer_id=ser['customer_id'])
+                company_id = Company.objects.get(company_id=ser['company_id'])
+                payment_id.append(ser['pr_id'])
+                prmast = MasterTransaction.objects.create(
+                    L1detail_id=ser['pr_id'],
+                    L1detailstbl_name='PR',
+                    L3detail_id=ser['invoice_id'],
+                    L3detailstbl_name='invoice',
+                    main_module='Sales',
+                    module='Payment Recived',
+                    sub_module='PR',
+                    transc_deatils='Payment Received',
+                    trans_date=ser["payment_date"],
+                    banking_module_type='Customer Payment',
+                    journal_module_type='Invoice Payment',
+                    trans_status='Manually Added',
+                    debit=ser["amount_received"],
+                    to_account=From_Bank.coa_id,
+                    to_acc_type=From_Bank.account_type,
+                    to_acc_head=From_Bank.account_head,
+                    to_acc_subhead=From_Bank.account_subhead,
+                    to_acc_name=From_Bank.account_name,
+                    credit=ser['amount_received'],
+                    from_account=account_receivable.coa_id,
+                    from_acc_type=account_receivable.account_type,
+                    from_acc_head=account_receivable.account_head,
+                    from_acc_subhead=account_receivable.account_subhead,
+                    from_acc_name=account_receivable.account_name,
+                    customer_id=customer_id,
+                    company_id=company_id)
+                prmast.save()
+                balance_amount = ser["balance_amount"]
+                print(f"balance amount is {balance_amount}")
+                if float(balance_amount) == 0:
+                    invoice_id = Invoice.objects.get(invoice_id=ser["invoice_id"])
+
+                    invoice_id.payment_status = 'paid'
+                    invoice_id.amount_due = ser["balance_amount"]
+                    invoice_id.save()
+                    print('invoice status updated to ', invoice_id.payment_status)
+                else:
+                    invoice_id = Invoice.objects.get(invoice_id=ser["invoice_id"])
+                    print('invoice id of else', invoice_id)
+                    invoice_id.amount_due = ser["balance_amount"]
+                    invoice_id.save()
+                    print('invoice amount due updated to ', invoice_id.amount_due)
+            statement_data = {
+                "transaction_id":request.data.get("transaction_id"),
+                "amount": request.data.get("amount"),
+                "bill_id": request.data.get("bill_id",[]),
+                "invoice_id": request.data.get("invoice_id",[]),
+                "voucher_id": request.data.get("voucher_id", []),
+                "payment_id": payment_id,
+                "purchase_id": request.data.get("purchase_id", []),
+            }
+            statement_serializer = TransactionDetailSerializer(data=statement_data)
+            statement_serializer.is_valid(raise_exception=True)
+            statement_serializer.save()
+            return Response(status=200)
+        return Response(status=400)
+
+
+
+class MultiPaymentMadeView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self,request):
+        data = request.data
+        payments = data.get('payments',None)
+        if payments:
+            serializers = PaymentmadeSerializer(data=payments,many=True)
+            serializers.is_valid(raise_exception=True)
+            print(serializers.errors)
+            serializers.save()
+            payment_id = []
+            for ser in serializers.data:
+                From_Bank = COA.objects.get(coa_id=ser["paid_through"])
+                account_payable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Payables")
+                vendor_id = Vendor.objects.get(vendor_id=ser['vendor_id'])
+                company_id = Company.objects.get(company_id=ser['company_id'])
+                payment_id.append(ser['pm_id'])
+                prmast = MasterTransaction.objects.create(
+                    L1detail_id=ser['pm_id'],
+                    L1detailstbl_name='Payment Made',
+                    L3detail_id=ser['bill_id'],
+                    L3detailstbl_name='Bill',
+                    main_module='Purchase',
+                    module='Purchase',
+                    sub_module='Payment Made',
+                    transc_deatils='Payment Made',
+                    trans_date=ser["payment_date"],
+                    banking_module_type='Vendor Payment',
+                    journal_module_type='Bill Payment',
+                    trans_status='Manually Added',
+                    debit=ser["amount_payable"],
+                    to_account=account_payable.coa_id,
+                    to_acc_type=account_payable.account_type,
+                    to_acc_head=account_payable.account_head,
+                    to_acc_subhead=account_payable.account_subhead,
+                    to_acc_name=account_payable.account_name,
+                    credit=ser['amount_payable'],
+                    from_account=From_Bank.coa_id,
+                    from_acc_type=From_Bank.account_type,
+                    from_acc_head=From_Bank.account_head,
+                    from_acc_subhead=From_Bank.account_subhead,
+                    from_acc_name=From_Bank.account_name,
+                    vendor_id=vendor_id,
+                    company_id=company_id)
+                prmast.save()
+                balance_amount = ser["balance_amount"]
+                print(f"balance amount is {balance_amount}")
+                bill_id = Bill.objects.get(bill_id=ser["bill_id"])
+                if float(balance_amount) == 0:
+
+                    bill_id.payment_status = 'paid'
+                    bill_id.amount_due = ser["balance_amount"]
+                    bill_id.save()
+                    print('bill status updated to ', bill_id.payment_status)
+                else:
+
+                    print('bill id of else', bill_id)
+                    bill_id.amount_due = ser["balance_amount"]
+                    bill_id.save()
+                    print('bill amount due updated to ', bill_id.amount_due)
+
+            statement_data = {
+                "transaction_id":request.data.get("transaction_id"),
+                "amount": request.data.get("amount"),
+                "bill_id": request.data.get("bill_id",[]),
+                "invoice_id": request.data.get("invoice_id",[]),
+                "voucher_id": request.data.get("voucher_id", []),
+                "payment_id":  request.data.get("payment_id", []),
+                "purchase_id": payment_id,
+            }
+
+            statement_serializer = TransactionDetailSerializer(data=statement_data)
+            statement_serializer.is_valid(raise_exception=True)
+            statement_serializer.save()
+            return Response(status=200)
+        return Response(status=400)
