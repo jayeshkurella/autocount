@@ -19,10 +19,11 @@ class UserLimitedSerializer(serializers.ModelSerializer):
         fields = ['name', 'email', 'username']
 
 
-# class GroupSerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = Group
-#         fields = '__all__'
+class PlanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Plan
+        fields = '__all__'
+
 
 
 

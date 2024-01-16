@@ -28,6 +28,7 @@ urlpatterns = [
     path('activateuser/<str:act_code>/', views.activateuser, name='activateuser'),
     path('signin/<str:useremail>/<str:password>/', views.signin, name='signin'),
     path('email/', views.ValidateEmail, name='email'),
+    path('plans/',views.PlanView.as_view()),
 #     #path('verify_credentials/', verify_credentials.as_view()),#Vendor and contact get api url 
 #    # path('email/<str:email>', views.verify_credentials, name='email')
 #     path('login/', LoginView.as_view()),

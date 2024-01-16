@@ -306,7 +306,7 @@ def AllCompanyNameDetails(request):
     # Get the company queryset and order it by the 'created_date' field in descending order
     company = Company.objects.filter(user=request.user).order_by('-created_date')
 
-    serializer = AllCompanyNameSerializer(company, many=True)
+    serializer = CompanySerializer(company, many=True)
     return Response(serializer.data)
 
 #geting the company_id and this company id will be updated

@@ -155,7 +155,7 @@ class Plan(models.Model):
 
 class Service(models.Model):
     name = models.CharField(max_length=50)
-    plan = models.ForeignKey(Plan,on_delete=models.SET_NULL, null=True,blank=True)
+    plan = models.ForeignKey(Plan,on_delete=models.SET_NULL, null=True,blank=True,related_name='plan_services')
     
 
 
@@ -166,7 +166,6 @@ class Subscribe(models.Model):
     modified_date = models.DateTimeField(auto_now_add=True, null=True)  #
     subscriber_id = models.UUIDField(primary_key=True, default = uuid.uuid4)
     plan = models.ForeignKey(Plan, blank=True, null=True, on_delete=models.SET_NULL, related_name='plan_subscribe')
-
     company_id = models.ManyToManyField('company.Company',blank=True,related_name='subscribe_companies')
     start_date = models.DateField(blank=True, null=True)
     end_date = models.DateField(blank=True, null=True)
@@ -179,7 +178,7 @@ class Subscribe(models.Model):
         ordering = ['-created_date']
 
     def __str__(self):
-        return f" {self.plan.name} valid till {self.end_date}"
+        return f"{self.plan.name} valid till {self.end_date}"
 
     def check_service_valid(self,service):
         pass

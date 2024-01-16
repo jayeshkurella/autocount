@@ -9,7 +9,8 @@ class ExpenseRecordSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         # Customize the representation of the serialized data
         representation = super().to_representation(instance)
-        representation['expense_date'] = instance.expense_date.date()
+        print(instance.expense_date)
+        # representation['expense_date'] = instance.expense_date.date()
         representation['paid_through'] = COA.objects.get(coa_id=instance.paid_through).account_name
         return representation
         

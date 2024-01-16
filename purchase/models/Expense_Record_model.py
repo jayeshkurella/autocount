@@ -61,3 +61,4 @@ class ExpenseRecord(BaseTaxAmount):
     
     class Meta:
         verbose_name_plural = 'Expense Record'
+        ordering =['-expense_date']

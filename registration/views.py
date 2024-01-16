@@ -19,7 +19,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.views import APIView
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
-from .models import user, Role,Company_Users
+from .models import user, Role,Company_Users,Plan
 from .serializers import (UsersSerializer, UserLimitedSerializer, SignInSerializer, LoginSerializer, RoleSerializer,
                           PermissionsSerializer, GroupSerializer,Company_UsersSeializer)
 from django.contrib.auth import authenticate
@@ -30,6 +30,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework import status
+from registration.serializers import *
 # function for validate email
 # this function is used to call whether the email is already exist or not
 # checking the validate email
@@ -522,3 +523,16 @@ class VerifyView(APIView):
 
     def get(self,request):
         return Response(status=status.HTTP_200_OK)
+
+
+
+
+
+class PlanView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self,request):
+        plans = Plan.objects.all()
+        serializer = PlanSerializer(plans,many=True)
+        return Response(serializer.data,status=200)
