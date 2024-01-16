@@ -108,7 +108,8 @@ class StandardResultsSetPagination(PageNumberPagination):
 #             return Response(serialzier.data)
 #         else:
 #             return Response(serialzier.errors, status=400)
-        
+
+from registration.models import Subscribe
 class companyViewSet(viewsets.ModelViewSet):
     queryset = Company.objects.all()
     serializer_class = CompanySerializer
@@ -141,12 +142,16 @@ class companyViewSet(viewsets.ModelViewSet):
         if serializer.is_valid():
 
             company = serializer.save(user=request.user)
+            sub = Subscribe.objects.get(
+                user_id=request.user
+            )
+            sub.company_id.add(company)
             print(company_id)
             if company_id:
                 obj = Company.objects.get(company_id=company_id)
                 company.logo_image = obj.logo_image
                 company.save()
-            # # Fetch the base Coa Data and Store COA table
+
             Base_COAS = BaseCOA.objects.all()
             for basecoa in Base_COAS:
                 COA.objects.create(

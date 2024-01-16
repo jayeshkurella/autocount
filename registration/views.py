@@ -470,6 +470,7 @@ class User1Viewset(viewsets.ModelViewSet):
             Permission_list.append(user_permissions)
             print("Permission_list", Permission_list)
 
+        role = Role.objects.get(name=user_data["role"])
         create_user = user(
             name=user_data["name"],
             mobile_no=user_data["mobile_no"],
@@ -477,7 +478,7 @@ class User1Viewset(viewsets.ModelViewSet):
             password=user_data["password"],
             image=user_data["image"],
             is_activated=False,
-            role=Role.objects.get(pk=user_data["role"]),
+            role=role,
             #        is_subscribed=user_data["is_subscribed"],
             is_activate=user_data["is_activate"],
             is_on_trial=True, )

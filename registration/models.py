@@ -110,9 +110,6 @@ class user(AbstractBaseUser,PermissionsMixin):
     is_staff=models.BooleanField(default=False)
     is_superuser=models.BooleanField(default=False)
     
-    def __str__(self):
-        return self.username
-    
 
     USERNAME_FIELD="email"
     REQUIRED_FIELDS=['username',]
@@ -122,6 +119,8 @@ class user(AbstractBaseUser,PermissionsMixin):
 
     def __str__ (self):
         return self.email
+
+
     
     def has_perm(self, perm, obj=None):
         return self.is_superuser
@@ -161,6 +160,10 @@ class Service(models.Model):
 
 
 class Subscribe(models.Model):
+    created_date = models.DateTimeField(auto_now_add=True,
+                                        null=True)
+    modified_id = models.CharField(max_length=50, blank=True, default='null', null=True)
+    modified_date = models.DateTimeField(auto_now_add=True, null=True)  #
     subscriber_id = models.UUIDField(primary_key=True, default = uuid.uuid4)
     plan = models.ForeignKey(Plan, blank=True, null=True, on_delete=models.SET_NULL, related_name='plan_subscribe')
 
@@ -173,6 +176,7 @@ class Subscribe(models.Model):
     class Meta:
         db_table = "Subscribe"
         verbose_name_plural = 'subscribe'
+        ordering = ['-created_date']
 
     def __str__(self):
         return f" {self.plan.name} valid till {self.end_date}"
@@ -188,7 +192,11 @@ class Subscribe(models.Model):
         return False
 
 class SubscriptionOrder(models.Model):
+
     subscribe = models.ForeignKey(Subscribe,blank=True,null=True,on_delete=models.CASCADE)
+    created_date = models.DateTimeField(auto_now_add=True,
+                                        null=True)
+    modified_id = models.CharField(max_length=50, blank=True, default='null', null=True)
     payment_id = models.CharField(max_length=200,blank=True,null=True)
     signature_id = models.CharField(max_length=200,blank=True,null=True)
     order_id = models.CharField(max_length=200, null=False, blank=False)
@@ -267,6 +275,6 @@ def create_subscribe(sender, instance,created, **kwargs):
             plan=plan,
             start_date=start_date,
             end_date=end_date,
-            user=instance
+            user_id=instance
 
         )

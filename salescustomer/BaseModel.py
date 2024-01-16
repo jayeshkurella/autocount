@@ -16,12 +16,14 @@ class BaseTaxAmount(models.Model):
     class Meta:
         abstract=True
 
+
 class BaseDateid(models.Model):
     created_id = models.CharField(max_length=50, blank=True, default='null', null=True)
-    created_date = models.DateTimeField(auto_now_add=True, null=True)#add current time in minute to the database table
+    created_date = models.DateTimeField(auto_now_add=True, null=True)
     modified_id = models.CharField(max_length=50, blank=True, default='null', null=True)
-    modified_date =models.DateTimeField(auto_now_add=True, null=True)# it adds the time that is currently updated
+    modified_date =models.DateTimeField(auto_now_add=True, null=True)
     deleted_id = models.CharField(max_length=50, blank=True, default='null', null=True)
     deleted_date = models.DateTimeField(auto_now_add=True, null=True)
+
     class Meta:
         abstract=True
