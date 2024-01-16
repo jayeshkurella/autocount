@@ -163,7 +163,8 @@ class Service(models.Model):
 class Subscribe(models.Model):
     subscriber_id = models.UUIDField(primary_key=True, default = uuid.uuid4)
     plan = models.ForeignKey(Plan, blank=True, null=True, on_delete=models.SET_NULL, related_name='plan_subscribe')
-    user = models.ForeignKey(user, on_delete=models.SET_NULL, null=True)
+    user = models.ForeignKey(user, on_delete=models.SET_NULL, null=True),
+    company_id = models.ForeignKey('company.Company',on_delete=models.SET_NULL, null=True)
     start_date = models.DateField(blank=True, null=True)
     end_date = models.DateField(blank=True, null=True)
     
