@@ -100,8 +100,8 @@ def accountname(request):
 @permission_classes([IsAuthenticated])
 def accountnameshortbycompanyid(request, comp_id):
     try:
-        company = Company.objects.get(company_id=comp_id)
-        customer = COA.objects.filter(company_id=company)
+
+        customer = COA.objects.filter(company_id=comp_id)
         serializer = accountnameSerializer(customer, many=True)
         return Response(serializer.data)
     except Company.DoesNotExist:
@@ -359,10 +359,10 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
     def create(self, request, *args, **kwargs):
         
         transactions = request.data['ob_data']
-
+        company_id = request.data['company_id']
         # Remove Opening Balance Adjus as its beign caluclated here
-        MasterTransaction.objects.filter(L1detailstbl_name='OpeningBalance').delete()
-        OpeningBalance.objects.all().delete()
+        MasterTransaction.objects.filter(L1detailstbl_name='OpeningBalance',company_id=company_id).delete()
+        OpeningBalance.objects.filter(company_id=company_id).delete()
 
         # Fill this list with created opening balances and master trnsaction
         opening_balances = []
@@ -433,6 +433,7 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
 
             # Add either debit or credit values to master transaction
             if transaction['debit'] > 0:
+                coa_instance.OpenBalance = transaction['debit']
                 master_transaction.debit = transaction['debit']
                 master_transaction.to_account = coa_instance.coa_id
                 master_transaction.to_acc_type = coa_instance.account_type
@@ -440,6 +441,7 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
                 master_transaction.to_acc_subhead = coa_instance.account_subhead
                 master_transaction.to_acc_name = coa_instance.account_name
             elif transaction['credit'] > 0:
+                coa_instance.OpenBalance = transaction['credit']
                 master_transaction.credit = transaction['credit']
                 master_transaction.from_account = coa_instance.coa_id
                 master_transaction.from_acc_type = coa_instance.account_type
@@ -448,7 +450,8 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
                 master_transaction.from_acc_name = coa_instance.account_name
             else:
                 return Response(f"Both credit and debit are not greater than 0: {transaction}", status=400)
-
+            coa_instance.OpenBalanceDate = request.data['ob_date']
+            coa_instance.save()
             master_transaction.save()
             master_transactions.append(master_transaction)
 

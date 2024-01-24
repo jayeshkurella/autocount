@@ -8,15 +8,17 @@ from item.serializers.item_serializers import ShortItemSerializer
 class CompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
-        fields =  '__all__'
+        exclude =  ['invoice_sequence','is_copied_coa','is_new_company','company_edit_id','report_basis']
 
     def to_representation(self,instance):
         ret = super().to_representation(instance)
         obj = instance.subscribe_companies.all()[0]
         ret['paid'] = obj.get_plan_subscribe()
-        # ret['services'] = obj.plan.
+        ret['services'] = obj.plan.plan_services.all()
+        ret['plan_name'] = obj.plan.name
+        ret['end_date'] = obj.end_date
         return ret
-#This Serilazers Used to only company name ans State return
+
 
 class AllCompanyNameSerializer(serializers.ModelSerializer):
     class Meta:

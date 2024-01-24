@@ -114,7 +114,7 @@ class COASerializer(serializers.ModelSerializer):
 class accountnameSerializer(serializers.ModelSerializer):
     class Meta:
         model = COA
-        fields = ['coa_id','account_head','account_subhead','account_name','account_type','isdefault']
+        fields = ['coa_id','account_head','account_subhead','account_name','account_type','isdefault','Balance','OpenBalance']
 
     def to_representation(self, instance):
         # Customize the representation of the serialized data
@@ -149,52 +149,29 @@ class OpeningBalanceSerializer(serializers.ModelSerializer):
         model = OpeningBalance
         fields = ['coa_id','ob_id','opening_balance','closing_balance','available_balance','debit','credit']
 
-# class coa_opbalanceSerializer(serializers.ModelSerializer):
-#     coa_id = COAopbalanceSerializer(serializers.ModelSerializer)#model COA
-
-#     class Meta:
-#         model = OpeningBalance
-#         #fields = '__all__'
-#         fields = ['coa_id','opening_balance','closing_balance','available_balance']
-
-#     def to_representation(self, instance):
-#         data = super(coa_opbalanceSerializer, self).to_representation(instance)
-#         #print("coa_id", super(self.coa_id))
-#         return data
-#         # opbalance = data.pop('coa_id')
-#         # for key, val in opbalance.items():
-#         #     data.update({key: val})
-#         # return data
-
-# class opbalance_coaSerializer(serializers.ModelSerializer):
-#     coa_id = ObSerializer(serializers.ModelSerializer)#model opbalance
-
-#     class Meta:
-#         model = COA
-#         #fields = '__all__'
-#         fields = ['coa_id','account_name','account_type']
-#         #fields = ['coa_id','credit']
-
-#     def to_representation(self, instance):
-#         data = super(opbalance_coaSerializer, self).to_representation(instance)
-#         return data
-#         # opbalance = data.pop('coa_id')
-#         # for key, val in opbalance.items():
-#         #     data.update({key: val})
-#         # return data
 
 #join COA and OB 
 class JoinCOASerializer(serializers.ModelSerializer):
     opbalance = OBalanceSerializer(many=True)
     class Meta:
         model = COA
-        fields = '__all__'
-        #fields = ['account_type','account_name','coa_id','opbalance']
+        # fields = '__all__'
+        fields = ['account_type','account_name','account_subhead','coa_id','OpenBalance','Balance','opbalance']
 
+    def to_representation(self,instance):
+        ret = super().to_representation(instance)
+        op = ret['opbalance']
+
+        if op:
+
+            ret['opbalance'] = op[0]
+        else:
+            ret['opbalance'] = {}
+        return ret
 
 # COA serializer short by company (v)
 class COASerializerShortbyCompany(serializers.ModelSerializer):
     class Meta:
         model = COA
         fields = ['account_head', 'account_name', 'account_code', 'account_subhead', 'account_type', 
-                  'coa_id', 'parent_account', 'description']
+                  'coa_id', 'parent_account', 'description','Balance','OpenBalance']

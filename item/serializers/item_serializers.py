@@ -30,16 +30,45 @@ class ShortItemSerializer(serializers.ModelSerializer):
             data['stock_quantity'] = 0
         return data
 
+
+GstItem = [
+    {"label": "Non-Taxable", "value": "Non-Taxable", "group": "non_tax_group"},
+    {"label": "Out of Scope", "value": "Out of Scope", "group": "non_tax_group"},
+    {"label": "Non-GST Supply", "value": "Non-GST Supply", "group": "non_tax_group"},
+    {"label": "GST0 [0%]", "value": "0", "group": "tax_group"},
+    {"label": "GST5 [5%]", "value": "5", "group": "tax_group"},
+    {"label": "GST12 [12%]", "value": "12", "group": "tax_group"},
+    {"label": "GST18 [18%]", "value": "18", "group": "tax_group"},
+    {"label": "GST28 [28%]", "value": "28", "group": "tax_group"},
+]
+
+
+
 class ShortItemAllSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
-        fields = ['sales_account','purchase_account','sale_price','track_inventory']
+        fields = ['sales_account','purchase_account','sale_price','track_inventory','cost_price']
 
     def to_representation(self, instance):
         # Customize the representation of the serialized data
         representation = super().to_representation(instance)
         representation['label'] = instance.name
         representation['value'] = instance.item_id
+        intra_rate = instance.intra_rate
+        tax_rate= None
+        tax_type = None
+        tax_name = intra_rate
+        if intra_rate:
+            filtered_items = list(filter(lambda x:x['label'] == tax_name,GstItem))
+            print(filtered_items)
+            if filtered_items:
+                print(filtered_items)
+                item = filtered_items[0]
+                tax_rate = item['value']
+                tax_type = item['group']
+        representation['tax_name'] = tax_name
+        representation['tax_rate'] = tax_rate
+        representation['tax_type'] = tax_type
 
         return representation
 # serializer for get item short by company id with needed fields (v)

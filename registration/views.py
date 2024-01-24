@@ -168,6 +168,7 @@ class UserViewset(viewsets.ModelViewSet):
                 create_user.save()
                 token,created  = Token.objects.get_or_create(user=create_user)
                 url = f"https://0km91i3366.execute-api.ap-south-1.amazonaws.com/user-creation/"
+                # url = f"http://127.0.0.1:8001/user-creation/"
                 headers = {
                     'Authorization': f'Token {token.key}'
                 }

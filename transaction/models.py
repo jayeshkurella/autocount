@@ -122,12 +122,78 @@ class ChargeTransaction(BaseDateid):
         else:
             return "Bill"
 
+@receiver(post_save,sender=MasterTransaction)
+def account_update(sender, instance,created,*args,**kwargs):
+    if created:
+        if instance.L1detailstbl_name == "ManualJournal":
+            account_from = COA.objects.get(coa_id=instance.from_account)
+
+            credit = instance.credit
+            debit = instance.debit
+            if debit and account_from.account_type in ["Assets","Expenses"]:
+                account_from.Balance += round(float(instance.debit), 2)
+            elif credit and account_from.account_type not in ["Assets","Expenses"]:
+                account_from.Balance += round(float(instance.credit), 2)
+            elif debit and account_from.account_type not in ["Assets","Expenses"]:
+                account_from.Balance -= round(float(instance.credit), 2)
+            else:
+                account_from.Balance -= round(float(instance.credit), 2)
+            account_from.save()
+        elif instance.L1detailstbl_name == "OpeningBalance":
+            account_from = None
+            account_to = None
+            try:
+                account_from = COA.objects.get(coa_id=instance.from_account) #credit
+            except:
+                pass
+            try:
+                account_to = COA.objects.get(coa_id=instance.to_account) #debit
+            except:
+                pass
+            if account_to and account_to.account_type in ["Assets","Expenses"]:
+                account_to.OpenBalance = round(float(instance.debit), 2)
+            elif account_to and account_to.account_type not in ["Assets","Expenses"]:
+                account_to.OpenBalance = round(float(instance.debit), 2) * -1
+            elif  account_from and account_from.account_type not in ["Assets","Expenses"]:
+                account_from.OpenBalance = round(float(instance.credit), 2)
+            elif  account_from and account_from.account_type in ["Assets","Expenses"]:
+                account_from.OpenBalance = round(float(instance.credit), 2) * -1
+            if account_to:
+                account_to.save()
+            else:
+                account_from.save()
+
+        else:
+            try:
+
+                account_from = COA.objects.get(coa_id=instance.from_account)
+                account_to =  COA.objects.get(coa_id=instance.to_account)
+
+                if account_from.account_type in ["Assets","Expenses"]:
+                    account_from.Balance -= round(float(instance.debit), 2)
+
+                else:
+                    account_from.Balance += round(float(instance.credit), 2)
+                account_from.save()
+
+                if account_to.account_type in ["Assets","Expenses"]:
+                    account_to.Balance += round(float(instance.debit),2)
+
+                else:
+                    account_to.Balance -= round(float(instance.credit), 2)
+                account_to.save()
+
+            except Exception as e:
+                print(">>>>>>>>>>>>>>*")
+                print(e)
 
 
 @receiver(post_save,sender=MasterTransaction)
 def reduce_from_account(sender, instance,created,*args,**kwargs):
     if created:
         if instance.from_acc_type in ["Assets","Income","Expenses"]:
+
+
             Ledger.objects.create(
                 account=instance.from_account,
                 acc_type=instance.from_acc_type,

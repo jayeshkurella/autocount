@@ -15,48 +15,16 @@ from rest_framework import permissions
 from django.db import connection
 from django.http import JsonResponse
 from salescustomer.models.Paymentmode_model import PaymentMode
-
-#region
-# Api waise Permision  of class use
-#region
-# class DjangoObjectPermissions(DjangoModelPermissions):
-#     def has_object_permission(self, request, view, obj):
-#         # authentication checks have already executed via has_permission
-#         queryset = self._queryset(view)
-#         model_cls = queryset.model
-#         user = request.user
-
-#         perms = self.get_required_object_permissions(request.method, model_cls)
-
-#         if not user.has_perms(perms, obj):
-#             # If the user does not have permissions we need to determine if
-#             # they have read permissions to see 403, or not, and simply see
-#             # a 404 response.
-
-#             if request.method in SAFE_METHODS:
-#                 print("@@@@@@@@",request)
-#                 # Read permissions already checked and failed, no need
-#                 # to make another lookup.
-#                 raise 
-
-#             read_perms = self.get_required_object_permissions('GET', model_cls)
-#             if not user.has_perms(read_perms, obj):
-#                 raise 
-
-#             # Has read permissions.
-#             return False
-
-#         return True
-
-#endregion
-
-
-
-
-
-#Pagination Setup page 
-#Set the page size
-
+from item.models.item_model import Item
+from salescustomer.models.Salescustomer_model import SalesCustomer
+from purchase.models.Vendor_model import Vendor
+from salescustomer.models.Tcs_model import TCS
+from purchase.models.Tds_model import TDS
+from salescustomer.models.Employee_model import Employee
+from transaction.models import Charges
+from registration.models import Subscribe
+from salescustomer.models.Paymentterms_model import PaymentTerms
+from django.db import connections
 
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 1
@@ -64,58 +32,15 @@ class StandardResultsSetPagination(PageNumberPagination):
     max_page_size = 1000
 
 
-# This  section Is company Creation 
-#company Creation time to table Values Are inserted Company and Coa 
-#Featching the BaseCOA to BasCoa Tables and Company will be created to add the Companyid
-#in COA Table Menas Multiple Company Created and Sapreate COA
-# class companyViewSet(viewsets.ModelViewSet):
-#     queryset = Company.objects.all()
-#     serializer_class = CompanySerializer
-#     pagination_class = StandardResultsSetPagination
-#     #authentication_classes=[TokenAuthentication]
-#    # permission_classes=[IsAuthenticated]
-    
-#     def create(self, request, *args, **kwargs):
-        
-#         # company Data Serialize
-#         is_copied_coa = request.data["is_copied_coa"]
-#         serialzier = CompanySerializer(data=request.data)
-#         if serialzier.is_valid():
-#             company = serialzier.save()
-#             #self.Default_coa(company.company_id)
-#             # Featch the base Coa Data and Store COA table
-#             Base_COAS=BaseCOA.objects.all()
-#             for basecoa in Base_COAS:
-#                 COA.objects.create(
-#                     account_head=basecoa.account_head,
-#                     account_subhead=basecoa.account_subhead,
-#                     account_name=basecoa.account_name,
-#                     account_type=basecoa.account_type,
-#                     isdefault=True,
-#                     company_id_id=str(company.company_id)
-#                 )
-#             #return Response(serialzier.data)
-#             if is_copied_coa==True: 
-#                 print("///////////////////////////////",is_copied_coa)
-#                 with connection.cursor() as cursor:
-#                     cursor.execute('''SELECT *
-#                                     FROM coa
-#                                     WHERE isdefault = false;''')
-                    
-#                     rows = cursor.fetchall()
-#                     for row in rows:
-#                         print(row)
-#             return Response(serialzier.data)
-#         else:
-#             return Response(serialzier.errors, status=400)
 
-from registration.models import Subscribe
 class companyViewSet(viewsets.ModelViewSet):
     queryset = Company.objects.all()
     serializer_class = CompanySerializer
     pagination_class = StandardResultsSetPagination
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+
+
     
     def create(self, request, *args, **kwargs):
         # if Company.objects.filter(user=request.user).count() > 0:
@@ -165,6 +90,59 @@ class companyViewSet(viewsets.ModelViewSet):
             print(is_copied_coa)
             if is_copied_coa == "true":  # No need for comparison with True
                 rows = COA.objects.filter(company_id=company_id,isdefault=False)
+                items = Item.objects.filter(company_id=company_id)
+                customers = SalesCustomer.objects.filter(company_id=company_id)
+                vendors = Vendor.objects.filter(company_id=company_id)
+                terms = PaymentTerms.objects.filter(company_id=company_id)
+                tds = TDS.objects.filter(company_id=company_id)
+                tcs = TCS.objects.filter(company_id=company_id)
+                charges = Charges.objects.filter(company_id=company_id)
+                employees = Employee.objects.filter(company_id=company_id)
+
+                for item in items:
+                    item.item_id = None
+                    item.company_id = company
+                    item.save()
+                for customer in customers:
+                    customer.customer_id = None
+                    customer.company_id = company
+                    customer.save()
+                for vendor in vendors:
+                    vendor.vendor_id = None
+                    vendor.company_id = company
+                    vendor.save()
+                for term in terms:
+                    term.payment_id = None
+                    term.company_id = company
+                    term.save()
+                for td in tds:
+                    td.tds_id = None
+                    td.company_id = company
+                    td.save()
+                for tc in tcs:
+                    tc.tcs_id = None
+                    tc.company_id = company
+                    tc.save()
+                for charge in charges:
+                    charge.chg_id = None
+                    charge.company_id = company
+                    charge.save()
+                for employee in employees:
+                    employee.emp_id = None
+                    employee.company_id = company
+                    employee.save()
+                try:
+
+                    with connections['ocr'].cursor() as cursor:
+
+                        new_company_id = company.company_id
+                        cursor.execute(
+                            f"INSERT INTO classifier_headersparams (name,user_id,company_id,form_params,params,img_ext_id) (SELECT t.name,t.user_id,'{new_company_id}',t.form_params,t.params,t.img_ext_id FROM classifier_headersparams t WHERE  t. company_id='{company_id}')")
+                        print("Inserted")
+                except Exception as e:
+                    print(e)
+
+
                 print(rows)
                 for row in rows:
 

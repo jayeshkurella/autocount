@@ -178,7 +178,9 @@ class Subscribe(models.Model):
         ordering = ['-created_date']
 
     def __str__(self):
-        return f"{self.plan.name} valid till {self.end_date}"
+        if self.user_id:
+            return f"{self.user_id.username} {self.plan.name} valid till {self.end_date}"
+        return "no user"
 
     def check_service_valid(self,service):
         pass

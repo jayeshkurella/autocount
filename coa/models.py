@@ -53,7 +53,7 @@ class COA(BaseDateid):
     class Meta:
         db_table = "coa"
         verbose_name_plural = 'Chart Of Account'
-        ordering = ['-created_date']
+        ordering = ['-modified_date']
 
     def __str__(self):
         if self.account_name:
@@ -112,9 +112,10 @@ class OpeningBalance(BaseDateid):
 
     class Meta:
         verbose_name_plural = 'Opening Balance'
+        ordering =["-created_date"]
 
     def __str__(self):
-        return str(self.available_balance)
+        return str(self.coa_id.account_name)
 
 
 
@@ -132,6 +133,11 @@ class BaseCOA(BaseDateid):
             return self.account_name
         return self.account_subhead
 
+#
+# @receiver(post_save,sender=COA)
+# def total_balance_update(sender, instance,created,*args,**kwargs):
+#     instance.TotalBalance = instance.OpenBalance + instance.Balance
+#     instance.save()
 
 @receiver(post_save, sender=BaseCOA)
 def base_coa_post_save(sender, instance, **kwargs):
