@@ -187,13 +187,14 @@ USE_TZ = True
 
 
 REST_FRAMEWORK ={'DEFAULT_SCHEMA_CLASS':'rest_framework.schemas.coreapi.AutoSchema'}
-CORS_ORIGIN_ALLOW_ALL = True
-# CORS_ALLOWED_ORIGINS = [
-#     "https://app.autocounts.com",
-#     "http://localhost:3000",
-#     "http://*"
-#     # Add more allowed origins as needed
-# ]
+# CORS_ORIGIN_ALLOW_ALL = True
+CORS_ALLOWED_ORIGINS = [
+    "https://app.autocounts.com",
+    "https://www.autocounts.com",
+    "http://localhost:3000",
+
+    # Add more allowed origins as needed
+]
 # MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # MEDIA_URL = '/media/'
 
