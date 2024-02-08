@@ -31,11 +31,11 @@ import json
 from transaction.serializers import MasterTransactionSerializer
 from transaction.models import MasterTransaction
 from salescustomer.models.Salescustomer_model import SalesCustomer
-from salescustomer.serializers.Salescustomer_serializers import WholeCustomerSerializer,NewSalesCustomerSerializer, SalesCustomerSerializer,PaginationcustomershortbycompanySerializer
+from salescustomer.serializers.Salescustomer_serializers import WholeCustomerSerializer,NewSalesCustomerSerializer, SalesCustomerSerializer,PaginationcustomershortbycompanySerializer,SalesCustomerSerializerUpdate
 from salescustomer.serializers.Salescustomer_serializers import ShortCustomerSerializer,customernameSerializer,customershortbycompanySerializer,JoinCustomerSerializer
 from salescustomer.serializers.Salescustomer_serializers import PRCustomerSerializer,CustomerPaymentRefundSerializer,GETCreditNoteCustomerSerializer,CNStatusCustomerSerializer
 from rest_framework.parsers import MultiPartParser,JSONParser
-
+from django.db import transaction
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
@@ -55,6 +55,7 @@ class customerViewSet(viewsets.ModelViewSet):
     serializer_class = SalesCustomerSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         print("/////",request.data)
         customer_data_converte = request.data['data']
@@ -295,21 +296,19 @@ class CustomerUpdtViewset(viewsets.ModelViewSet):
     permission_classes=[IsAuthenticated]
 
     def update(self, request, pk, *args, **kwargs):
-        customer_data=request.data     
+        customer_data=request.data
 
-        try:
-            cust= SalesCustomer.objects.get(customer_id=pk)
-        except SalesCustomer.DoesNotExist:
-            pass
+        cust = SalesCustomer.objects.get(customer_id=pk)
 
-        cust_serializers = SalesCustomerSerializer(cust, data=customer_data)
+        cust_serializers = SalesCustomerSerializerUpdate(cust, data=customer_data)
 
         if cust_serializers.is_valid():
-                cust_serializers.save()
-                msg="Details Updated Successfully" 
-                return Response(cust_serializers.data)          
+            cust_serializers.save()
+            msg="Details Updated Successfully"
+            return Response(cust_serializers.data)
         else:
-                return Response(cust_serializers.errors, status=400)     
+            print(cust_serializers.errors)
+            return Response(cust_serializers.errors, status=400)
 
 
 
@@ -354,7 +353,8 @@ class newcustomerViewSet(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     parser_classes = [MultiPartParser,JSONParser]
     permission_classes=[IsAuthenticated]
-    
+
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         print("/////",request.data)
         try:

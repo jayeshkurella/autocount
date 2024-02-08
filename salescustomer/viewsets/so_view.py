@@ -35,11 +35,13 @@ from salescustomer.models.Estimate_model import Estimate
 from coa.models import COA
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
 #Sales Order Creation Section
+from django.db import transaction
 class salesorderitemsViewSet(viewsets.ModelViewSet):
     queryset = SoItem.objects.all()
     serializer_class = SoItemSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         so_data_converte = request.data['data']
         print("#################################################")
@@ -378,8 +380,6 @@ class SoItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixin
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
-            return_data['attach_file'] = 'salescustomer/salesorderfile_download/{}/'.format(
-                pk)
             return Response({
                 'data': return_data
             })
@@ -416,16 +416,16 @@ class SalesOrderUpdateViewSet(viewsets.ModelViewSet):
     serializer_class =  SalesOrderSerializerUpdate
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
-        #dxfxfddfc
-        so_data=request.data
+        so_file_data = None
+        try:
+            so_data = request.data['data']
+            so_data = json.loads(so_data)
+            so_file_data = request.FILES.get('attach_file')
+        except:
+            so_data=request.data
         so= SO.objects.get(so_id=pk)
-        comp_id = Company.objects.get(company_id=so_data["company_id"])
-        cust_id = SalesCustomer.objects.get(
-            customer_id=so_data["customer_id"])
-        
-       
-        # Invoice Item Looping
         so_item_list=[]
         for so_item_data in so_data['so_items']:
             so_item_list.append(so_item_data['item_id'])
@@ -489,9 +489,10 @@ class SalesOrderUpdateViewSet(viewsets.ModelViewSet):
 
         if serializer.is_valid():
             so_id=serializer.save()
-            
-            # return Response({"data":serializer.data})
+            if so_file_data:
+                so.attach_file = so_file_data
         else:
+
             return Response(serializer.errors, status=400)
            
         return Response(serializer.data)       

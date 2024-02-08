@@ -29,6 +29,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 
 from rest_framework.parsers import MultiPartParser
+from django.db import transaction
 #Expense File Downloaded Section
 class ExpenseFileDownloadListAPIView(generics.ListAPIView):
     
@@ -81,8 +82,6 @@ class expenserecordList(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
-            return_data['attach_file'] = 'purchase/expensefile_download/{}/'.format(
-                pk)
             return Response({
                 'data': return_data
             })
@@ -106,13 +105,13 @@ def ershortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": ExpenseRecord.objects.count()
+        "count": ExpenseRecord.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = ExpenseRecord.objects.filter(company_id=company)[offset:offset + limit]
+
+        items = ExpenseRecord.objects.filter(company_id=comp_id)[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -129,6 +128,8 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
     parser_classes = [MultiPartParser]
+
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
        
         er_data_converte = request.data['data']
@@ -146,11 +147,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
         if cust_id is not None:
             cust_id = SalesCustomer.objects.get(customer_id=cust_id)
 
-        selected_tax_name = er_data['selected_tax_name']
-        if selected_tax_name is not None:
-            tax_percentage = selected_tax_name['tax_percentage']
-        else:
-            tax_percentage = None
+
 
         comp_id = Company.objects.get(company_id=er_data["company_id"])
         # Expense Record fields
@@ -177,7 +174,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
             tax_rate=er_data['tax_rate'],
             tax_type=er_data['tax_type'],
             tax_name=er_data['tax_name'],
-            tax_percentage=tax_percentage,
+            tax_percentage=er_data['tax_rate'],
             cgst_amount=er_data['cgst_amount'],
             sgst_amount=er_data['sgst_amount'],
             igst_amount=er_data['igst_amount'],
@@ -191,10 +188,10 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
         # 0% taxtion
         Zero_tax=er_data
         GST_TAX=None
-        GST_TAX=Zero_tax['selected_tax_name']
+        GST_TAX=Zero_tax['tax_name']
         if GST_TAX is not None:
             
-            GST_TAX=Zero_tax['selected_tax_name']['tax_name']
+            GST_TAX=Zero_tax['tax_name']
         else:
             pass
         IGST_TAX=GST_TAX
@@ -251,6 +248,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
             vendor_id=vn_id)
             expmast.save()
 
+        print(er_data["expense_total"])
         #Expense main transaction Section Menas item Section
         FROM_COA = COA.objects.get(coa_id=er_data["paid_through"])
         TO_COA = COA.objects.get(coa_id=er_data["coa_id"])
@@ -265,13 +263,13 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
         journal_module_type='Expense Account Selection',
         trans_date=er_data["expense_date"],
         trans_status='Expense',
-        debit=er_data["expense_total"], # From amount=expense_total is replaced by varsha 01/09/2023
+        debit=er_data["amount"], #
         to_account=TO_COA.coa_id,
         to_acc_type=TO_COA.account_type,
         to_acc_head=TO_COA.account_head,
         to_acc_subhead=TO_COA.account_subhead,
         to_acc_name=TO_COA.account_name,
-        credit=er_data["expense_total"],
+        credit=er_data["amount"],
         from_account=FROM_COA.coa_id,
         from_acc_type=FROM_COA.account_type,
         from_acc_head=FROM_COA.account_head,
@@ -416,18 +414,7 @@ class ExpenseBankModelViewSets(viewsets.ModelViewSet):
         expense_total=expbank_data["expense_total"],
         attach_file=expbank_file_data)
         expensebank_id.save()
-        if expbank_file_data is not None:
-            file_ext = os.path.splitext(expbank_file_data.name)[1]
-            new_file_path = f'media/Exp_{expensebank_id.er_id}{file_ext}' 
-            with open(new_file_path, 'wb+') as destination:
-                for chunk in expbank_file_data.chunks():
-                    destination.write(chunk)
-            pth = os.path.join(Path(__file__).parent.parent, new_file_path)
-            print('file is here',pth)
-            expensebank_id.attach_file=pth
-            expensebank_id.save()
 
-        print("ExpenseBank",expensebank_id,type(expensebank_id))
 
 
         
@@ -481,23 +468,135 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
-        exps_data = request.data
+        file_data = None
+        try:
+            exps_data = request.data['data']
+            exps_data = json.loads(exps_data)
+            file_data = request.FILES.get('attach_file')
+        except:
+            exps_data = request.data
 
         exp_id = ExpenseRecord.objects.get(er_id=pk)
-       # cust_id = SalesCustomer.objects.get(customer_id=exps_data["customer_id"])
-        vn_id=Vendor.objects.get(vendor_id=exps_data["vendor_id"])
+
 
         serializer = UpdTExpenseRecordSerializer(exp_id, data=exps_data)
-
+        MasterTransaction.objects.filter(L1detail_id=pk).delete()
         if serializer.is_valid():
             serializer.save()
-            msg="Details Updated Successfully"
-            return Response({"message":msg,"data":serializer.data,"status":200})
+            if file_data:
+                exp_id.attach_file = file_data
+                exp_id.save()
+            # msg="Details Updated Successfully"
+            # return Response({"message":msg,"data":serializer.data,"status":200})
         else:
-                return Response(serializer.errors, status=400)
-            
-            
+            return Response(serializer.errors, status=400)
+
+        er_data = exps_data
+        vn_id = er_data["vendor_id"]
+        if vn_id is not None:
+            vn_id = Vendor.objects.get(vendor_id=vn_id)
+
+        cust_id = er_data["customer_id"]
+        if cust_id is not None:
+            cust_id = SalesCustomer.objects.get(customer_id=cust_id)
+        Zero_tax = er_data
+        GST_TAX = None
+        GST_TAX = Zero_tax['tax_name']
+        if GST_TAX is not None:
+
+            GST_TAX = Zero_tax['tax_name']
+        else:
+            pass
+        IGST_TAX = GST_TAX
+        if GST_TAX == 'GST0 [0%]':
+            Both_Tax = GST_TAX
+
+        else:
+            Both_Tax = None
+
+        if IGST_TAX == 'IGST0 [0%]':
+            IGST_0 = IGST_TAX
+        else:
+            IGST_0 = None
+        print('GOD', GST_TAX)
+
+        # Exp tax Section
+        FROM_COA = COA.objects.get(coa_id=er_data["paid_through"])
+        transaction_list = []  # This Empty List added the append
+        if float(er_data['sgst_amount']) > 0 or Both_Tax:
+            transaction_list.append(["Input CGST", "sgst_amount"], )
+        if float(er_data['cgst_amount']) > 0 or Both_Tax:
+            transaction_list.append(["Input SGST", "cgst_amount"])
+        if float(er_data['igst_amount']) > 0 or IGST_0:
+            transaction_list.append(["Input IGST", "igst_amount"], )
+
+        for transaction in transaction_list:
+            TO_COA = COA.objects.get(company_id=exp_id.company_id, account_name=transaction[0])
+            # transaction list of index is 0
+            expmast = MasterTransaction.objects.create(
+                L1detail_id=pk,
+                L1detailstbl_name='Expense Record',
+                main_module='Purchase',
+                module='Expense Record',
+                sub_module='Expense Record',
+                transc_deatils='Expanese Transaction',
+                banking_module_type='Expense',
+                journal_module_type='Expense Account Selection',
+                trans_date=er_data["expense_date"],
+                trans_status='Expense',
+                debit=er_data[transaction[1]],
+                to_account=TO_COA.coa_id,
+                to_acc_type=TO_COA.account_type,
+                to_acc_head=TO_COA.account_head,
+                to_acc_subhead=TO_COA.account_subhead,
+                to_acc_name=TO_COA.account_name,
+                credit=er_data[transaction[1]],
+                from_account=FROM_COA.coa_id,
+                from_acc_type=FROM_COA.account_type,
+                from_acc_head=FROM_COA.account_head,
+                from_acc_subhead=FROM_COA.account_subhead,
+                from_acc_name=FROM_COA.account_name,
+                customer_id=cust_id,
+                company_id=exp_id.company_id,
+                vendor_id=vn_id)
+            expmast.save()
+
+        print(er_data["expense_total"])
+        # Expense main transaction Section Menas item Section
+        FROM_COA = COA.objects.get(coa_id=er_data["paid_through"])
+        TO_COA = COA.objects.get(coa_id=er_data["coa_id"])
+        expmast = MasterTransaction.objects.create(
+            L1detail_id=pk,
+            L1detailstbl_name='Expense Record',
+            main_module='Purchase',
+            module='Expense Record',
+            sub_module='Expense Record',
+            transc_deatils='Expanese Transaction',
+            banking_module_type='Expense',
+            journal_module_type='Expense Account Selection',
+            trans_date=er_data["expense_date"],
+            trans_status='Expense',
+            debit=er_data["expense_total"],  #
+            to_account=TO_COA.coa_id,
+            to_acc_type=TO_COA.account_type,
+            to_acc_head=TO_COA.account_head,
+            to_acc_subhead=TO_COA.account_subhead,
+            to_acc_name=TO_COA.account_name,
+            credit=er_data["expense_total"],
+            from_account=FROM_COA.coa_id,
+            from_acc_type=FROM_COA.account_type,
+            from_acc_head=FROM_COA.account_head,
+            from_acc_subhead=FROM_COA.account_subhead,
+            from_acc_name=FROM_COA.account_name,
+            customer_id=cust_id,
+            company_id=exp_id.company_id,
+            vendor_id=vn_id)
+        expmast.save()
+        serializer = ExpenseRecordSerializer(serializer)  # browser
+        return Response(serializer.data)
+
 # Get search details by expense_serial
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])

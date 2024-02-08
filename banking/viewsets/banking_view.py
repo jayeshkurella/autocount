@@ -10,6 +10,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes, renderer_classes
 from rest_framework.renderers import JSONRenderer
+from django.db import transaction
 #region
 class getallbanks(generics.ListAPIView):
     queryset = Banking.objects.all()
@@ -26,6 +27,7 @@ class BankingViewsets(viewsets.ModelViewSet):
     serializer_class = BankingSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         bank_data = request.data
         #Branch ID request Are Null

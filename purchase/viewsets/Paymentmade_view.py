@@ -19,7 +19,7 @@ from rest_framework.response import Response
 from rest_framework import viewsets, generics, mixins
 from rest_framework.decorators import api_view
 from purchase.models.Paymentmade_model import PaymentMade
-from purchase.serializers .Paymentmade_serializers import PaymentmadeSerializer
+from purchase.serializers .Paymentmade_serializers import PaymentmadeSerializerPost
 from company.models import Company,Company_Year
 from purchase.models.Vendor_model import Vendor
 from coa .models import COA
@@ -31,6 +31,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from purchase.models.Multiple_bill_model import Multiple_Bill_Details
+from django.db import transaction
 from purchase.serializers.Multiple_bill_serializers import Multiple_bill_Serializer
 class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
     queryset = PaymentMade.objects.all()  # get the Paymentmade Model Data
@@ -38,6 +39,7 @@ class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
     # payment made field
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         paymentmade_data = request.data
         print('paymentmade_data', paymentmade_data)
@@ -52,15 +54,17 @@ class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
         print('@@@',paymentmade_data)
 
         # Payment made field
-        pm_serializer = PaymentmadeSerializer(data=paymentmade_data)
+        pm_serializer = PaymentmadeSerializerPost(data=paymentmade_data)
         if pm_serializer.is_valid():
             print(pm_serializer.validated_data)
-            company_id=company_id.company_id
+
             payment_id = pm_serializer.save()
+
             payment_id.save()
         else:
-            return Response(pm_serializer.errors)
-
+            print(pm_serializer.errors)
+            return Response(pm_serializer.errors,status=400)
+        print(pm_serializer.data)
         # all the debit entries for payment made as per associated chart of accounts should be added into payment transaction
         # here account_payable is the the account that already created in chart of account table.
         #account_payable = COA.objects.get(coa_id='4d6c3ad4-459b-4b7e-9196-394637098b3a')
@@ -78,11 +82,7 @@ class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
        
 # endregion
 # region Master Transaction Section
-        company_year_id=paymentmade_data.get("company_year_id")
-        if company_year_id is not None:
-            company_year_id=Company_Year.objects.get(company_year_id=company_year_id)
-        company_id = Company.objects.get(
-            company_id=paymentmade_data["company_id"])
+
         From_Bank = COA.objects.get(coa_id=paymentmade_data["paid_through"])
         pmmast = MasterTransaction.objects.create(
             L1detail_id=payment_id.pm_id,
@@ -122,13 +122,13 @@ class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
         print("amount_payable", amount_payable, type(amount_payable))
 
         # If payment is full then payment status will change unpaid to paid in Bill
-        balance_amount = paymentmade_data["balance_amount"]
+        balance_amount = float(paymentmade_data["balance_amount"])
         # if bill_amount == balance_amount:
-
+        print(paymentmade_data['bill_id'])
         bill_id = Bill.objects.get(
-            bill_id=paymentmade_data["unpaindBill"]["bill_id"])
-        bill_id.amount_due = paymentmade_data["balance_amount"]
-        if balance_amount == 0:
+            bill_id=paymentmade_data["bill_id"])
+        bill_id.amount_due = balance_amount
+        if balance_amount <= 0:
             bill_id.payment_status = 'paid'
         bill_id.save()
 
@@ -200,12 +200,6 @@ def getpaymentmadeshortbycompanyid(request, comp_id):
     return Response(response)
     
     
-    
-    company = Company.objects.get(company_id=comp_id)
-    # here if we use wrong object(company) then it will shows null values for all fields
-    paymentmade = PaymentMade.objects.filter(company_id=company)
-    serializer = paymentmadeshortbycompanySerializer(paymentmade, many=True)
-    return Response(serializer.data)
 
 # get bill by vendor id(Response for this api is its return all bill as per respective  vendor)
 
@@ -238,14 +232,16 @@ def download_pm(request, file_name):
 
 
 #Update the Payment Made Data
-
-class UpdtPaymentMadeViewset(viewsets.ModelViewSet):
-    queryset = PaymentMade.objects.all()
-    serializer_class=UpdtPaymentmadeSerializer
+from rest_framework.views import APIView
+from django.db.models import Q
+class UpdtPaymentMadeViewset(APIView):
+    # queryset = PaymentMade.objects.all()
+    # serializer_class=UpdtPaymentmadeSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
-    def update(self, request, pk, *args, **kwargs):
+    @transaction.atomic
+    def put(self, request, pk, *args, **kwargs):
         pm_data = request.data
 
         pm = PaymentMade.objects.get(pm_id=pk)
@@ -259,11 +255,23 @@ class UpdtPaymentMadeViewset(viewsets.ModelViewSet):
         else:
             return Response(serializer.errors, status=400)
 
-        account_list=MasterTransaction.objects.get(L1detail_id=pm.pm_id)
+        account_list=MasterTransaction.objects.get(Q(L1detail_id=pm.pm_id) & ~Q(to_acc_name='Bank Fees and Charges'))
+        account_list.updateBalance(pm_data['amount_payable'], pm_data['amount_payable'])
         account_list.credit=float(pm_data['amount_payable'])
         account_list.debit=float(pm_data['amount_payable'])
+
         account_list.save()
 
+        bill_id = Bill.objects.get(
+            bill_id=pm_data["bill_id"])
+        balance_amount = float(pm_data["balance_amount"])
+        bill_id.amount_due = balance_amount
+        print(balance_amount)
+        if balance_amount <= 0:
+            bill_id.payment_status = 'paid'
+        else:
+            bill_id.payment_status = 'unpaid'
+        bill_id.save()
         return Response(serializer.data)
     
     

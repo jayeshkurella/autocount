@@ -19,7 +19,7 @@ from purchase.serializers .Vendor_contact_serializers import VendorContactSerial
 from purchase.serializers .Vendor_serializers import  VendorSerializer,allcontactofvendorSerializer,vendornameSerializer,BillbyVendorSerializer,vendorshortbycompanySerializer,VendorExAmountSerializer,VendorpaymenttrefSerializer
 from company.models import Company
 from purchase.models.Vendor_contact_model import VendorContact
-from purchase.serializers.Vendor_serializers import WholeVendorSerializer, VendorDebitNoteRefSerializer,ForPaginationvendorshortbycompanySerializer
+from purchase.serializers.Vendor_serializers import WholeVendorSerializer, VendorDebitNoteRefSerializer,ForPaginationvendorshortbycompanySerializer,VendorSerializerUpdate
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
@@ -29,7 +29,7 @@ from transaction.models import MasterTransaction
 import pandas as pd
 import json
 from transaction.serializers import MasterTransactionSerializer          
-
+from django.db import transaction
 #company returns All vendor data
 class companyViewset(viewsets.ModelViewSet):
     queryset = Vendor.objects.all()
@@ -54,6 +54,7 @@ class vendorViewset(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
 
         vendor_data_convert = request.data['data']
@@ -399,7 +400,7 @@ class VendorUpdtViewset(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
-
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
         vendor_data=request.data
         print(" REQUEST DATA",vendor_data)
@@ -410,7 +411,7 @@ class VendorUpdtViewset(viewsets.ModelViewSet):
         except Vendor.DoesNotExist:
             pass
 
-        vn_serializers = VendorSerializer(vendor, data=vendor_data)
+        vn_serializers = VendorSerializerUpdate(vendor, data=vendor_data)
 
         if vn_serializers.is_valid():
                 vn_serializers.save()

@@ -4,28 +4,37 @@ from re import S
 from rest_framework import serializers
 from salescustomer.models import *
 from purchase.models import *
-
+from .models import *
 from transaction .models import MasterTransaction
 
-#####################################################################
-# # Testing mode
-# # customer serializer to return customer name
-# class CustomerSerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = SalesCustomer
-#         fields = ['customer_id', 'customer_name']        
+class DashboardSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Dashboard
+        fields ='__all__'
 
-# #getcreditnoteshort      
-# class creditnoteshortbycompanyserializer(serializers.ModelSerializer):
-#     customer_data= CustomerSerializer(many=True)
-#     class Meta:
-#         model = CreditNote
-#         #fields = ['cn_id','customer_data', 'cn_status', 'cn_date', 'customer_note', 'total', 'balance_amount','company_id','branch_id']
-#         #depth=1
-#         fields=['cn_id', 'customer_data']
-#########################################################################
+    def to_representation(self,instance):
+        ret = super().to_representation(instance)
+        ret = {'month':[],'profit_loss':[],'sales':[],
+               'purchase':[],'pr':[],'pm':[]}
+        for i in range(1,13):
+            if i == instance.month:
+                ret['month'].append(i)
+                ret['profit_loss'].append(instance.profit_loss)
+                ret['sales'].append(instance.sales)
+                ret['purchase'].append(instance.purchase)
+                ret['pr'].append(instance.pr)
+                ret['pm'].append(instance.pm)
+            else:
+                ret['month'].append(i)
+                ret['profit_loss'].append(0)
+                ret['sales'].append(0)
+                ret['purchase'].append(0)
+                ret['pr'].append(0)
+                ret['pm'].append(0)
+        return ret
 
-#getcreditnoteshort      
+
+
 class creditnoteshortbycompanyserializer(serializers.ModelSerializer):    
     class Meta:
         model = CreditNote
@@ -159,6 +168,8 @@ class MasterJournalSerializer(serializers.ModelSerializer):
         model=MasterTransaction
         fields='__all__'
         depth=1
+
+
         
         
         

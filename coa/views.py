@@ -19,8 +19,8 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
-# Create your views here.
-# COA
+from django.db import transaction
+
 
 # this Class Used the Featching the all records in coa Table
 class coaViewSet(viewsets.ModelViewSet):
@@ -355,12 +355,13 @@ def getJRNLTransbyCOAID(self,from_to_id):
 # Post Code For Opening Balance
 
 class Opening_BalanceViewSet(viewsets.ViewSet):
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         
         transactions = request.data['ob_data']
         company_id = request.data['company_id']
         # Remove Opening Balance Adjus as its beign caluclated here
+
         MasterTransaction.objects.filter(L1detailstbl_name='OpeningBalance',company_id=company_id).delete()
         OpeningBalance.objects.filter(company_id=company_id).delete()
 

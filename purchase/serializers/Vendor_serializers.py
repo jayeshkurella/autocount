@@ -18,6 +18,12 @@ class VendorSerializer(serializers.ModelSerializer):
         model = Vendor
         fields = '__all__'
 
+class VendorSerializerUpdate(serializers.ModelSerializer):
+    class Meta:
+        model = Vendor
+        exclude = ['bill_template']
+
+
 class WholeVendorSerializer(serializers.ModelSerializer):
     class Meta:
         model = Vendor

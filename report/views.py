@@ -348,7 +348,7 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
         # print("**************TRANSACTION IS*************",transactions)
         # gruop=transactions.aggregate(Sum('debit'),Sum('credit'))
         # print('""""""""""""""""""""',gruop)
-        print(transactions)
+        print(transactions.filter(from_acc_name="Input IGST"))
         if not transactions:
             return Response(status=status.HTTP_400_BAD_REQUEST)
         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
@@ -559,12 +559,14 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
 
         transactions = MasterTransaction.objects.filter(
             trans_date__range=(from_date, to_date), company_id=comp_id)
-
+        print(transactions)
         # gruop=transactions.aggregate(Sum('debit'),Sum('credit'))
         # print('""""""""""""""""""""',gruop)
         df = pd.DataFrame(transactions.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
                           'from_acc_type', 'from_acc_subhead','from_acc_head','from_acc_name','debit', 'credit'))
         print(df)
+        if df.empty:
+            return Response({"message":"No Transaction availabels"},status=400)
         df['amount'] = df['credit'] - df['debit']
         amount_total= df['amount'].sum()
         json_res = df.to_json(orient='columns')
@@ -581,7 +583,7 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
         df_accounts = pd.concat([from_acc, to_acc])
         df_accounts.fillna(0, inplace=True)
         # print(df_accounts)
-
+        print(df_accounts)
         # jsonRes = (df_accounts.to_json(orient='records'))
 
 
@@ -1159,8 +1161,44 @@ def getBankBookReportLbydate(self,comp_id,from_date,to_date):
         return HttpResponse((json.dumps(all_response, cls=DjangoJSONEncoder))) 
 
 
+from django.db.models import Q
+from django.db.models.functions import ExtractMonth
+from salescustomer.models.Pr_model import PR
+import time
+from .models import Dashboard,DashboardTotal
+from .serializers import DashboardSerializer
+class DashboardReportView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
 
+    def get(self,request,company_id):
+        start = time.time()
+        objs = Dashboard.objects.filter(company_id=company_id)
+        obj_total = DashboardTotal.objects.filter(company_id=company_id)
+        if not obj_total:
+            return Response(status=200)
+        obj_total = obj_total[0]
+        serializer = DashboardSerializer(objs[0])
+        print(serializer.data)
+        end1 = time.time()
 
-
-
+        data = {
+            'profit_loss':serializer.data['profit_loss'],
+            "sales_purchase":{
+                "invoice":serializer.data['sales'],
+                "purchase":serializer.data['purchase']
+            },
+            "payment_mr":{
+                "pm":serializer.data['pm'],
+                "pr":serializer.data['pr']
+            },
+            "cash_bank":obj_total.cash_bank,
+            "amount_receivable":obj_total.amount_receivable,
+            "amount_payables":obj_total.amount_payable,
+            "invoice_count":obj_total.invoice_count,
+            "bill_count":obj_total.bill_count
+        }
+        end = time.time()
+        print(f"total time {end-start}")
+        return Response(data,status=200)
 

@@ -15,7 +15,13 @@ class CreditNoteItemSerializer(serializers.ModelSerializer):
         fields = ['cn_id', 'cnitem_id', 'item_name', 'amount', 'quantity', 'rate', 'tax_name', 'taxamount', 'coa_id',
                   'cgst_amount', 'sgst_amount', 'igst_amount','item_id']
         depth = 1
-        
+
+class CreditNoteItemSerializerGet(serializers.ModelSerializer):
+    class Meta:
+        model = CreditItem
+        fields = ['cn_id', 'cnitem_id', 'item_name', 'amount', 'quantity', 'rate', 'tax_name', 'taxamount', 'coa_id',
+                  'cgst_amount', 'sgst_amount', 'igst_amount','item_id']
+
         
 class GSTReportsCnItemSerializer(serializers.ModelSerializer):
     class Meta:

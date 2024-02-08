@@ -54,7 +54,11 @@ class EstimateSerializerUpdate(serializers.ModelSerializer):
     class Meta:
         model = Estimate
         fields = '__all__'
-        
+
+class EstimateSerializerUpdateGet(serializers.ModelSerializer):
+    class Meta:
+        model = Estimate
+        exclude = ['attach_file']
         
 class UpDtEstimateSerializer(serializers.ModelSerializer):
     estimate_items = EstItemSerializer(many=True)

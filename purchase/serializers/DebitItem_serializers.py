@@ -6,7 +6,13 @@ class DebitNoteItemSerializer(serializers.ModelSerializer):
         model = DebitItem        
         fields = ['dn_id','coa_id','dnitem_id','item_name','item_id','amount','quantity','rate','tax_name','taxamount','cgst_amount','sgst_amount','igst_amount']
         depth=1
-        
+
+class DebitNoteItemSerializerGet(serializers.ModelSerializer):
+    class Meta:
+        model = DebitItem
+        fields = ['dn_id','coa_id','dnitem_id','item_name','item_id','amount','quantity','rate','tax_name','taxamount','cgst_amount','sgst_amount','igst_amount']
+
+
 class UpdatesDebitnoteItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = DebitItem

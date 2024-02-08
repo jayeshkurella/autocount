@@ -64,4 +64,5 @@ class PaymentMade(BaseDateid):
 
     def __str__(self):
         if self.company_id:
-            return self.company_id.company_name
+            return self.company_id.company_name if self.company_id else "no company"
+        return "no company"

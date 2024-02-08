@@ -3,7 +3,9 @@ from purchase.models.Bill_model import Bill
 from purchase.models.Paymentmade_model import PaymentMade
 from purchase.models.Bill_Item_model import Bill_Item
 from purchase.models.Expense_Record_model import ExpenseRecord
-admin.site.register([Bill,PaymentMade,Bill_Item,ExpenseRecord])
+from purchase.models.Vendor_model import Vendor
+from purchase.models.Debitnote_model import DebitNote
+admin.site.register([Bill,PaymentMade,Bill_Item,ExpenseRecord,Vendor,DebitNote])
 # from .models import (Bill,
 #                      Bill_Item,
 #                      BillJournalTransaction,

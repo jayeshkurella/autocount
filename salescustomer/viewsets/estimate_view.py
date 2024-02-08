@@ -19,7 +19,7 @@ from utility import render_to_pdf
 from company.serializers import CompanySerializer
 from salescustomer.models.Estimated_item_model import EstimatedItem
 from salescustomer.models.Estimate_model import Estimate
-from salescustomer.serializers.Estimate_serializers import EstimateNewSerializer, EstimateSerializer,JoinEstimateItemSerializer,ShortEstimateSerializer,JoinItemSerializer,EstimateSerializerUpdate,GetestimateShortbycompany_idEstimateSerializer,PropertyDetailSerializer
+from salescustomer.serializers.Estimate_serializers import EstimateSerializerUpdateGet, EstimateNewSerializer, EstimateSerializer,JoinEstimateItemSerializer,ShortEstimateSerializer,JoinItemSerializer,EstimateSerializerUpdate,GetestimateShortbycompany_idEstimateSerializer,PropertyDetailSerializer
 from salescustomer.serializers.Estimated_item_serializers import EstimatedItemSerializer,EstimatedITEMSerializerUpdate
 from salescustomer.models.Employee_model import Employee
 from salescustomer.models.Tcs_model import TCS 
@@ -37,7 +37,7 @@ from rest_framework.parsers import MultiPartParser,JSONParser,FormParser
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-
+from django.db import transaction
 class EstimatedView(APIView):
     authentication_classes = [TokenAuthentication]
     parser_classes =[MultiPartParser]
@@ -60,6 +60,8 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     parser_classes =[MultiPartParser]
     permission_classes=[IsAuthenticated]
+
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         try:
             print(request.data)
@@ -385,8 +387,7 @@ class EstimatedItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
-            return_data['attach_file'] = 'salescustomer/estimatefile_download/{}/'.format(
-                pk)
+
             return Response({
                 'data': return_data
             })
@@ -453,16 +454,19 @@ def getAllPeginatedEstimateDetails(request):
 class ShubhamEstimateUpdateViewSet(viewsets.ModelViewSet):
     queryset = Estimate.objects.all()
     serializer_class =  EstimateSerializerUpdate
+
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
-        #dxfxfddfc
-        estimate_data=request.data
+        estimate_file_data = None
+        try:
+            estimate_data = request.data['data']
+            estimate_data = json.loads(estimate_data)
+            estimate_file_data = request.FILES.get('attach_file')
+            print(estimate_data)
+        except:
+            estimate_data = request.data
+
         estimate= Estimate.objects.get(est_id=pk)
-        comp_id = Company.objects.get(company_id=estimate_data["company_id"])
-        cust_id = SalesCustomer.objects.get(
-            customer_id=estimate_data["customer_id"])
-        
-       
-        # Invoice Item Looping
         estimate_item_list=[]
         for estimate_item_data in estimate_data['estimate_items']:
             estimate_item_list.append(estimate_item_data['item_id'])
@@ -521,13 +525,16 @@ class ShubhamEstimateUpdateViewSet(viewsets.ModelViewSet):
         print('Not deleted invoice item',estimate_item_list)        
         del_item = EstimatedItem.objects.filter(est_id=estimate.est_id).exclude(item_id__in=estimate_item_list).delete()  
         #this Section Is Invoice Data Update Serializer Through
-        serializer = EstimateSerializerUpdate(estimate, data=estimate_data)
+        serializer = EstimateSerializerUpdateGet(estimate, data=estimate_data)
 
         if serializer.is_valid():
-            estimate_id=serializer.save()
-            
+            serializer.save()
+            if estimate_file_data:
+                estimate.attach_file = estimate_file_data
+                estimate.save()
             # return Response({"data":serializer.data})
         else:
+            print(serializer.errors)
             return Response(serializer.errors, status=400)
            
         return Response(serializer.data)

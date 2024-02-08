@@ -2,7 +2,7 @@ import imp
 from rest_framework import serializers
 
 from purchase.models.Debitnote_model import DebitNote
-from .DebitItem_serializers import DebitNoteItemSerializer
+from .DebitItem_serializers import DebitNoteItemSerializerGet
 class DebitnoteSerializer(serializers.ModelSerializer):
     class Meta:
         model=DebitNote
@@ -24,14 +24,17 @@ class DnItemSerializer(serializers.ModelSerializer):
         fields = '__all__'  
         
 class JoinDebitNoteItemSerializer(serializers.ModelSerializer):
-    debit_note_items = DebitNoteItemSerializer(many=True)
+    debit_note_items = DebitNoteItemSerializerGet(many=True)
+    dn_date = serializers.DateTimeField(read_only=True, format="%Y-%m-%d")
+
     class Meta:
         model = DebitNote
         fields = '__all__'
         depth=1
     def to_representation(self,instance):
         representation = super().to_representation(instance)
-        representation['dn_date'] = instance.dn_date.date()
+        # print(instance.dn_date)
+        # representation['dn_date'] = instance.dn_date.strftime('%Y-%m-%d')
         return representation
         
 class GSTReportsONLYDebitnoteSerializer(serializers.ModelSerializer):
@@ -57,6 +60,7 @@ class DebitNoteVendorSerializer(serializers.ModelSerializer):
         
 
 class FoRPaginationShortDebitNoteSerializer(serializers.ModelSerializer):
+    dn_date = serializers.DateTimeField(read_only=True, format="%Y-%m-%d")
     class Meta:
         model = DebitNote
         fields = ['dn_id','total','order_no','dn_date','dn_ref_no','dn_serial',

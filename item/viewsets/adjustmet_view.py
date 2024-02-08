@@ -20,13 +20,14 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
-
+from django.db import transaction
 class AdjustmentViewSet(viewsets.ModelViewSet):
     queryset = Adjustment.objects.all()
     serializer_class =AdjustmentSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
             Adj_data_converte = request.data
             print('@@',type(Adj_data_converte))
@@ -122,11 +123,11 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                         # amount=stock_rate*abs(stock_out)
                         #stock_out=stock_item.stock_out-item["quantity"]
                         
-                        if adj_in<0:
+                        if adj_in < 0:
                             stock_in=0
                             stock_out=item["adjusted_qty"]
-                            amount=stock_rate*abs(stock_out)
-                            
+                            amount_out=stock_rate*abs(stock_out)
+                            amount = stock_amount - amount_out
                         else:
                             stock_in=abs(adj_in)
                             stock_out=0
@@ -137,11 +138,11 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                     else:
                         stock_rate=item_adj.cost_price
                         print('Stock Rate is Here',stock_rate)
-                        stock_in=item["quantity"]
+                        stock_in=float(item["quantity"])
                         stock_out=0
-                        amount=stock_in*abs(stock_rate)           
+                        amount=stock_in*abs(float(stock_rate))
                         
-                   
+                    print(amount,">>>>>>>>>>>>>")
                     stock_items=Stock.objects.create(
                     item_id=item["item_id"],
                     item_name=item["item_name"],
@@ -197,14 +198,18 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
             
             #User Can Select the Value AdjustMent This Section Can Excute
             else:
-
+                print(Adj_items)
                 for item in Adj_items:
+                    rate = float(item["changed_value"])/float(item["stock_on_hand"])
+                    item_obj = Item.objects.get(item_id=item['item_id'])
+                    item_obj.cost_price = rate
+                    item_obj.save()
                     stock_items=Stock.objects.create(
                         item_id=item['item_id'],
                         item_name=item["item_name"],
                         stock_in=item["quantity"],
                         amount=item["changed_value"],
-                        rate=float(item["changed_value"])/float(item["stock_on_hand"]),
+                        rate=rate,
                         quantity=item["stock_on_hand"],
                         ref_id=Adj_id.adj_id,
                         ref_tblname='Adjustment',

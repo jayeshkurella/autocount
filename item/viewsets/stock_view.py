@@ -257,6 +257,7 @@ def getstockitemamountvalue(request,item_id):
 @permission_classes([IsAuthenticated])
 def getitemstockreport(request,from_date,to_date,comp_id):
     item= Item.objects.filter(created_date__date__range=(from_date, to_date), company_id=comp_id)
+    print(item)
     print(item.query)
     response_list = []
     for items in item:

@@ -63,6 +63,7 @@ router.register('updatecustomer', CustomerUpdtViewset)
 router.register('multipleinvoice', MultipleInvoice_Paid_At_onetime)
 
 urlpatterns = [
+    path('update-invoice/<uuid:pk>/',UpdateInvoiceView.as_view()),
     path('addNewEstimate/',EstimatedView.as_view()),
     path('', include(router.urls)),
     path('customer', customerList.as_view()),#remove add from here List will be display
@@ -164,6 +165,7 @@ urlpatterns = [
     #Invoice
     path('getinvoice', InvoiceItemGenericAPIView.as_view()),#so Item get api url
     path('getinvoicebyid/<uuid:pk>/', InvoiceItemGenericAPIView.as_view()),
+
     path('getinvoicebyinvoiceid/<uuid:invoice_id>/',getinvoicebyinvoiceid),
     path('get2areports/<uuid:company_id>/',get2Areports),
     

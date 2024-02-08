@@ -1,6 +1,32 @@
 from django.db import models
-
+import uuid
 # Create your models here.
 from rest_framework import serializers
 
 
+class Dashboard(models.Model):
+
+    month = models.PositiveIntegerField(default=0)
+    company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    profit_loss = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    purchase = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    sales = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    pr = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    pm = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'dashboard'
+
+
+class DashboardTotal(models.Model):
+    company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    cash_bank = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    amount_receivable = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    amount_payable = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    invoice_count = models.PositiveIntegerField(default=0)
+    bill_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        managed = False
+        db_table = 'dashboard_total'

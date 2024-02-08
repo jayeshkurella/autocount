@@ -8,7 +8,7 @@ import uuid
 from salescustomer.BaseModel import BaseDateid,BaseTaxTotal,BaseTaxAmount
 from .Vendor_model import Vendor
 
-class ExpenseRecord(BaseTaxAmount):
+class ExpenseRecord(BaseTaxAmount,BaseDateid):
     er_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     # item_id = models.ForeignKey(Item, on_delete=models.SET_NULL, null=True)
     invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True)
@@ -61,4 +61,4 @@ class ExpenseRecord(BaseTaxAmount):
     
     class Meta:
         verbose_name_plural = 'Expense Record'
-        ordering =['-expense_date']
+        ordering =['-created_date']

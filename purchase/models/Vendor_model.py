@@ -80,5 +80,7 @@ class Vendor(BaseDateid):
 
     class Meta:
         verbose_name_plural = 'Vendor'
-        # db_table = "Vendor"
+        ordering = ['-created_date']
 
+    def __str__(self):
+        return self.vendor_name

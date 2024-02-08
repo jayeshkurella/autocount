@@ -76,6 +76,7 @@ class DebitNote(BaseDateid,BaseTaxTotal,BaseTaxAmount):  # BaseTaxTotal):
 
     class Meta:
         verbose_name_plural = 'Debit Note'
+        ordering=['-created_date']
 
 
 

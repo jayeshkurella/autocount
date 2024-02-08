@@ -18,14 +18,14 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
-# Create your views here.
+from django.db import transaction
 #POST journal_transactions. this entry should go to the two table first is manual journal and second is journal transaction table
 class journalViewSet(viewsets.ModelViewSet):
     queryset = JournalTransaction.objects.all()
     serializer_class = JournalTransactionSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         journal_data = request.data
         print("journal_data", journal_data)
@@ -84,7 +84,7 @@ class new1journalViewSet(viewsets.ModelViewSet):
     serializer_class = JournalTransactionSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         journal_data = request.data
       
@@ -368,14 +368,79 @@ def budgetUpdate(request, pk):
         serializer.save()
     return Response(serializer.data)
 
-#endregion
-#Manual Journal Updation Section 
+from django.db import transaction
+from rest_framework.views import APIView
+class UpdateJournalView(APIView):
+
+    @transaction.atomic
+    def put(self,request,pk):
+        mj_data = request.data
+        print(mj_data)
+        company_id = Company.objects.get(company_id=mj_data["company_id"])
+        journal = ManualJournal.objects.get(mj_id=pk)
+        MasterTransaction.objects.filter(L1detail_id=journal.mj_id).delete()
+        mj_serializers = manualjournalSerializer(journal, data=mj_data)
+        if mj_serializers.is_valid():
+            mj_serializers.save()
+            msg = "Details Updated Successfully"
+        else:
+            return Response(mj_serializers.errors, status=400)
+        mj_transaction = mj_data['journal_transactions']
+        for journal_transaction in mj_transaction:
+            if journal_transaction['contact'] is not None:
+                contact = journal_transaction['contact']
+                customer = SalesCustomer.objects.filter(customer_id=contact)
+                if customer.exists():
+                    customer = customer[0]
+                else:
+                    customer = None
+                vendor = None
+                if customer is None:
+                    vendor = Vendor.objects.filter(vendor_id=contact)
+                    if vendor.exists():
+                        vendor = vendor[0]
+                    else:
+                        vendor = None
+            else:
+                customer = None
+                vendor = None
+            FROM_COA = COA.objects.get(coa_id=journal_transaction["coa_id"])
+            TO_COA = COA.objects.get(coa_id=journal_transaction["coa_id"])
+            MasterTransaction.objects.create(
+                L1detail_id=journal.mj_id,
+                L1detailstbl_name='ManualJournal',
+                main_module='Accounting',
+                module='Accounting',
+                sub_module='ManualJournal',
+                transc_deatils='Manual Journal Transaction',
+                banking_module_type='ManualJournal',
+                journal_module_type='ManualJournal',
+                trans_date=mj_data["journal_date"],
+                trans_status='Manually Added',
+                debit=journal_transaction["debit"],
+                to_account=TO_COA.coa_id,
+                to_acc_type=TO_COA.account_type,
+                to_acc_head=TO_COA.account_head,
+                to_acc_subhead=TO_COA.account_subhead,
+                to_acc_name=TO_COA.account_name,
+                credit=journal_transaction["credit"],
+                from_account=FROM_COA.coa_id,
+                from_acc_type=FROM_COA.account_type,
+                from_acc_head=FROM_COA.account_head,
+                from_acc_subhead=FROM_COA.account_subhead,
+                from_acc_name=FROM_COA.account_name,
+                company_id=company_id,
+                customer_id=customer,
+                vendor_id=vendor)
+        serializer = JournalTransactionSerializer(journal)
+        return Response(serializer.data,201)
 class ManualJournalupdateViewsets(viewsets.ModelViewSet):  
         queryset = ManualJournal.objects.all()
         serializer_class = manualjournalSerializer
         authentication_classes=[TokenAuthentication]
         permission_classes=[IsAuthenticated]
 
+        @transaction.atomic
         def update(self, request, pk, *args, **kwargs):
             mj_data = request.data
             company_id=mj_data["company_id"]

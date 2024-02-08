@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework import viewsets, generics
 from .models import Company, Branch
-from .serializers import CompanySerializer, AllCompanyNameSerializer, ShortBranchSerializer, BranchSerializer
+from .serializers import CompanySerializer, AllCompanyNameSerializer,CompanySerializerUpdate, ShortBranchSerializer, BranchSerializer
 from rest_framework.decorators import api_view
 
 import config
@@ -16,6 +16,7 @@ from django.db import connection
 from django.http import JsonResponse
 from salescustomer.models.Paymentmode_model import PaymentMode
 from item.models.item_model import Item
+from item.models.stock_model import Stock
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from purchase.models.Vendor_model import Vendor
 from salescustomer.models.Tcs_model import TCS
@@ -25,7 +26,8 @@ from transaction.models import Charges
 from registration.models import Subscribe
 from salescustomer.models.Paymentterms_model import PaymentTerms
 from django.db import connections
-
+import copy
+from django.db import transaction
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 1
     page_size_query_param = 'page_size'
@@ -41,7 +43,7 @@ class companyViewSet(viewsets.ModelViewSet):
     permission_classes=[IsAuthenticated]
 
 
-    
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         # if Company.objects.filter(user=request.user).count() > 0:
         #     return Response({"message":"Company Already created"},status=400)# company Data Serialize
@@ -99,10 +101,57 @@ class companyViewSet(viewsets.ModelViewSet):
                 charges = Charges.objects.filter(company_id=company_id)
                 employees = Employee.objects.filter(company_id=company_id)
 
+                for row in rows:
+                    COA.objects.create(
+                        account_head=row.account_head,
+                        account_subhead=row.account_subhead,
+                        account_name=row.account_name,
+                        account_type=row.account_type,
+                        isdefault=False,
+                        company_id=company
+                    )
                 for item in items:
+                    purchase_account = COA.objects.get(coa_id=item.purchase_account)
+                    sales_account = COA.objects.get(coa_id=item.sales_account)
+                    coa_inventory = None
+                    if item.track_inventory:
+                        inventory = COA.objects.get(coa_id=item.inventory_account)
+                        coa_inventory,_ = COA.objects.get_or_create(
+                            company_id=company,
+                            account_type=inventory.account_type,
+                            account_head=inventory.account_head,
+                            account_subhead=inventory.account_subhead,
+                            account_name=inventory.account_name,
+                        )
+                    id = copy.deepcopy(item.item_id)
+                    coa_purchase,_ = COA.objects.get_or_create(
+                        company_id=company,
+                        account_type=purchase_account.account_type,
+                        account_head=purchase_account.account_head,
+                        account_subhead=purchase_account.account_subhead,
+                        account_name=purchase_account.account_name,
+                    )
+                    coa_sales,_ = COA.objects.get_or_create(
+                        company_id=company,
+                        account_type=sales_account.account_type,
+                        account_head=sales_account.account_head,
+                        account_subhead=sales_account.account_subhead,
+                        account_name=sales_account.account_name,
+                    )
+                    item.purchase_account = coa_purchase.coa_id
+                    item.sales_account = coa_sales.coa_id
+                    item.inventory_account = coa_inventory.coa_id if coa_inventory else None
                     item.item_id = None
                     item.company_id = company
                     item.save()
+                    if item.track_inventory:
+                        stocks = Stock.objects.filter(item_id=id)
+                        for stock in stocks:
+                            stock.st_id = None
+                            stock.company_id = company
+                            stock.item_id = item.item_id
+                            stock.save()
+
                 for customer in customers:
                     customer.customer_id = None
                     customer.company_id = company
@@ -143,17 +192,7 @@ class companyViewSet(viewsets.ModelViewSet):
                     print(e)
 
 
-                print(rows)
-                for row in rows:
 
-                    COA.objects.create(
-                        account_head=row.account_head,
-                        account_subhead=row.account_subhead,
-                        account_name=row.account_name,
-                        account_type=row.account_type,
-                        isdefault=False,
-                        company_id=company
-                    )
 
             for each in ["Card", "Cash", "Online"]:
                 PaymentMode.objects.create(
@@ -349,7 +388,7 @@ def branchUpdate(request, pk):
 
 
 #endregion
-
+import json
 ################ UPDATE COMPANY API ##############################
 class CompanyUpdateViewset(viewsets.ModelViewSet):
     queryset=Company.objects.all()
@@ -357,24 +396,26 @@ class CompanyUpdateViewset(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
-    def partial_update(self, request, pk, *args, **kwargs):
-        company_data=request.data
+    @transaction.atomic
+    def update(self, request, pk, *args, **kwargs):
+        company_data = request.data
+        file_data = request.FILES.get('logo_image')
 
-
-        try:
-            company= Company.objects.get(company_id=pk)
-            print("////////////////",company)
-        except Company.DoesNotExist:
-            pass
-
-        cust_serializers = CompanySerializer(company, data=company_data)
+        company= Company.objects.get(company_id=pk)
+        print(file_data)
+        cust_serializers = CompanySerializerUpdate(company, data=company_data)
 
         if cust_serializers.is_valid():
-                cust_serializers.save()
-                msg="Details Updated Successfully" 
-                return Response(cust_serializers.data)          
+
+            cust_serializers.save()
+            if file_data:
+                company.logo_image = file_data
+                company.save()
+            msg="Details Updated Successfully"
+            return Response(cust_serializers.data)
         else:
-                return Response(cust_serializers.errors, status=400)     
+            print(cust_serializers.errors)
+            return Response(cust_serializers.errors, status=400)
 
 #endregion
 

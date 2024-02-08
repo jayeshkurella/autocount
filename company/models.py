@@ -19,6 +19,7 @@ class Company(BaseDateid):
     primary_phone_number = models.CharField(max_length=15, blank=True, default='null', null=True)
     primary_mobile_number = models.CharField(max_length=15, blank=True, default='null', null=True)
     primary_alternate_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    primary_alternate_number = models.CharField(max_length=15, blank=True, default='null', null=True)
     primary_email = models.EmailField(max_length=50, blank=True, default='null', null=True)
     secondary_phone_number = models.CharField(max_length=15, blank=True, default='null', null=True)
     secondary_mobile_number = models.CharField(max_length=15, blank=True, default='null', null=True)
@@ -54,7 +55,11 @@ class Company(BaseDateid):
 
     def __str__(self):
         if self.company_name:
-            return self.company_name
+            return f"{self.company_name} - {self.financial_year}"
+
+    def get_logo_url(self):
+        if self.logo_image:
+            return self.logo_image.url
     
 
 

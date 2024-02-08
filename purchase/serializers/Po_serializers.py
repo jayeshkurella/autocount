@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from purchase.models.Po_model import PO
-from .Poitem_serializers import POItemSerializer
+from .Poitem_serializers import POItemSerializer,POItemSerializerGet
 class POSerializer(serializers.ModelSerializer):
     class Meta:
         model = PO
@@ -15,7 +15,7 @@ class purchaseordershortbycompanySerializer(serializers.ModelSerializer):
         depth=1
         
 class JoinPoItemSerializer(serializers.ModelSerializer):
-    po_items = POItemSerializer(many=True)
+    po_items = POItemSerializerGet(many=True)
     class Meta:
         model = PO
         fields = '__all__'

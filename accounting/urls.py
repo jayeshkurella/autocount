@@ -26,6 +26,7 @@ router.register('addjournaltransaction', journaltransactionViewSet)
 router.register('updatemanualjournal', ManualJournalupdateViewsets)
 urlpatterns = [
     path('', include(router.urls)),
+    path('update-journal/<uuid:pk>/',UpdateJournalView.as_view()),
     #path('getmanualjournal', manualjournalList.as_view()), 
     #path('getjournaltransaction', JournalTransactionGenericAPIView.as_view()), 
     path('getmanualjournal', JournalTransactionGenericAPIView.as_view()), 

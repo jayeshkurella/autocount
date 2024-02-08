@@ -35,12 +35,15 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from coa.models import COA
 from salescustomer.models.So_model import SO
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
-#Delivary Challen Item
+from django.db import transaction
+
 class dcitemsViewSet(viewsets.ModelViewSet):
     queryset = DcItem.objects.all()
     serializer_class = DcItemSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
 
         dc_data_converte = request.data['data']
@@ -338,8 +341,6 @@ class DcItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixin
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
-            return_data['attach_file'] = 'salescustomer/dcfile_download/{}/'.format(
-                pk)
             return Response({
                 'data': return_data
             })
@@ -356,14 +357,18 @@ class DeliveryChalanUpdateViewSet(viewsets.ModelViewSet):
     serializer_class =  DeliveryChalanSerializerUpdate
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
-        #dxfxfddfc
-        dc_data=request.data
+        dc_file_data = None
+        try:
+            dc_data = request.data['data']
+            dc_data = json.loads(dc_data)
+            dc_file_data = request.FILES.get('attach_file')
+        except:
+            dc_data=request.data
         dc= DC.objects.get(dc_id=pk)
-        comp_id = Company.objects.get(company_id=dc_data["company_id"])
-        cust_id = SalesCustomer.objects.get(
-            customer_id=dc_data["customer_id"])
-        
+
        
         # Invoice Item Looping
         dc_item_list=[]
@@ -429,7 +434,8 @@ class DeliveryChalanUpdateViewSet(viewsets.ModelViewSet):
 
         if serializer.is_valid():
             dc_id=serializer.save()
-            
+            if dc_file_data:
+                dc.attach_file = dc_file_data
             # return Response({"data":serializer.data})
         else:
             return Response(serializer.errors, status=400)

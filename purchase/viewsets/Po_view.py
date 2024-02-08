@@ -29,7 +29,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 
-
+from django.db import transaction
 #Creating the Purchase 
 
 class purchaseorderitemsViewSet(viewsets.ModelViewSet):
@@ -37,6 +37,8 @@ class purchaseorderitemsViewSet(viewsets.ModelViewSet):
     serializer_class = PoItemSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         po_data_converte = request.data['data']
 
@@ -341,8 +343,7 @@ class PoItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixin
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
-            return_data['attach_file'] = 'purchase/purchaseorderfile_download/{}/'.format(
-                pk)
+
             return Response({
                 'data': return_data
             })
@@ -360,16 +361,17 @@ class PoItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixin
 class PurchaseOrderUpdateViewSet(viewsets.ModelViewSet):
     queryset = PO.objects.all()
     serializer_class =  UpdatePOSerializer
+
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
-        #dxfxfddfc
-        po_data=request.data
+        po_file_data = None
+        try:
+            po_data = request.data['data']
+            po_data = json.loads(po_data)
+            po_file_data = request.FILES.get('attach_file')
+        except:
+            po_data=request.data
         po= PO.objects.get(po_id=pk)
-        comp_id = Company.objects.get(company_id=po_data["company_id"])
-      #  cust_id = SalesCustomer.objects.get(
-          #  customer_id=po_data["customer_id"])
-        
-       
-        # Invoice Item Looping
         po_item_list=[]
         for po_item_data in po_data['po_items']:
             po_item_list.append(po_item_data['item_id'])
@@ -433,6 +435,8 @@ class PurchaseOrderUpdateViewSet(viewsets.ModelViewSet):
 
         if serializer.is_valid():
             so_id=serializer.save()
+            if po_file_data:
+                po.attach_file = po_file_data
             
             # return Response({"data":serializer.data})
         else:

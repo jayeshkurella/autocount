@@ -54,5 +54,4 @@ class GetPRshortbycompany_IDSerializer(serializers.ModelSerializer):
                   'balance_amount', 'payment_date', 'payment_mode', 'amount_received', 'customer_id','is_converted'
                 ]
         depth=1
-        
-           
+

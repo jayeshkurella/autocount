@@ -38,10 +38,12 @@ class Stock(BaseDateid):
         ordering =['-created_date']
 
     def __str__(self):
-        return self.item_name
+        return self.item_name if self.item_name else self.item_id
     
 def getstock_on_hand(item_id):
     sum_stok_in=Stock.objects.filter(item_id=item_id).aggregate(Sum('stock_in'))
     sum_stok_out=Stock.objects.filter(item_id=item_id).aggregate(Sum('stock_out'))
+    if not sum_stok_in['stock_in__sum'] and not sum_stok_out['stock_out__sum']:
+        return 0
     stock_on_hand= sum_stok_in['stock_in__sum'] - sum_stok_out['stock_out__sum']
     return stock_on_hand

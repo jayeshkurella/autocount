@@ -34,7 +34,11 @@ class SalesCustomerSerializer(serializers.ModelSerializer):
         model = SalesCustomer
         fields = '__all__'
         
-        
+class SalesCustomerSerializerUpdate(serializers.ModelSerializer):
+    class Meta:
+        model = SalesCustomer
+        exclude = ['invoice_template']
+
 class JoinCustomerSerializer(serializers.ModelSerializer):
     customer_balance = CustomerObSerializer(many=True)
 

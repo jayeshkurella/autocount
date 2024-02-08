@@ -39,7 +39,7 @@ router.register('updatebill', BillUpdate3ViewSet)
 router.register('updatedebitnote',DebitnoteUpdate3ViewSet)
 
 router.register('updatepo', PurchaseOrderUpdateViewSet)
-router.register('updatepm', UpdtPaymentMadeViewset)
+# router.register('updatepm', UpdtPaymentMadeViewset)
 router.register('updatevendor', VendorUpdtViewset)
 router.register('updateer', ExpenseUpdateViewset)
 
@@ -47,7 +47,9 @@ router.register('updateer', ExpenseUpdateViewset)
 # router.register('addmultiplebill', MultipleBill_Paid_At_onetime)
 router.register('multiplebill',MultipleBill_Paid_At_onetime)
 urlpatterns = [
-    path('', include(router.urls)),     
+    path('update-bill/<uuid:pk>/',BillUpdateView.as_view()),
+    path('', include(router.urls)),
+    path('updatepm/<uuid:pk>',UpdtPaymentMadeViewset.as_view()),
     path('getvendor/', VendorAndContactGenericAPIView.as_view()),#Vendor and contact get api url   
     path('getvendorbyid/<uuid:pk>/', vendorDetail, name='getvendorbyid'),
     path('getvendorbyname/', vendorname, name='vendor'), #it will return all vendor list

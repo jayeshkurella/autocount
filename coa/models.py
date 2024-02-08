@@ -37,6 +37,8 @@ class COA(BaseDateid):
     AccountNumber = models.CharField(max_length=50, blank=True, null=True)
     BankNumber = models.CharField(max_length=50, blank=True, null=True)
     Balance = models.FloatField(default=0, blank=True, null=True)
+    balance = models.FloatField(default=0, blank=True, null=True)
+    open_balance = models.FloatField(default=0, blank=True, null=True)
     TotalBalance = models.FloatField(default=0, blank=True, null=True)
     OpenBalance = models.FloatField(default=0, blank=True, null=True)
     OpenBalanceDate = models.DateField(blank=True, null=True)

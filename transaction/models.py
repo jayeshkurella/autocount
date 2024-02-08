@@ -1,6 +1,6 @@
 from django.db import models
 import uuid
-from django.db.models.signals import post_save
+from django.db.models.signals import post_save,pre_save,pre_delete
 from django.dispatch import receiver
 from coa.models import COA
 from salescustomer.models.Salescustomer_model import SalesCustomer
@@ -54,6 +54,26 @@ class MasterTransaction(BaseDateid):
     def __str__(self):
         return f'{self.from_acc_name}=>{self.to_acc_name}'
 
+    def updateBalance(self,new_debit,new_credit):
+        if self.L1detailstbl_name == "Invoice" or "Payment Made" or "PR" or "Bill":
+            print(new_debit,self.debit,"update balance")
+            account_from = COA.objects.get(coa_id=self.from_account)
+            account_to = COA.objects.get(coa_id=self.to_account)
+            if account_from.account_type in ["Assets", "Expenses"]:
+                account_from.Balance = account_from.Balance  + round(float(self.debit), 2)  - round(float(new_debit), 2)
+
+            else:
+                account_from.Balance = account_from.Balance - round(float(self.credit), 2) + round(float(new_credit), 2)
+
+            account_from.save()
+
+            if account_to.account_type in ["Assets", "Expenses"]:
+                account_to.Balance = account_to.Balance - round(float(self.credit), 2) + round(float(new_debit), 2)
+
+            else:
+                account_to.Balance = account_to.Balance + round(float(self.credit), 2) - round(float(new_credit), 2)
+
+            account_to.save()
 
 class Ledger(BaseDateid):
     ledger_id = models.AutoField(primary_key=True)
@@ -108,8 +128,8 @@ class Charges(BaseDateid):
 class ChargeTransaction(BaseDateid):
     chg_transaction_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     chg_id = models.ForeignKey(Charges, on_delete=models.SET_NULL, null=True,related_name='charges_transaction')
-    bill_id = models.ForeignKey("purchase.Bill", on_delete=models.SET_NULL, null=True)
-    invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True)
+    bill_id = models.ForeignKey("purchase.Bill", on_delete=models.SET_NULL, null=True,related_name='bill_charge_transactions')
+    invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True,related_name='invoice_charge_transactions')
     total_amt = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     amt = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     name = models.CharField(max_length=50, blank=True, null=True)
@@ -124,124 +144,84 @@ class ChargeTransaction(BaseDateid):
 
 @receiver(post_save,sender=MasterTransaction)
 def account_update(sender, instance,created,*args,**kwargs):
+
     if created:
-        if instance.L1detailstbl_name == "ManualJournal":
+        print("on post")
+        try:
             account_from = COA.objects.get(coa_id=instance.from_account)
-
-            credit = instance.credit
-            debit = instance.debit
-            if debit and account_from.account_type in ["Assets","Expenses"]:
-                account_from.Balance += round(float(instance.debit), 2)
-            elif credit and account_from.account_type not in ["Assets","Expenses"]:
-                account_from.Balance += round(float(instance.credit), 2)
-            elif debit and account_from.account_type not in ["Assets","Expenses"]:
-                account_from.Balance -= round(float(instance.credit), 2)
-            else:
-                account_from.Balance -= round(float(instance.credit), 2)
-            account_from.save()
-        elif instance.L1detailstbl_name == "OpeningBalance":
+        except:
             account_from = None
-            account_to = None
-            try:
-                account_from = COA.objects.get(coa_id=instance.from_account) #credit
-            except:
-                pass
-            try:
-                account_to = COA.objects.get(coa_id=instance.to_account) #debit
-            except:
-                pass
-            if account_to and account_to.account_type in ["Assets","Expenses"]:
-                account_to.OpenBalance = round(float(instance.debit), 2)
-            elif account_to and account_to.account_type not in ["Assets","Expenses"]:
-                account_to.OpenBalance = round(float(instance.debit), 2) * -1
-            elif  account_from and account_from.account_type not in ["Assets","Expenses"]:
-                account_from.OpenBalance = round(float(instance.credit), 2)
-            elif  account_from and account_from.account_type in ["Assets","Expenses"]:
+        if account_from and account_from.account_type in ["Assets", "Expenses"]:
+            if instance.L1detailstbl_name == "OpeningBalance":
                 account_from.OpenBalance = round(float(instance.credit), 2) * -1
-            if account_to:
-                account_to.save()
             else:
-                account_from.save()
+                account_from.Balance = round(account_from.Balance - round(float(instance.credit), 2),2)
 
+        elif account_from and account_from.account_type not in ["Assets", "Expenses"]:
+            if instance.L1detailstbl_name == "OpeningBalance":
+                account_from.OpenBalance = round(float(instance.credit), 2)
+            else:
+                account_from.Balance = round(account_from.Balance + round(float(instance.credit), 2),2)
+        if account_from:
+            account_from.save()
+        try:
+            account_to = COA.objects.get(coa_id=instance.to_account)
+        except:
+            account_to = None
+        if account_to and account_to.account_type in ["Assets", "Expenses"]:
+            if instance.L1detailstbl_name == "OpeningBalance":
+                account_to.OpenBalance = round(float(instance.debit), 2)
+            else:
+                account_to.Balance = round(account_to.Balance + round(float(instance.debit), 2),2)
+
+        elif account_to and account_to.account_type not in ["Assets", "Expenses"]:
+            if instance.L1detailstbl_name == "OpeningBalance":
+                account_to.OpenBalance = round(float(instance.debit), 2) * -1
+            else:
+                account_to.Balance = round(account_to.Balance - round(float(instance.debit), 2),2)
+        if account_to:
+            account_to.save()
+
+
+@receiver(pre_delete, sender=MasterTransaction)
+def update_balance_account(sender, instance, using, **kwargs):
+    print("on delete")
+    try:
+        account_from = COA.objects.get(coa_id=instance.from_account)
+        print(account_from)
+    except:
+        account_from = None
+
+    if account_from and (account_from.account_type in ["Assets", "Expenses"]):
+        if instance.L1detailstbl_name == "OpeningBalance":
+            account_from.OpenBalance = 0
         else:
-            try:
+            account_from.Balance = round(account_from.Balance + round(float(instance.credit), 2),2)
+        account_from.save()
 
-                account_from = COA.objects.get(coa_id=instance.from_account)
-                account_to =  COA.objects.get(coa_id=instance.to_account)
-
-                if account_from.account_type in ["Assets","Expenses"]:
-                    account_from.Balance -= round(float(instance.debit), 2)
-
-                else:
-                    account_from.Balance += round(float(instance.credit), 2)
-                account_from.save()
-
-                if account_to.account_type in ["Assets","Expenses"]:
-                    account_to.Balance += round(float(instance.debit),2)
-
-                else:
-                    account_to.Balance -= round(float(instance.credit), 2)
-                account_to.save()
-
-            except Exception as e:
-                print(">>>>>>>>>>>>>>*")
-                print(e)
-
-
-@receiver(post_save,sender=MasterTransaction)
-def reduce_from_account(sender, instance,created,*args,**kwargs):
-    if created:
-        if instance.from_acc_type in ["Assets","Income","Expenses"]:
-
-
-            Ledger.objects.create(
-                account=instance.from_account,
-                acc_type=instance.from_acc_type,
-                acc_head=instance.from_acc_head,
-                acc_subhead=instance.from_acc_subhead,
-                acc_name=instance.from_acc_name,
-                transaction=instance,
-                debit=instance.debit,
-
-                company=instance.company_id,
-                trans_date=instance.trans_date
-            )
+    if account_from and (account_from.account_type not in ["Assets", "Expenses"]):
+        if instance.L1detailstbl_name == "OpeningBalance":
+            account_from.OpenBalance = 0
         else:
-            Ledger.objects.create(
-                account=instance.from_account,
-                acc_type=instance.from_acc_type,
-                acc_head=instance.from_acc_head,
-                acc_subhead=instance.from_acc_subhead,
-                acc_name=instance.from_acc_name,
-                transaction=instance,
-                credit=instance.credit,
-                company = instance.company_id,
-                trans_date=instance.trans_date
-            )
+            account_from.Balance = round(account_from.Balance - round(float(instance.credit), 2),2)
+        account_from.save()
 
-        if instance.to_acc_type in ["Assets","Income","Expenses"]:
-            print(f"{instance.to_acc_type} => for debit {instance.to_acc_name}")
-            Ledger.objects.create(
-                account=instance.to_account,
-                acc_type=instance.to_acc_type,
-                acc_head=instance.to_acc_head,
-                acc_subhead=instance.to_acc_subhead,
-                acc_name=instance.to_acc_name,
-                transaction=instance,
-                credit=instance.credit,
-                company=instance.company_id,
-                trans_date=instance.trans_date
-            )
+    try:
+        account_to = COA.objects.get(coa_id=instance.to_account)
+        print(account_to)
+    except:
+        account_to = None
+    if account_to and (account_to.account_type in ["Assets", "Expenses"]):
+        if instance.L1detailstbl_name == "OpeningBalance":
+            account_to.OpenBalance = 0
         else:
-            print(f"{instance.to_acc_type} => for credit")
-            Ledger.objects.create(
-                account=instance.to_account,
-                acc_type=instance.to_acc_type,
-                acc_head=instance.to_acc_head,
-                acc_subhead=instance.to_acc_subhead,
-                acc_name=instance.to_acc_name,
-                transaction=instance,
-                debit=instance.debit,
-                company=instance.company_id,
-                trans_date=instance.trans_date
-            )
+            account_to.Balance = round(account_to.Balance - round(float(instance.debit), 2),2)
+        account_to.save()
+    if account_to and (account_to.account_type not in ["Assets", "Expenses"]):
+        if instance.L1detailstbl_name == "OpeningBalance":
+            account_to.OpenBalance = 0
+        else:
+            account_to.Balance = round(account_to.Balance + round(float(instance.debit), 2),2)
+        account_to.save()
+    print("on delete completed")
+

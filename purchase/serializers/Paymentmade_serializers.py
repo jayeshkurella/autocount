@@ -8,7 +8,13 @@ class PaymentmadeSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentMade
         fields= '__all__'	
-        
+        depth=1
+
+class PaymentmadeSerializerPost(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentMade
+        fields= '__all__'
+
         
         
 class paymentmadeshortbycompanySerializer(serializers.ModelSerializer):

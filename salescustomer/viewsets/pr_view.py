@@ -34,7 +34,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from salescustomer.models.Multiple_invoice_model import Multiple_Invoice_Details
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
-#Payment Recived Download in List Api View
+from django.db import transaction
 class PRFileDownloadListAPIView(generics.ListAPIView):
     
     def get(self, request, pr_id, format=None):
@@ -195,7 +195,7 @@ def prshortbycompanyid(request, comp_id):
     # Get the company object by comp_id and apply pagination
     try:
         company = Company.objects.get(company_id=comp_id)
-        items = PR.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+        items = PR.objects.filter(company_id=company,invoice_id__retail_invoice=False).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -246,6 +246,8 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
     serializer_class = PRSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         pr_data_converte = request.data['data']
         # user=request.user.userid
@@ -373,9 +375,9 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
         amount_received = pr_data["amount_received"]
         print("amount_received", amount_received, type(amount_received))
         # If payment is full then payment status will change unpaid to paid in invoice
-        balance_amount = pr_data["balance_amount"]
+        balance_amount = float(pr_data["balance_amount"])
         # if amount_due == amount_received:
-        if balance_amount == 0:
+        if balance_amount < 0:
             invoice_id = Invoice.objects.get(invoice_id=pr_data["invoice_id"])
             print('invoice_id', invoice_id)
             invoice_id.payment_status = 'paid'
@@ -453,17 +455,7 @@ class paymentreceivenew_fromViewSet(viewsets.ModelViewSet):
         # coa_id = COA.objects.get(coa_id=pr_data["coa_id"]))
         pr_id.save()
 
-        if pr_file_data is not None:
 
-            file_ext = os.path.splitext(pr_file_data.name)[1]
-            new_file_path = f'media/PR_{pr_id.pr_id}{file_ext}'
-            with open(new_file_path, 'wb+') as destination:
-                for chunk in pr_file_data.chunks():
-                    destination.write(chunk)
-            pth = os.path.join(Path(__file__).parent.parent, new_file_path)
-            print('file is here', pth)
-            pr_id.attach_file = pth
-            pr_id.save()
             
         account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")    
         # transaction_list = []
@@ -476,9 +468,9 @@ class paymentreceivenew_fromViewSet(viewsets.ModelViewSet):
                 L3detail_id=invoice_id.invoice_id,
                 L3detailstbl_name='invoice',
                 main_module='Sales',
-                module='Payment Recived',
+                module='Payment Received',
                 sub_module='PR',
-                transc_deatils='Payment Recived',
+                transc_deatils='Payment Received',
                 trans_date=pr_data["payment_date"],
                 banking_module_type='Customer Payment',
                 journal_module_type='Invoice Payment',
@@ -538,9 +530,9 @@ class paymentreceivenew_fromViewSet(viewsets.ModelViewSet):
         amount_received = pr_data["amount_received"]
         print("amount_received", amount_received, type(amount_received))
         # If payment is full then payment status will change unpaid to paid in invoice
-        balance_amount = pr_data["balance_amount"]
+        balance_amount = float(pr_data["balance_amount"])
         # if amount_due == amount_received:
-        if balance_amount == 0:
+        if balance_amount <= 0:
             invoice_id = Invoice.objects.get(invoice_id=pr_data["invoice_id"])
             print('invoice_id', invoice_id)
             invoice_id.payment_status = 'paid'
@@ -553,12 +545,10 @@ class paymentreceivenew_fromViewSet(viewsets.ModelViewSet):
             invoice_id.amount_due = pr_data["balance_amount"]
             invoice_id.save()
             print('invoice amount due updated to ', invoice_id.amount_due)
-
-
         serializer = PRSerializer(pr_id)  # browser
         return Response(serializer.data)
 
-
+from django.db.models import Q
 
 #Updating the Payment Recived 
 class UpdtPaymentRCvViewset(viewsets.ModelViewSet):
@@ -567,28 +557,94 @@ class UpdtPaymentRCvViewset(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
-        pr_data = request.data
+        pr_file_data = None
+        try:
+            pr_data = json.loads(request.data['data'])
+            pr_file_data = request.FILES.get('attach_file')
+            del pr_data['attach_file']
+        except:
+            pr_data = request.data
+
+        print(pr_data)
         #Cehck the Pr id in pr tabel
         pr = PR.objects.get(pr_id=pk)
-        customer_id=SalesCustomer.objects.get(customer_id=pr_data["customer_id"])
-        invoice_id=Invoice.objects.get(invoice_id=pr_data['invoice_id'])
-        company_id=Company.objects.get(company_id=pr_data['company_id'])
-
-
         serializer = updtPRMSerializer(pr, data=pr_data)
-
+        print(pr_file_data is None)
+        print(pr_file_data)
+        company_id = pr.company_id
         if serializer.is_valid():
+            if pr_file_data is not None:
+                pr.attach_file  = pr_file_data
+                pr.save()
             serializer.save()
             msg="Details Updated Successfully"
             
         else:
-                return Response(serializer.errors, status=400)    
+            print(serializer.errors)
+            return Response(serializer.errors, status=400)
 
-        account_list=MasterTransaction.objects.get(L1detail_id=pr.pr_id)
+        account_list=MasterTransaction.objects.get(Q(L1detail_id=pr.pr_id) & ~Q(to_acc_name='Bank Fees and Charges'))
+        account_list.updateBalance(pr_data['amount_received'], pr_data['amount_received'])
         account_list.credit=float(pr_data['amount_received'])
         account_list.debit=float(pr_data['amount_received'])
+
         account_list.save()
+        try:
+            account_list = MasterTransaction.objects.get(Q(L1detail_id=pr.pr_id) & Q(to_acc_name='Bank Fees and Charges'))
+            account_list.updateBalance(pr_data['bank_charges'], pr_data['bank_charges'])
+            account_list.credit = float(pr_data['bank_charges'])
+            account_list.debit = float(pr_data['bank_charges'])
+            account_list.save()
+        except:
+            if pr_data['bank_charges'] is not None and float(pr_data['bank_charges']) > 0:
+                # transaction_list.append(["Bank Fees and Charges","bank_charges"])
+                From_Bank = COA.objects.get(company_id=company_id, account_name="Bank Fees and Charges")
+                account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
+                MasterTransaction.objects.create(
+                    L1detail_id=pr.pr_id,
+                    L1detailstbl_name='PR',
+                    L3detail_id=pr.invoice_id,
+                    L3detailstbl_name='invoice',
+                    main_module='Sales',
+                    module='Payment Received',
+                    sub_module='PR',
+                    transc_deatils='Payment Received',
+                    trans_date=pr_data["payment_date"],
+                    banking_module_type='Customer Payment',
+                    journal_module_type='Invoice Payment',
+                    trans_status='Manually Added',
+                    debit=pr_data["bank_charges"],
+                    to_account=From_Bank.coa_id,
+                    to_acc_type=From_Bank.account_type,
+                    to_acc_head=From_Bank.account_head,
+                    to_acc_subhead=From_Bank.account_subhead,
+                    to_acc_name=From_Bank.account_name,
+                    credit=pr_data["bank_charges"],
+                    from_account=account_receivable.coa_id,
+                    from_acc_type=account_receivable.account_type,
+                    from_acc_head=account_receivable.account_head,
+                    from_acc_subhead=account_receivable.account_subhead,
+                    from_acc_name=account_receivable.account_name,
+                    customer_id=pr.customer_id,
+                    company_id=company_id)
+
+        balance_amount = float(pr_data["balance_amount"])
+        print(balance_amount)
+        if balance_amount <= 0:
+            invoice_id = Invoice.objects.get(invoice_id=pr_data["invoice_id"])
+            print('invoice_id', invoice_id)
+            invoice_id.payment_status = 'paid'
+            invoice_id.amount_due = pr_data["balance_amount"]
+            invoice_id.save()
+            print('invoice status updated to ', invoice_id.payment_status)
+        else:
+            invoice_id = Invoice.objects.get(invoice_id=pr_data["invoice_id"])
+            invoice_id.payment_status = "unpaid"
+            invoice_id.amount_due = pr_data["balance_amount"]
+            invoice_id.save()
+            print('invoice amount due updated to ', invoice_id.amount_due)
 
         return Response(serializer.data)    
 

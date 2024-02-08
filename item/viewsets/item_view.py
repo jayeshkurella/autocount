@@ -17,12 +17,14 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
 from rest_framework import status
+from django.db import transaction
 # creating the item to added item table values
 class itemViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         item_data = request.data
         print("item_data", item_data)
@@ -67,7 +69,7 @@ class itemViewSet(viewsets.ModelViewSet):
         print(data)
 
         
-        if int(item_data['opening_stock']) >0:
+        if int(item_data['opening_stock']) > 0:
             item=Item.objects.get(item_id=data['item_id'])
             print(item)  
             stock_items=Stock.objects.create(
@@ -135,6 +137,8 @@ class itemList(generics.ListAPIView):
 
 #getitemshortbycompanyid
 @api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 @renderer_classes([JSONRenderer])
 def getitemshortpaginationbycompanyid(request, comp_id):
     # Get the 'limit' and 'offset' parameters from the query string
@@ -143,6 +147,8 @@ def getitemshortpaginationbycompanyid(request, comp_id):
 
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
+    print(request.user)
+    # companies = Company.objects.filter(user=request.user).values_list('company_id', flat=True)
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -151,8 +157,8 @@ def getitemshortpaginationbycompanyid(request, comp_id):
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = Item.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        items = Item.objects.filter(company_id=comp_id)[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -166,21 +172,21 @@ def getitemshortbycompanyid(request, comp_id):
    
     
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = Item.objects.filter(company_id=company).order_by('-created_date')
+        # companies = Company.objects.filter(user=request.user).values_list('company_id', flat=True)
+        # print(companies)
+        items = Item.objects.filter(company_id=comp_id)
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     serializer = ItemSerializer(items, many=True)
     return Response(serializer.data)
-    # Serialize the items and return the paginated response
-    response = ItemSerializer(items, many=True).data
-    return Response(response)
+
 
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def ShortItemAll(request,comp_id):
+    # companies = Company.objects.filter(user=request.user).values_list('company_id', flat=True)
     item = Item.objects.filter(company_id=comp_id)
     serializer = ShortItemAllSerializer(item, many=True)
     return Response(serializer.data)

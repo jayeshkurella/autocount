@@ -49,7 +49,7 @@ class UpdtJoinSoItemSerializer(serializers.ModelSerializer):
 class SalesOrderSerializerUpdate(serializers.ModelSerializer):
     class Meta:
         model = SO
-        fields = '__all__'
+        exclude = ['attach_file']
         
         
 class SalesOrderShortByCompany_idSerializer(serializers.ModelSerializer):

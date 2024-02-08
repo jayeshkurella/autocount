@@ -15,8 +15,7 @@ from salescustomer.models.Salescustomer_model import SalesCustomer
 from salescustomer.models.Invoice_model import Invoice
 from purchase.serializers.Paymentmade_serializers import PaymentmadeSerializer
 from purchase.models.Vendor_model import Vendor
-import threading
-# Create your views here.
+from django.db import transaction
 
 def background_task(file, bank, id):
     parseStatement(file, bank, id)
@@ -61,7 +60,7 @@ class FileUploadView(APIView):
         response['results'] = serializer.data
         return Response(response)
 
-
+    @transaction.atomic
     def post(self,request):
         print(request.data)
         bank = request.data.pop('bank')
@@ -100,6 +99,7 @@ class TransactionOldView(APIView):
         serializer.is_valid()
         return Response(serializer.data)
 
+    @transaction.atomic
     def post(self,request):
         serializer = TransactionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -130,7 +130,7 @@ class TransactionView(APIView):
         response['results'] = serializer.data
         return Response(response)
 
-
+    @transaction.atomic
     def post(self,request):
         serializer = TransactionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -148,6 +148,7 @@ class TransactionDetailView(APIView):
         serializer.is_valid()
         return Response(serializer.data)
 
+    @transaction.atomic
     def post(self,request):
         print(request.data)
         serializer = TransactionDetailSerializer(data=request.data)
@@ -163,6 +164,7 @@ class MultiPaymentView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self,request):
         data = request.data
         payments = data.get('payments',None)
@@ -208,7 +210,7 @@ class MultiPaymentView(APIView):
                 prmast.save()
                 balance_amount = ser["balance_amount"]
                 print(f"balance amount is {balance_amount}")
-                if float(balance_amount) == 0:
+                if float(balance_amount) <= 0:
                     invoice_id = Invoice.objects.get(invoice_id=ser["invoice_id"])
 
                     invoice_id.payment_status = 'paid'
@@ -242,6 +244,7 @@ class MultiPaymentMadeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self,request):
         data = request.data
         payments = data.get('payments',None)
@@ -288,7 +291,7 @@ class MultiPaymentMadeView(APIView):
                 balance_amount = ser["balance_amount"]
                 print(f"balance amount is {balance_amount}")
                 bill_id = Bill.objects.get(bill_id=ser["bill_id"])
-                if float(balance_amount) == 0:
+                if float(balance_amount) <= 0:
 
                     bill_id.payment_status = 'paid'
                     bill_id.amount_due = ser["balance_amount"]

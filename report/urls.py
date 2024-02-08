@@ -70,4 +70,5 @@ urlpatterns = [
     #Payment Made Excel Report creating and Download this excel
     path('PMExcelReport/<uuid:comp_id>/<from_date>/<to_date>/',views.PMExcelReport),
     path('DownloadPMexcel/<str:file_name>',views.download_PM_Report_Excel),
+    path('dashboard-report/<uuid:company_id>/',DashboardReportView.as_view())
 ]

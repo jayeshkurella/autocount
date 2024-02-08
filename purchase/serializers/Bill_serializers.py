@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from purchase .models import Bill
-from .Bill_Item_serializers import BillItemSerializer
+from .Bill_Item_serializers import BillItemSerializer,BillItemSerializerGet
 class BillSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bill
@@ -33,12 +33,16 @@ class billbyvendorSerializer(serializers.ModelSerializer):
         
         
 class JoinBillAndBillItemSerializer(serializers.ModelSerializer):
-    bill_items = BillItemSerializer(many=True)
+    bill_items = BillItemSerializerGet(many=True)
     class Meta:
         model = Bill
         fields = '__all__'
         depth=1
-        
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['pm_ids'] = [i.pm_id for i in instance.bill_paymentmade.all()]
+        return representation
         
 class VendorBillSerializer(serializers.ModelSerializer):     
     class Meta:   
