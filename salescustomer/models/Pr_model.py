@@ -13,7 +13,7 @@ from salescustomer.BaseModel import BaseDateid, BaseTaxAmount
 class PR(BaseDateid):
     pr_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     item_id = models.ForeignKey("item.Item", on_delete=models.SET_NULL, null=True)
-    invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True)
+    invoice_id = models.ForeignKey("salescustomer.Invoice", on_delete=models.SET_NULL, null=True,related_name='invoice_prs')
     coa_id = models.ForeignKey("coa.COA", on_delete=models.SET_NULL, null=True)
     so_id = models.ForeignKey("salescustomer.SO", on_delete=models.SET_NULL, null=True)
     dc_id = models.ForeignKey("salescustomer.DC", on_delete=models.SET_NULL, null=True)
