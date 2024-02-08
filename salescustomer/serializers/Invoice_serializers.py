@@ -49,7 +49,10 @@ class JoinInvoiceAndInvoiceItemSerializer(serializers.ModelSerializer):
         model = Invoice
         fields = '__all__'
         depth = 1
-
+    def to_representation(self,instance):
+        representation = super().to_representation(instance)
+        representation['pr_ids'] = [i.pr_id for i in  instance.invoice_prs.all()]
+        return representation
 
 
 class InvoiceAndInvoiceItem2ASerializer(serializers.ModelSerializer):

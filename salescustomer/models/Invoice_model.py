@@ -27,6 +27,7 @@ class Invoice(BaseDateid):
     invoice_status = models.CharField(max_length=50, blank=True, default='null', null=True)
     invoice_date = models.DateField(blank=True, null=True)
     is_invoice_generated = models.BooleanField(default=False)
+    retail_invoice = models.BooleanField(default=False)
     payment_status = models.CharField(max_length=50, blank=True, default='null', null=True)
     amount_due = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     amount_received = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
@@ -86,7 +87,7 @@ class Invoice(BaseDateid):
         verbose_name_plural = 'Invoice'
         # ordering=('date')
     def __str__(self):
-        return self.invoice_serial
+        return f"{self.invoice_serial} => {self.retail_invoice}"
 # @receiver(post_save, sender=Invoice)
 # def subscribe_user(sender,created, instance, **kwargs):
 #     if created:

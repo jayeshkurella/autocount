@@ -32,7 +32,7 @@ from salescustomer.models.Employee_model import Employee
 from salescustomer.models.Invoice_item_model import InvoiceItem
 from salescustomer.models.Tcs_model import TCS
 from salescustomer.serializers.Invoice_item_serializers import InvoiceItemSerializer
-from utility import save_attach_file
+from django.db import transaction
 
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
@@ -129,8 +129,7 @@ class InvoiceItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, 
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
-            return_data['attach_file'] = 'salescustomer/invoicefile_download/{}/'.format(
-                pk)
+
             return Response({
                 'data': return_data
             })
@@ -298,9 +297,10 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
     # here is the entry for invoice
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         invoice_data_converte = request.data['data']
-        print(invoice_data_converte)
+        # print(invoice_data_converte)
         user=request.user
         print('HIIIIIIII USER DATA',user,)
         
@@ -314,12 +314,6 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         # invoice_data = request.data['data']
 
         invoice_file_data = request.FILES.get('attach_file')
-        print("  //////////////////////////// invoice_file_data", type(invoice_file_data))
-       
-
-        # Branch_id=invoice_data["branch_id"]
-        # if Branch_id is not None:
-        #     Branch_id=Branch.objects.get(branch_id=Branch_id)
 
         all_invoice_items = invoice_data["invoice_items"]
         company_id = Company.objects.get(company_id=invoice_data["company_id"])
@@ -338,9 +332,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         tcs_id = invoice_data['tcs_id']
         if tcs_id is not None:
             tcs_id = TCS.objects.get(tcs_id=tcs_id)
-        # Invoice fields
-        # global invoice_id
-        # Creating the invoice And Save the Invoice salescustomer_invoice table
+        print(tcs_id)
         invoice_data['amount_due'] = invoice_data["total"]
         invoice_serializer = InvoiceSerializer(data=invoice_data)
         if invoice_serializer.is_valid():
@@ -370,6 +362,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 ser = ChargeTransactionSerializer(data=each)
 
                 if not ser.is_valid():
+                    print(">>>>>>>>>>>>>>>>>>>>>>>>>>>")
                     print(ser.errors)
                 else:
                     ser.save()
@@ -486,21 +479,10 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 else:
                     return Response("This CN Already Converted")
             
-            
-        # File Rename Code The File is Save By Invoice id
 
-        items = sorted(all_invoice_items, key=itemgetter('coa_id'))
-        print('@@@@@',items)
-        
-        
         account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
-        # Display data grouped by 'coa_id'
-        if invoice_data['payment_status'] == "paid":
-            account_receivable = COA.objects.get(company_id=company_id, account_name="Sales to Customer(Cash)")
-        else:
-            account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
 
-        for item in items:
+        for item in all_invoice_items:
             print('item is here$$$$$$$',item["coa_id"])
             coa=COA.objects.get(coa_id=item["coa_id"])
             print('coa_type',type(coa))
@@ -527,26 +509,16 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                                                        )
             invoice_items.save()
             
-            
-            
-            
-        #This Section is Stock Main Section 
-        #All The Value Save In Stock Table Section
-        #The Sales Stock Value To Be Decrease means Stock Out field be updatedIGST_TAX
-            #Stock out last rate invoice stock journal all the claculation
-            #depends on FIFO Method last rate 
-            item_value=Item.objects.get(item_id=item["item_id"])
-            items_inventory=invoice_data.get('invoice_items')
-            track_inventory=items_inventory[0].get('selected_item_name',{}).get('track_inventory')
-            print('inventory',track_inventory)
-            if track_inventory==True:
+            item_obj=Item.objects.get(item_id=item["item_id"])
+            track_inventory=item_obj.track_inventory
+            if track_inventory == True:
                 stk_in = Stock.objects.filter(item_id=item["item_id"]).exclude(stock_in=0).order_by('created_date')
                 stk_out = Stock.objects.filter(item_id=item["item_id"]).exclude(stock_out=0).order_by('created_date')
 
                 print(stk_out)
                 stock_int_items = stk_in
                 already_stock_out_items = stk_out
-                item_to_sell = item["quantity"]
+                item_to_sell = int(float(item["quantity"]))
 
                 # -------------------------------------------------
 
@@ -558,13 +530,13 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 sum_of_already_stock_out = sum([_.stock_out for _ in already_stock_out_items])
                 print("sum_of_already_stock_out", sum_of_already_stock_out)
 
-                if sum_of_stock_in - (sum_of_already_stock_out + item_to_sell) < 0:
+                if sum_of_stock_in - (sum_of_already_stock_out + int(item_to_sell)) < 0:
                     return Response({"msg":"Stock is not available"})
 
                 print("Stock available")
                 current_stock = sum_of_stock_in - sum_of_already_stock_out
-                print('item is here', item_value.item_id)
-                current_assets_last_stock = Stock.objects.filter(item_id=item_value.item_id).latest('created_date')
+
+                current_assets_last_stock = Stock.objects.filter(item_id=item_obj.item_id).latest('created_date')
                 print("current Assets_value", current_assets_last_stock.amount)
                 future_stock_outs = []
 
@@ -628,57 +600,51 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
 
                             item_to_sell = 0
 
-                    print("------------")
 
-            
-               
-            #This Section Is Stock Journal Transaction 
-            #Stock Charetd Account name is Inventory Assets
-            #item select time has three chart of account must be
-            #Sales Account,Purchase Account ,Inventory Accounts
-            
-                    inv_item=invoice_data.get('invoice_items')
-                    purchase_account=inv_item[0].get('selected_item_name').get('purchase_account')
-                    inventory_account=inv_item[0].get('selected_item_name').get('inventory_account')
+
+                    purchase_account=item_obj.purchase_account
+                    inventory_account=item_obj.inventory_account
+                    TO_COA = None
+                    FROM_COA = None
                     if purchase_account is not None:           
-                                        TO_COA = COA.objects.get(company_id=company_id,coa_id=purchase_account)
+                        TO_COA = COA.objects.get(company_id=company_id,coa_id=purchase_account)
                     else:
-                                        print("No Chart of Account Found")
+                        print("No Chart of Account Found")
                     if inventory_account is not None:
-                                        FROM_COA=COA.objects.get(company_id=company_id,coa_id=inventory_account)
+                        FROM_COA=COA.objects.get(company_id=company_id,coa_id=inventory_account)
                     else:
-                                print("No Chart of Account Found")
-                                
-                    print('item rate',future_stock_outs.rate)
-                    print('item quantity',future_stock_outs.quantity)
-                    stkmast = MasterTransaction.objects.create(
-                        L1detail_id=invoice_id.invoice_id,
-                        L1detailstbl_name='Invoice',
-                        L2detail_id=future_stock_outs.st_id,
-                        L2detailstbl_name='Stock',
-                        main_module='Sales',
-                        module='Invoice',
-                        sub_module='Invoice',
-                        transc_deatils='Invoice',
-                        banking_module_type='Invoice',
-                        journal_module_type='Invoice',
-                        trans_date=invoice_data["invoice_date"],
-                        trans_status='Manually Added',
-                        debit=future_stock_outs.rate*future_stock_outs.quantity,
-                        to_account=TO_COA.coa_id,
-                        to_acc_type=TO_COA.account_type,
-                        to_acc_head=TO_COA.account_head,
-                        to_acc_subhead=TO_COA.account_subhead,
-                        to_acc_name=TO_COA.account_name,
-                        credit=future_stock_outs.rate*future_stock_outs.quantity,
-                        from_account=FROM_COA.coa_id,
-                        from_acc_type=FROM_COA.account_type,
-                        from_acc_head=FROM_COA.account_head,
-                        from_acc_subhead=FROM_COA.account_subhead,
-                        from_acc_name=FROM_COA.account_name,
-                        company_id=company_id,
-                        customer_id=cust_id)
-                    stkmast.save()
+                        print("No Chart of Account Found")
+                    if TO_COA and FROM_COA:
+                        print('item rate',future_stock_outs.rate)
+                        print('item quantity',future_stock_outs.quantity)
+                        stkmast = MasterTransaction.objects.create(
+                            L1detail_id=invoice_id.invoice_id,
+                            L1detailstbl_name='Invoice',
+                            L2detail_id=future_stock_outs.st_id,
+                            L2detailstbl_name='Stock',
+                            main_module='Sales',
+                            module='Invoice',
+                            sub_module='Invoice',
+                            transc_deatils='Invoice',
+                            banking_module_type='Invoice',
+                            journal_module_type='Invoice',
+                            trans_date=invoice_data["invoice_date"],
+                            trans_status='Manually Added',
+                            debit=future_stock_outs.rate*future_stock_outs.quantity,
+                            to_account=TO_COA.coa_id,
+                            to_acc_type=TO_COA.account_type,
+                            to_acc_head=TO_COA.account_head,
+                            to_acc_subhead=TO_COA.account_subhead,
+                            to_acc_name=TO_COA.account_name,
+                            credit=future_stock_outs.rate*future_stock_outs.quantity,
+                            from_account=FROM_COA.coa_id,
+                            from_acc_type=FROM_COA.account_type,
+                            from_acc_head=FROM_COA.account_head,
+                            from_acc_subhead=FROM_COA.account_subhead,
+                            from_acc_name=FROM_COA.account_name,
+                            company_id=company_id,
+                            customer_id=cust_id)
+                        stkmast.save()
                         
         # 0%GST and 0%IGST Calculation
         Zero_tax=invoice_data.get('invoice_items')
@@ -810,8 +776,8 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             
         #Invoice Transaction Discount is Valid to excute this Code
         if invoice_data['discount']!=0:  
-            TO_COA = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
-            account_receivable = COA.objects.get(company_id=company_id, account_name="Discount")
+            # TO_COA = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
+            account_payable = COA.objects.get(company_id=company_id, account_name="Discount")
             invomast = MasterTransaction.objects.create(
                 L1detail_id=invoice_id.invoice_id,
                 L1detailstbl_name='Invoice',
@@ -824,12 +790,311 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 trans_date=invoice_data["invoice_date"],
                 trans_status='Manually Added',
                 debit=invoice_data['discount'],
+                to_account=account_payable.coa_id,
+                to_acc_type=account_payable.account_type,
+                to_acc_head=account_payable.account_head,
+                to_acc_subhead=account_payable.account_subhead,
+                to_acc_name=account_payable.account_name,
+                credit=invoice_data['discount'],
+                from_account=account_receivable.coa_id,
+                from_acc_type=account_receivable.account_type,
+                from_acc_head=account_receivable.account_head,
+                from_acc_subhead=account_receivable.account_subhead,
+                from_acc_name=account_receivable.account_name,
+                company_id=company_id,
+                customer_id=cust_id)
+            invomast.save()
+        serializer = InvoiceSerializer(invoice_id)
+        return Response(serializer.data,status=201)
+
+
+
+from rest_framework.views import APIView
+class UpdateInvoiceView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def put(self, request, pk):
+        invoice_file_data = None
+        try:
+            invoice_data = request.data['data']
+            invoice_data = json.loads(invoice_data)
+            invoice_file_data = request.FILES.get('attach_file')
+        except:
+            invoice_data = request.data
+        invoice = Invoice.objects.get(invoice_id=pk)
+        comp_id = Company.objects.get(company_id=invoice_data["company_id"])
+        employee_id = None
+        employee_id = invoice_data["emp_id"]
+        if employee_id is not None:
+            employee_id = Employee.objects.get(emp_id=employee_id)
+        tcs_id = None
+        tcs_id = invoice_data['tcs_id']
+        if tcs_id is not None:
+            tcs_id = TCS.objects.get(tcs_id=tcs_id)
+        try:
+            cust_id = SalesCustomer.objects.get(
+                customer_id=invoice_data["customer_id"])
+        except:
+            cust_id = None
+        invoice.invoice_items.all().delete()
+        Stock.objects.filter(ref_id=invoice.invoice_id).delete()
+        ChargeTransaction.objects.filter(invoice_id=invoice).delete()
+        MasterTransaction.objects.filter(L1detail_id=invoice.invoice_id).delete()
+        invoice_data['amount_due'] = invoice_data["total"]
+        serializer = InvoiceSerializer(invoice, data=invoice_data)
+        if serializer.is_valid():
+            invoice_id=serializer.save()
+            invoice_id.tcs_id = tcs_id
+            invoice_id.emp_id = employee_id
+            if invoice_file_data:
+                invoice_id.attach_file = invoice_file_data
+            invoice_id.customer_id = cust_id
+            invoice_id.save()
+            # return Response({"data":serializer.data})
+        else:
+             print(serializer.errors)
+             return Response(serializer.errors, status=400)
+        charges_items = invoice_data['charges_items']
+        print(charges_items)
+
+        if charges_items:
+            for each in charges_items:
+                each['invoice_id'] = invoice_id.invoice_id
+                data = {'chg_id': each['chg_id'], 'invoice_id': invoice_id.invoice_id, 'total_amt': each['total_amt'],
+                        'amt': each['amt'], 'name': each['name']}
+                ser = ChargeTransactionSerializer(data=data)
+                if not ser.is_valid():
+                    print(ser.errors)
+                else:
+                    ser.save()
+                    print(ser.data)
+                    chg = ChargeTransaction.objects.get(chg_transaction_id=ser.data['chg_transaction_id'])
+                    print(chg)
+                    invoice_id.charges.add(chg)
+                    invoice_id.save()
+        all_invoice_items = invoice_data["invoice_items"]
+        company_id = Company.objects.get(company_id=invoice_data["company_id"])
+        for item in all_invoice_items:
+            print('item is here$$$$$$$', item["coa_id"])
+            coa = COA.objects.get(coa_id=item["coa_id"])
+            print('coa_type', type(coa))
+
+            # Created the debitnote items entries. for one debitnote many items to be created.
+            invoice_items = InvoiceItem.objects.create(invoice_id=invoice_id,
+                                                       item_id=Item.objects.get(
+                                                           item_id=item["item_id"]),
+                                                       coa_id=coa,
+                                                       item_name=item["item_name"],
+                                                       rate=item["rate"],
+                                                       quantity=item["quantity"],
+                                                       tax_rate=item["tax_rate"],
+                                                       tax_name=item["tax_name"],
+                                                       tax_type=item["tax_type"],
+                                                       sgst_amount=item["sgst_amount"],
+                                                       cgst_amount=item["cgst_amount"],
+                                                       igst_amount=item["igst_amount"],
+                                                       discount=item["discount"],
+                                                       cess_rate=item['cess_rate'],
+                                                       cess_amount=item['cess_amount'],
+                                                       # taxamount=item["taxamount"],
+                                                       amount=item["amount"]
+                                                       )
+            invoice_items.save()
+
+            item_obj = Item.objects.get(item_id=item["item_id"])
+            track_inventory = item_obj.track_inventory
+            if track_inventory == True:
+                stk_in = Stock.objects.filter(item_id=item["item_id"]).exclude(stock_in=0).order_by('created_date')
+                stk_out = Stock.objects.filter(item_id=item["item_id"]).exclude(stock_out=0).order_by('created_date')
+
+                print(stk_out)
+                stock_int_items = stk_in
+                already_stock_out_items = stk_out
+                item_to_sell = int(float(item["quantity"]))
+
+                # -------------------------------------------------
+
+                # Check if the stock is available
+                sum_of_stock_in = sum([_.stock_in for _ in stock_int_items])
+                sum_of_stock_in_amount = sum([_.amount for _ in stock_int_items])
+                print("sum_of_stock_in_amount", sum_of_stock_in_amount)
+
+                sum_of_already_stock_out = sum([_.stock_out for _ in already_stock_out_items])
+                print("sum_of_already_stock_out", sum_of_already_stock_out)
+
+                if sum_of_stock_in - (sum_of_already_stock_out + int(item_to_sell)) < 0:
+                    return Response({"msg": "Stock is not available"})
+
+                print("Stock available")
+                current_stock = sum_of_stock_in - sum_of_already_stock_out
+
+                current_assets_last_stock = Stock.objects.filter(item_id=item_obj.item_id).latest('created_date')
+                print("current Assets_value", current_assets_last_stock.amount)
+                future_stock_outs = []
+
+                for stock_in_item in stock_int_items:
+                    print(stock_in_item)
+                    if item_to_sell == 0:
+                        break
+                    if sum_of_already_stock_out - stock_in_item.stock_in >= 0:
+                        print("\tItem fully sold")
+                        sum_of_already_stock_out = sum_of_already_stock_out - stock_in_item.stock_in
+                        print("\tRemaining already sold items: ", sum_of_already_stock_out)
+                        continue
+
+                    if sum_of_already_stock_out > 0:
+                        print("\tItem partially unsold")
+                        remaining_unsold_items = stock_in_item.stock_in - sum_of_already_stock_out
+                        print("\tRemaining unsold items", remaining_unsold_items)
+                        sum_of_already_stock_out = 0
+                    else:
+                        print("\tItem fully unsold")
+                        remaining_unsold_items = stock_in_item.stock_in
+
+                    if item_to_sell > remaining_unsold_items:
+                        print("\tMore items need to be sold")
+                        print(f"\tSelling {remaining_unsold_items} items")
+
+                        future_stock_outs = Stock.objects.create(
+                            item_id=item["item_id"],
+                            item_name=item["item_name"],
+                            stock_out=remaining_unsold_items,
+                            ref_id=invoice_id.invoice_id,
+                            amount=current_assets_last_stock.amount - remaining_unsold_items * stock_in_item.rate,
+                            rate=current_assets_last_stock.rate,
+                            ref_tblname='Invoice',
+                            quantity=remaining_unsold_items,
+                            formname='Invoice',
+                            stage='Add Stages',
+                            date=invoice_data["invoice_date"],
+                            company_id=company_id)
+                        current_assets_last_stock.amount = current_assets_last_stock.amount - remaining_unsold_items * stock_in_item.rate
+                        current_stock = current_stock - remaining_unsold_items
+
+                        item_to_sell = item_to_sell - remaining_unsold_items
+                        print(f"\t{item_to_sell} still needed by the buyer")
+                    else:
+                        print(f"\tSelling {item_to_sell} items")
+                        future_stock_outs = Stock.objects.create(
+                            item_id=item["item_id"],
+                            item_name=item["item_name"],
+                            stock_out=item_to_sell,
+                            ref_id=invoice_id.invoice_id,
+                            amount=current_assets_last_stock.amount - item_to_sell * stock_in_item.rate,
+                            rate=current_assets_last_stock.rate,
+                            quantity=item_to_sell,
+                            ref_tblname='Invoice',
+                            module='Sales',
+                            formname='Invoice',
+                            stage='Add Stages',
+                            date=invoice_data["invoice_date"],
+                            company_id=company_id)
+
+                        item_to_sell = 0
+
+                    purchase_account = item_obj.purchase_account
+                    inventory_account = item_obj.inventory_account
+                    TO_COA = None
+                    FROM_COA = None
+                    if purchase_account is not None:
+                        TO_COA = COA.objects.get(company_id=company_id, coa_id=purchase_account)
+                    else:
+                        print("No Chart of Account Found")
+                    if inventory_account is not None:
+                        FROM_COA = COA.objects.get(company_id=company_id, coa_id=inventory_account)
+                    else:
+                        print("No Chart of Account Found")
+                    if TO_COA and FROM_COA:
+                        print('item rate', future_stock_outs.rate)
+                        print('item quantity', future_stock_outs.quantity)
+                        stkmast = MasterTransaction.objects.create(
+                            L1detail_id=invoice_id.invoice_id,
+                            L1detailstbl_name='Invoice',
+                            L2detail_id=future_stock_outs.st_id,
+                            L2detailstbl_name='Stock',
+                            main_module='Sales',
+                            module='Invoice',
+                            sub_module='Invoice',
+                            transc_deatils='Invoice',
+                            banking_module_type='Invoice',
+                            journal_module_type='Invoice',
+                            trans_date=invoice_data["invoice_date"],
+                            trans_status='Manually Added',
+                            debit=future_stock_outs.rate * future_stock_outs.quantity,
+                            to_account=TO_COA.coa_id,
+                            to_acc_type=TO_COA.account_type,
+                            to_acc_head=TO_COA.account_head,
+                            to_acc_subhead=TO_COA.account_subhead,
+                            to_acc_name=TO_COA.account_name,
+                            credit=future_stock_outs.rate * future_stock_outs.quantity,
+                            from_account=FROM_COA.coa_id,
+                            from_acc_type=FROM_COA.account_type,
+                            from_acc_head=FROM_COA.account_head,
+                            from_acc_subhead=FROM_COA.account_subhead,
+                            from_acc_name=FROM_COA.account_name,
+                            company_id=company_id,
+                            customer_id=cust_id)
+                        stkmast.save()
+        Zero_tax = invoice_data.get('invoice_items')
+        GST_TAX = None
+        GST_TAX = Zero_tax[0]
+
+        if GST_TAX == Zero_tax[0].get('selected_tax_name') is not None:
+            GST_TAX = Zero_tax[0].get('selected_tax_name', {}).get('tax_name')
+        else:
+            pass
+
+        IGST_TAX = GST_TAX
+        if GST_TAX == 'GST0 [0%]':
+            Both_Tax = GST_TAX
+
+        else:
+            Both_Tax = None
+
+        if IGST_TAX == 'IGST0 [0%]':
+            IGST_0 = IGST_TAX
+        else:
+            IGST_0 = None
+
+        transaction_list = []  # This Empty List added the append
+        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
+        if float(invoice_data['tcs_amount']) > 0:
+            transaction_list.append(["TCS Payable", "tcs_amount"])
+        if float(invoice_data['shipping_charges']) > 0:
+            transaction_list.append(["Shipping Charges", "shipping_charges"])
+        if float(invoice_data['cgst_total']) > 0 or Both_Tax:
+            transaction_list.append(["Output CGST", "cgst_total"], )
+        if float(invoice_data['sgst_total']) > 0 or Both_Tax:
+            transaction_list.append(["Output SGST", "sgst_total"])
+        if float(invoice_data['igst_total']) > 0 or IGST_0:
+            transaction_list.append(["Output IGST", "igst_total"], )
+        if float(invoice_data['cess_total']) > 0:
+            transaction_list.append(["Output CESS", "cess_total"], )
+        if float(invoice_data.get('total_charges', 0)) > 0:
+            transaction_list.append(["Output Charges", "total_charges"], )
+        for transaction in transaction_list:
+            # List Of index added 0 is get Account_name
+            TO_COA = COA.objects.get(company_id=company_id, account_name=transaction[0])
+            MasterTransaction.objects.create(
+                L1detail_id=invoice_id.invoice_id,
+                L1detailstbl_name='Invoice',
+                main_module='Sales',
+                module='Invoice',
+                sub_module='Invoice',
+                transc_deatils='Invoice',
+                banking_module_type='Invoice',
+                journal_module_type='Invoice',
+                trans_date=invoice_data["invoice_date"],
+                trans_status='Manually Added',
+                debit=invoice_data[transaction[1]],
                 to_account=account_receivable.coa_id,
                 to_acc_type=account_receivable.account_type,
                 to_acc_head=account_receivable.account_head,
                 to_acc_subhead=account_receivable.account_subhead,
                 to_acc_name=account_receivable.account_name,
-                credit=invoice_data['discount'],
+                credit=invoice_data[transaction[1]],
                 from_account=TO_COA.coa_id,
                 from_acc_type=TO_COA.account_type,
                 from_acc_head=TO_COA.account_head,
@@ -837,13 +1102,69 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 from_acc_name=TO_COA.account_name,
                 company_id=company_id,
                 customer_id=cust_id)
-            invomast.save()
-        serializer = InvoiceSerializer(invoice_id)    
+        coa_amount_dict = {}
+
+        for invoice_item in all_invoice_items:
+            if coa_amount_dict.get(invoice_item['coa_id']) is None:
+                coa_amount_dict[invoice_item['coa_id']] = invoice_item['amount']
+            else:
+                coa_amount_dict[invoice_item['coa_id']] = float(coa_amount_dict[invoice_item['coa_id']]) + float(invoice_item['amount'])
+        for coa_id, amount in coa_amount_dict.items():
+            TO_COA = COA.objects.get(coa_id=coa_id)
+            MasterTransaction.objects.create(
+                    L1detail_id=invoice_id.invoice_id,
+                    L1detailstbl_name='Invoice',
+                    main_module='Sales',
+                    module='Invoice',
+                    sub_module='Invoice',
+                    transc_deatils='Invoice',
+                    banking_module_type='Invoice',
+                    journal_module_type='Invoice',
+                    trans_date=invoice_data["invoice_date"],
+                    trans_status='Manually Added',
+                    debit=amount,
+                    to_account=account_receivable.coa_id,
+                    to_acc_type=account_receivable.account_type,
+                    to_acc_head=account_receivable.account_head,
+                    to_acc_subhead=account_receivable.account_subhead,
+                    to_acc_name=account_receivable.account_name,
+                    credit=amount,
+                    from_account=TO_COA.coa_id,
+                    from_acc_type=TO_COA.account_type,
+                    from_acc_head=TO_COA.account_head,
+                    from_acc_subhead=TO_COA.account_subhead,
+                    from_acc_name=TO_COA.account_name,
+                    company_id=company_id,
+                    customer_id=cust_id)
+        if invoice_data['discount'] != 0:
+
+            account_payable = COA.objects.get(company_id=company_id, account_name="Discount")
+            MasterTransaction.objects.create(
+                L1detail_id=invoice_id.invoice_id,
+                L1detailstbl_name='Invoice',
+                main_module='Sales',
+                module='Invoice',
+                sub_module='Invoice',
+                transc_deatils='Invoice',
+                banking_module_type='Invoice',
+                journal_module_type='Invoice',
+                trans_date=invoice_data["invoice_date"],
+                trans_status='Manually Added',
+                debit=invoice_data['discount'],
+                to_account=account_payable.coa_id,
+                to_acc_type=account_payable.account_type,
+                to_acc_head=account_payable.account_head,
+                to_acc_subhead=account_payable.account_subhead,
+                to_acc_name=account_payable.account_name,
+                credit=invoice_data['discount'],
+                from_account=account_receivable.coa_id,
+                from_acc_type=account_receivable.account_type,
+                from_acc_head=account_receivable.account_head,
+                from_acc_subhead=account_receivable.account_subhead,
+                from_acc_name=account_receivable.account_name,
+                company_id=company_id,
+                customer_id=cust_id)
         return Response(serializer.data)
-
-
-
-
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
@@ -914,12 +1235,29 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
     serializer_class = InvoiceSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
+
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
-        #dxfxfddfc
-        invoice_data=request.data
+        invoice_file_data = None
+        try:
+            invoice_data = request.data['data']
+            invoice_data = json.loads(invoice_data)
+            invoice_file_data = request.FILES.get('attach_file')
+        except:
+            invoice_data=request.data
+
         print(invoice_data)
         invoice = Invoice.objects.get(invoice_id=pk)
+        print(invoice_data["company_id"])
         comp_id = Company.objects.get(company_id=invoice_data["company_id"])
+        employee_id = None
+        employee_id = invoice_data["emp_id"]
+        if employee_id is not None:
+            employee_id = Employee.objects.get(emp_id=employee_id)
+        tcs_id = None
+        tcs_id = invoice_data['tcs_id']
+        if tcs_id is not None:
+            tcs_id = TCS.objects.get(tcs_id=tcs_id)
         try:
             cust_id = SalesCustomer.objects.get(
                 customer_id=invoice_data["customer_id"])
@@ -987,15 +1325,37 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
         print('Not deleted invoice item',invoice_item_list)        
         del_item = InvoiceItem.objects.filter(invoice_id=invoice.invoice_id).exclude(item_id__in=invoice_item_list).delete()  
         #this Section Is Invoice Data Update Serializer Through
+        invoice_data['amount_due'] = invoice_data["total"]
         serializer = InvoiceSerializer(invoice, data=invoice_data)
 
         if serializer.is_valid():
             invoice_id=serializer.save()
-            
+            invoice_id.tcs_id = tcs_id
+            invoice_id.emp_id = employee_id
+            if invoice_file_data:
+                invoice_id.attach_file = invoice_file_data
+            invoice_id.customer_id = cust_id
+            invoice_id.save()
             # return Response({"data":serializer.data})
         else:
+             print(serializer.errors)
              return Response(serializer.errors, status=400)
-        
+        ChargeTransaction.objects.filter(invoice_id=invoice).delete()
+        charges_items = invoice_data.get('charges_items', [])
+        if charges_items:
+            for each in charges_items:
+                each['invoice_id'] = invoice_id.invoice_id
+                ser = ChargeTransactionSerializer(data=each)
+
+                if not ser.is_valid():
+                    print(">>>>>>>>>>>>>>>>>>>>>>>>>>>")
+                    print(ser.errors)
+                else:
+                    ser.save()
+                    print(ser.data['chg_transaction_id'])
+                    chg = ChargeTransaction.objects.get(chg_transaction_id=ser.data['chg_transaction_id'])
+                    invoice_id.charges.add(chg)
+                    invoice_id.save()
         stock_item_list=[]
         stock_transactiom_item_list=[]
       
@@ -1017,7 +1377,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
                 item_value=Item.objects.get(item_id=invoice_item_stock["item_id"])
                 
                 
-                track_inventory=invoice_item_stock.get('selected_item_name',{}).get('track_inventory')
+                track_inventory=item_value.track_inventory
                 print('inventory',track_inventory)
                 if track_inventory==True:
                     stk_in=Stock.objects.filter(item_id=invoice_item_stock["item_id"]).exclude(stock_in=0).order_by('created_date')
@@ -1026,7 +1386,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
                     print(stk_out)
                     stock_int_items = stk_in
                     already_stock_out_items =stk_out
-                    item_to_sell = invoice_item_stock["quantity"]
+                    item_to_sell = int(float(invoice_item_stock["quantity"]))
 
                     # -------------------------------------------------
 
@@ -1132,8 +1492,8 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
                 #Sales Account,Purchase Account ,Inventory Accounts
                 
                         # inv_item=invoice_data.get('invoice_items')
-                        purchase_account=invoice_item_stock.get('selected_item_name').get('purchase_account')
-                        inventory_account=invoice_item_stock.get('selected_item_name').get('inventory_account')
+                        purchase_account=item_value.purchase_account
+                        inventory_account=item_value.inventory_account
                         if purchase_account is not None:           
                             TO_COA = COA.objects.get(company_id=comp_id,coa_id=purchase_account)
                         else:
@@ -1221,6 +1581,8 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Output IGST", "igst_total"],)
         if float(invoice_data['cess_total']) > 0:
             transaction_list.append(["Output CESS", "cess_total"], )
+        if float(invoice_data.get('total_charges', 0)) > 0:
+            transaction_list.append(["Output Charges", "total_charges"], )
         acc_from_list=[]
         acc_to_list=[]
         #Looping the Added Transaction List Chrat of Account 
@@ -1235,8 +1597,10 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
                     try:
                         #this Section is List Addded Charted Of account Updated                
                         account_list=MasterTransaction.objects.get(from_acc_name=account_transaction,L1detail_id=invoice_id.invoice_id)
+                        account_list.updateBalance(invoice_data[transaction[1]], invoice_data[transaction[1]])
                         account_list.credit=invoice_data[transaction[1]]
                         account_list.debit=invoice_data[transaction[1]]
+
                         account_list.save()
                        
 
@@ -1285,15 +1649,19 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
         print(invoice_data['discount'])
         try:
             #This Section is Disscount will Be find to this code will Be Excuted
-            item_discount_list=MasterTransaction.objects.get(to_acc_name='Discount',L1detail_id=invoice_id)
-           
+            item_discount_list=MasterTransaction.objects.get(to_acc_name='Discount',L1detail_id=invoice_id.invoice_id)
+            item_discount_list.updateBalance(invoice_data['discount'], invoice_data['discount'])
             item_discount_list.credit=invoice_data['discount']
             item_discount_list.debit=invoice_data['discount']
+
             item_discount_list.save()
             
         
         # This Section List are addded the Disscount Create mastertransaction new entry    
-        except MasterTransaction.DoesNotExist:
+        except MasterTransaction.DoesNotExist as e:
+
+            print("****************")
+            print(e)
             if float(invoice_data['discount'])>0:
                 acc_to_list.append('Discount') 
                 print('ohhhhh Discount Code excuted') 
@@ -1368,6 +1736,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
         for item_transaction in item_transaction_list:
                       
             item_account_list=MasterTransaction.objects.get(from_acc_name=item_transaction,L1detail_id=invoice_id.invoice_id)
+            item_account_list.updateBalance(amount, amount)
             item_account_list.credit=amount
             item_account_list.debit=amount
             item_account_list.save()
