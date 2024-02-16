@@ -59,7 +59,7 @@ router.register('addownerdrawingsbank',OwnerdrawingModelViewSets,basename='owner
 # add credit note refund
 router.register('addcreditnoterefundbank',CNRefundModelViewSets,basename='creditnoterefund')
 # OtherIncome
-#Add Other Income
+#Add Other Incomeaddpaymentrefundbank
 router.register('addotherincomebank',OtherIncomeModelViewSets,basename='otherincome')
 #ExpenseRefund
 #Add ExpenseRefund

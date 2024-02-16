@@ -17,7 +17,7 @@ from utility import save_attach_file
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from django.db import transaction
 class TransferToAnotherAccountViewsets(viewsets.ModelViewSet):
     queryset = TTAA.objects.all()
     serializer_class =TransferToAnotherAccountSerializer
@@ -50,6 +50,7 @@ class TransferToAnotherAccountViewsets(viewsets.ModelViewSet):
             retValue= False      
         return retValue
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
        # ttaa_data = request.data
         ttaa_data_converte= request.data['data']

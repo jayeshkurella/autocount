@@ -1166,31 +1166,54 @@ from django.db.models.functions import ExtractMonth
 from salescustomer.models.Pr_model import PR
 import time
 from .models import Dashboard,DashboardTotal
-from .serializers import DashboardSerializer
+from .serializers import *
+from django.db.models import Sum
+from .models import AccountReport
+class AccountReportView(APIView):
+    def get(self,company_id,):
+        objs = AccountReport.objects.filter(company_id=company_id, trans_date__range=('2024-02-15', '2024-02-16')). \
+            values('account', 'account_type', 'account_name').annotate(total=Sum('total'))
+        serializer = AccountReportSerializer(objs, many=True)
+        print(serializer.data)
+        return Response(serializer.data,status=200)
+
 class DashboardReportView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self,request,company_id):
         start = time.time()
+
         objs = Dashboard.objects.filter(company_id=company_id)
         obj_total = DashboardTotal.objects.filter(company_id=company_id)
+
         if not obj_total:
             return Response(status=200)
         obj_total = obj_total[0]
-        serializer = DashboardSerializer(objs[0])
-        print(serializer.data)
+
+        ret = {'month': [0 for i in range(12)], 'profit_loss': [0 for i in range(12)], 'sales': [0 for i in range(12)],
+         'purchase': [0 for i in range(12)], 'pr':[0 for i in range(12)], 'pm': [0 for i in range(12)]}
+        if objs:
+            for inst in objs:
+
+                month = int(inst.month) - 1
+                # print(inst.profit_loss,month)
+                ret['profit_loss'][month] = inst.profit_loss
+                ret['sales'][month] = inst.sales
+                ret['purchase'][month] = inst.purchase
+                ret['pr'][month] = inst.pr
+                ret['pm'][month] = inst.pm
         end1 = time.time()
 
         data = {
-            'profit_loss':serializer.data['profit_loss'],
+            'profit_loss':ret['profit_loss'],
             "sales_purchase":{
-                "invoice":serializer.data['sales'],
-                "purchase":serializer.data['purchase']
+                "invoice":ret['sales'],
+                "purchase":ret['purchase'],
             },
             "payment_mr":{
-                "pm":serializer.data['pm'],
-                "pr":serializer.data['pr']
+                "pm":ret['pm'],
+                "pr":ret['pr']
             },
             "cash_bank":obj_total.cash_bank,
             "amount_receivable":obj_total.amount_receivable,
@@ -1200,5 +1223,6 @@ class DashboardReportView(APIView):
         }
         end = time.time()
         print(f"total time {end-start}")
+
         return Response(data,status=200)
 

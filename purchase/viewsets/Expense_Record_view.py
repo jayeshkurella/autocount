@@ -308,7 +308,7 @@ def download_exp_data(request, comp_id,er_id):
     html = generate_expense_pdf(data=serializers.data)
     return html
 
-
+from django.db import transaction
 
 #Creating the Expense
 class ExpenseBankModelViewSets(viewsets.ModelViewSet):
@@ -339,7 +339,7 @@ class ExpenseBankModelViewSets(viewsets.ModelViewSet):
             retValue= False      
         return retValue    
     
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         expbank_data_converte= request.data['data']
        # expbank_data = request.data

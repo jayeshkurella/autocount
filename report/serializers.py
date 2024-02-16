@@ -12,27 +12,11 @@ class DashboardSerializer(serializers.ModelSerializer):
         model = Dashboard
         fields ='__all__'
 
-    def to_representation(self,instance):
-        ret = super().to_representation(instance)
-        ret = {'month':[],'profit_loss':[],'sales':[],
-               'purchase':[],'pr':[],'pm':[]}
-        for i in range(1,13):
-            if i == instance.month:
-                ret['month'].append(i)
-                ret['profit_loss'].append(instance.profit_loss)
-                ret['sales'].append(instance.sales)
-                ret['purchase'].append(instance.purchase)
-                ret['pr'].append(instance.pr)
-                ret['pm'].append(instance.pm)
-            else:
-                ret['month'].append(i)
-                ret['profit_loss'].append(0)
-                ret['sales'].append(0)
-                ret['purchase'].append(0)
-                ret['pr'].append(0)
-                ret['pm'].append(0)
-        return ret
 
+class AccountReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AccountReport
+        exclude = ['trans_date']
 
 
 class creditnoteshortbycompanyserializer(serializers.ModelSerializer):    

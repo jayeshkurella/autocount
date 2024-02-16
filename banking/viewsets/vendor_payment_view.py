@@ -21,7 +21,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
 
-
+from django.db import transaction
 class VendorPaymentModelViewSets(viewsets.ModelViewSet):
     queryset=VendorPayment.objects.all()
     serializer_class=VendorPaymentSerializer
@@ -49,7 +49,7 @@ class VendorPaymentModelViewSets(viewsets.ModelViewSet):
             VendorPaymentModelViewSets.logger.append("company ID is not a Valid UUID Please Provide a valid company ID ")
             retValue= False      
         return retValue  
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         vp_data = request.data
 

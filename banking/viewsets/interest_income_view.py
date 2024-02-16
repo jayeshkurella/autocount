@@ -17,7 +17,7 @@ from utility import save_attach_file
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from django.db import transaction
 #InterstIncome
 
 class InterestIncomeModelViewSets(viewsets.ModelViewSet):
@@ -47,7 +47,7 @@ class InterestIncomeModelViewSets(viewsets.ModelViewSet):
             InterestIncomeModelViewSets.logger.append("company ID is not a Valid UUID Please Provide a valid company ID ")
             retValue= False 
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         intrestincome_data_converte= request.data['data']
 

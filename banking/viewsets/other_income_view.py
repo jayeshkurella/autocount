@@ -17,7 +17,7 @@ from utility import save_attach_file
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from django.db import transaction
 class OtherIncomeModelViewSets(viewsets.ModelViewSet):
     queryset=OtherIncome.objects.all()
     serializer_class=OtherIncomeSerializer
@@ -45,7 +45,7 @@ class OtherIncomeModelViewSets(viewsets.ModelViewSet):
             OtherIncomeModelViewSets.logger.append("company ID is not a Valid UUID Please Provide a valid company ID ")
             retValue= False      
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         otherincome_data_converte= request.data['data']
 

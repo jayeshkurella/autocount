@@ -18,7 +18,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 
 #region
-
+from django.db import transaction
 class CardPaymentViewsets(viewsets.ModelViewSet):
     queryset = CardPayment.objects.all()
     serializer_class =CardPaymentSerializer
@@ -51,7 +51,7 @@ class CardPaymentViewsets(viewsets.ModelViewSet):
             CardPaymentViewsets.logger.append("company ID is not a Valid UUID Please Provide a valid company ID ")
             retValue= False      
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
        # card_payment_data = request.data
 

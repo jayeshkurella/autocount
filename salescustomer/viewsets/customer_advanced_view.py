@@ -38,6 +38,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
+from django.db import transaction
 # New Customer Advanced refund  from
 class SalesCustomerAdvanceViewsets(viewsets.ModelViewSet):
     queryset =CustomerAdvance.objects.all()
@@ -70,7 +71,7 @@ class SalesCustomerAdvanceViewsets(viewsets.ModelViewSet):
 
 
 
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         ca_data_converte= request.data['data']
 
@@ -136,20 +137,14 @@ class SalesCustomerAdvanceViewsets(viewsets.ModelViewSet):
         tax_name=ca_data["tax_name"],
         tax_type=ca_data["tax_type"])
         caed_id.save()
-        if ca_file_data is not None:
-            file_ext = os.path.splitext(ca_file_data.name)[1]
-            new_file_path = f'media/CA_{caed_id.ca_id}{file_ext}' 
-            pth=save_attach_file(ca_file_data,new_file_path)
-            caed_id.attach_file=pth
-            caed_id.save()
-            print(caed_id)
+
         
          
         #Bank Chnarges Section
         if ca_data['bank_charges'] is not None and float(ca_data['bank_charges']) >0:
             # transaction_list.append(["Bank Fees and Charges","bank_charges"]) 
             TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Receivables") 
-            From_Bank = COA.objects.get(company_id=company_id,account_name="Test Bank")
+            From_Bank = COA.objects.get(company_id=company_id,account_name="Bank Fees and Charges")
             print('QQQ',From_Bank)
             cabmast=MasterTransaction.objects.create(
             L1detail_id=caed_id.ca_id,
@@ -584,11 +579,47 @@ def download_ca(request, file_name):
     #response = FileResponse(file_data, as_attachment=True,                              
     return response
 ################################################################################
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getPRAdvDetailsByPR_number(request, payment_serial, company_id):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    cas = CustomerAdvance.objects.filter(company_id=company_id, payment_serial__icontains=payment_serial)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": cas.count()}
 
+    instance = cas[offset:offset + limit]
+    serializer = GetCustomerShortBy_CompanyidSerializer(instance, many=True)
+
+    response['results'] = serializer.data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getPRAdvshortbyCustomer_name(request, customer_name, company_id):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    cas = CustomerAdvance.objects.filter(company_id=company_id, customer_id__customer_name__icontains=customer_name)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": cas.count()}
+
+    instance = cas[offset:offset + limit]
+
+    serializer = GetCustomerShortBy_CompanyidSerializer(instance, many=True)
+
+    response['results'] = serializer.data
+    return Response(response)
 #Sales Customer Advanced refund
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def carefundshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -600,7 +631,7 @@ def carefundshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": CustomerAdvance.objects.count()
+        "count": CustomerAdvance.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination

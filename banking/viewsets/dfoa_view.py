@@ -17,7 +17,7 @@ from salescustomer.models.Salescustomer_model import SalesCustomer
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from django.db import transaction
 
 #Deposit From Other Account 
 class DFOAViewsets(viewsets.ModelViewSet):
@@ -57,7 +57,7 @@ class DFOAViewsets(viewsets.ModelViewSet):
             retValue= False
 
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         dfoa_data_converte= request.data['data']
 

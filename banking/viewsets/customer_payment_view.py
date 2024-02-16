@@ -19,7 +19,7 @@ from utility import save_attach_file
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from django.db import transaction
 class CustomerPaymentViewsets(viewsets.ModelViewSet):
     queryset =CustomerPayment.objects.all()
     serializer_class =CustomerPaymentSerializer
@@ -50,7 +50,7 @@ class CustomerPaymentViewsets(viewsets.ModelViewSet):
             retValue= False      
         return retValue
 
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         cp_data_converte= request.data['data']
 
@@ -130,16 +130,7 @@ class CustomerPaymentViewsets(viewsets.ModelViewSet):
             attach_file=cp_file_data,
             notes=cp_data["notes"]) 
             cped_id.save()
-            if cp_file_data is not None:
-                file_ext = os.path.splitext(cp_file_data.name)[1]
-                new_file_path = f'media/CP_{cped_id.pr_id}{file_ext}' 
-                pth=save_attach_file(cp_file_data,new_file_path)
-                cped_id.attach_file=pth
-                cped_id.save()    
 
-
-
-            print("record posted in to the PR", cped_id)
 
             #2 Financial Transaction Prerequisites 
             ## Credit Transaction 
@@ -205,10 +196,10 @@ class CustomerPaymentViewsets(viewsets.ModelViewSet):
 #End MasterTrasaction
 
             #If payment is full then payment status will change unpaid to paid in invoice
-            balance_amount=cp_data["balance_amount"]
-            amount_excess=cp_data["amount_excess"]
+            balance_amount=float(cp_data["balance_amount"])
+            amount_excess=float(cp_data["amount_excess"])
             #if amount_due == amount_received:
-            if balance_amount == 0:
+            if balance_amount <= 0:
                 invoice_id = Invoice.objects.get(invoice_id=cp_data["invoice_id"])       
                 print('invoice_id', invoice_id)              
                 invoice_id.payment_status='paid'

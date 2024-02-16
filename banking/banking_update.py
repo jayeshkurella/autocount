@@ -42,13 +42,13 @@ class CustomerAdvanceViewset(viewsets.ModelViewSet):
         return Response(serializer.data)
 
         
-
+from django.db import transaction
 ##############################################################################
 class UpdateVendorAdvanceViewset(viewsets.ModelViewSet):
     queryset = VendorAdvanced.objects.all()
     serializer_class=UpdateVendorAdvanceSerializer
 
-
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
         va_data = request.data
         print("THIS API IS HEATING")

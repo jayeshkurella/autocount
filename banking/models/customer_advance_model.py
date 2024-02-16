@@ -7,7 +7,7 @@ from company.models import Company_Year
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from .banking_model import Banking
 
-class CustomerAdvance(BaseTaxAmount):
+class CustomerAdvance(BaseTaxAmount,BaseDateid):
     ca_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     is_customer_advance_generated = models.BooleanField()
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
@@ -37,6 +37,7 @@ class CustomerAdvance(BaseTaxAmount):
     is_bank_transaction = models.BooleanField(default=False)
     class Meta:
         verbose_name_plural = 'CustomerAdvanced'
+        ordering =['-created_date']
 
     def __str__(self):
-        return str(self.ca_id)
+        return str(self.customer_id.customer_name)

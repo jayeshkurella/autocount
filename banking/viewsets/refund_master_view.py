@@ -22,6 +22,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
 #Payment Refund
+from django.db import transaction
 class PaymentRefundViewsets(viewsets.ModelViewSet):
     queryset =RefundMaster.objects.all()
     serializer_class =Refund_Serializer
@@ -52,7 +53,7 @@ class PaymentRefundViewsets(viewsets.ModelViewSet):
             retValue= False
              
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         paymentrefund_data= request.data
 
@@ -80,9 +81,9 @@ class PaymentRefundViewsets(viewsets.ModelViewSet):
         if customer_id is not None:
             customer_id=SalesCustomer.objects.get(customer_id=customer_id)
             
-        company_year_id=paymentrefund_data.get("company_year_id")
-        if company_year_id is not None:
-            company_year_id=Company_Year.objects.get(company_year_id=company_year_id)
+        # company_year_id=paymentrefund_data.get("company_year_id")
+        # if company_year_id is not None:
+        #     company_year_id=Company_Year.objects.get(company_year_id=company_year_id)
 
         Customeradvanced_id=paymentrefund_data["ca_id"]
         print("Customer Advanced id is ",Customeradvanced_id,type(Customeradvanced_id))
@@ -180,7 +181,7 @@ class PaymentRefundViewsets(viewsets.ModelViewSet):
 
 
 
-
+from django.db import transaction
 
 
 
@@ -216,7 +217,7 @@ class DebitNoteRefundModelViewSets(viewsets.ModelViewSet):
             DebitNoteRefundModelViewSets.logger.append("company ID is not a Valid UUID Please Provide a valid company ID ")
             retValue= False      
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         debitnote_data = request.data
 
@@ -351,7 +352,7 @@ class DebitNoteRefundModelViewSets(viewsets.ModelViewSet):
 
 
 
-
+from django.db import transaction
 
 #CreditNoteRefund
 	  
@@ -392,7 +393,7 @@ class CNRefundModelViewSets(viewsets.ModelViewSet):
             retValue= False 
 
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         Cnrefund_data = request.data
 
@@ -524,7 +525,7 @@ class CNRefundModelViewSets(viewsets.ModelViewSet):
         return Response(serializer.data)
 
 
-
+from django.db import transaction
 
 ###########################################################################
 #Vendor Advance Refund
@@ -563,7 +564,7 @@ class VendorPaymentRefModelViewSets(viewsets.ModelViewSet):
         return retValue    
     
 
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         vpr_data = request.data
 

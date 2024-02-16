@@ -252,6 +252,7 @@ urlpatterns = [
     path('getDCDetailsByDC_Serial/<uuid:company_id>/<str:dc_serial>/',getDCDetailsByDC_Serial),
     path('getInvoiceDetailsByInvoice_Serial/<uuid:company_id>/<str:invoice_serial>/',getInvoiceDetailsByInvoice_Serial),
     path('getPRDetailsByPR_number/<uuid:company_id>/<str:payment_serial>/',getPRDetailsByPR_number),
+    path('getPRAdvDetailsByPR_number/<uuid:company_id>/<str:payment_serial>/',getPRAdvDetailsByPR_number),
     path('getCNDetailsByCN_number/<uuid:company_id>/<str:cn_serial>/',getCNDetailsByCN_number),
     #getEstimateshortbyCustomer_name
     path('getEstimateshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getEstimateshortbyCustomer_name),
@@ -261,5 +262,6 @@ urlpatterns = [
     path('getSOshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getSOshortbyCustomer_name),
     path('getDCshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getDCshortbyCustomer_name),
     path('getPRshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getPRshortbyCustomer_name),
+    path('getPRAdvshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getPRAdvshortbyCustomer_name),
     path('getCAhortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getCAhortbyCustomer_name),
     ]

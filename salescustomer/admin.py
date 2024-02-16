@@ -12,5 +12,6 @@ from salescustomer.models.Employee_model import Employee
 from salescustomer.models.Dc_model import DC
 from salescustomer.models.So_model import SO
 from salescustomer.models.Creditnote_model import CreditNote
-admin.site.register([Estimate,EstimatedItem,RI,Invoice,PR,PaymentTerms,
+from banking.models.customer_advance_model import CustomerAdvance
+admin.site.register([Estimate,EstimatedItem,RI,Invoice,PR,PaymentTerms,CustomerAdvance,
                      PaymentMode,InvoiceItem,SalesCustomer,Employee,DC,SO,CreditNote])

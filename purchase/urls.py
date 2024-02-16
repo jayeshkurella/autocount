@@ -58,7 +58,7 @@ urlpatterns = [
     path('getallvendorshortbycompanyid/<uuid:comp_id>/',vendorallshortbycompanyid),
     path('UpdateById/<int:pk>/', vendorUpdate, name='UpdateById'),
 
-    #Bill
+    #Billupdatepm
     path('getbill/', BillItemGenericAPIView.as_view()),#so Item get api url
     path('getbillbyid/<uuid:pk>/', BillItemGenericAPIView.as_view()),
     #path('getinvoicebycustomerid', sales.views.invoiceList.as_view()),

@@ -37,7 +37,7 @@ class invoiceshortbycompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Invoice
         fields = ['invoice_id', 'invoice_date', 'order_no', 'amount_due', 'due_date', 'invoice_serial', 'customer_id',
-                  'invoice_status', 'payment_status', 'amount', 'total','amount_due','is_converted','invoice_ref_no',
+                  'invoice_status', 'payment_status', 'amount', 'total','amount_due','is_converted','invoice_ref_no','retail_invoice',
                   'charges']
         depth = 1
         

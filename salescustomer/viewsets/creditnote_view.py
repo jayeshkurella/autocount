@@ -881,6 +881,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
 
                 cr_item = creditnote_data.get('credit_note_items')
                 purchase_account = item_obj.purchase_account
+                print("llllllll",purchase_account,comp_id)
                 inventory_account = item_obj.inventory_account
                 FROM_COA = None
                 TO_COA = None

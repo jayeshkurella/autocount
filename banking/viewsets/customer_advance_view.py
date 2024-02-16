@@ -18,7 +18,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
 
-
+from django.db import transaction
 
 
 
@@ -53,7 +53,7 @@ class CustomerAdvanceViewsets(viewsets.ModelViewSet):
 
 
 
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         ca_data_converte= request.data['data']
 
@@ -184,7 +184,7 @@ class CustomerAdvanceViewset(viewsets.ModelViewSet):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
 
-
+    @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
         ca_data = request.data
         #get the customer advance data in primarykey through

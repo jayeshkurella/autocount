@@ -16,7 +16,7 @@ from utility import save_attach_file
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-     
+from django.db import transaction
 # Owners Contribution
 class OwnersContributionModelViewSets(viewsets.ModelViewSet):
     queryset=OwnersContribution.objects.all()
@@ -45,7 +45,7 @@ class OwnersContributionModelViewSets(viewsets.ModelViewSet):
             OwnersContributionModelViewSets.logger.append("company ID is not a Valid UUID Please Provide a valid company ID ")
             retValue= False      
         return retValue
-
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         #ownerscontribution_data = request.data
         oc_data_converte= request.data['data']

@@ -189,7 +189,7 @@ def prshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": PR.objects.count()
+        "count": PR.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
@@ -795,8 +795,8 @@ def getPRDetailsByPR_number(request, payment_serial,company_id):
 
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def getPRshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])

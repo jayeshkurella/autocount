@@ -21,7 +21,7 @@ from rest_framework.decorators import api_view, permission_classes
 
 
 
-
+from django.db import transaction
 
 
 ######################################################################
@@ -56,6 +56,7 @@ class Vendor_AdvancedModelViewSets(viewsets.ModelViewSet):
             retValue= False      
         return retValue
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         vendor_advanced_data = request.data
 
