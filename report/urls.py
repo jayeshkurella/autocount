@@ -33,6 +33,7 @@ urlpatterns = [
     path('getbalancesheat_range_date/<from_date>/<to_date>/<uuid:comp_id>/',BalanceSheetView.as_view()),
 
     path('getprofit_and_loss_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getprofit_loss_to_from_date),
+    path('getprofit_and_loss/<from_date>/<to_date>/<uuid:comp_id>/',ProfitLossReportView.as_view()),
 
     path('DownloadReport/<report_file>', views.download_a_report),
  

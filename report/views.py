@@ -1169,19 +1169,25 @@ from .models import Dashboard,DashboardTotal
 from .serializers import *
 from django.db.models import Sum
 from .models import AccountReport
-class AccountReportView(APIView):
-    def get(self,company_id,):
-        objs = AccountReport.objects.filter(company_id=company_id, trans_date__range=('2024-02-15', '2024-02-16')). \
+class ProfitLossReportView(APIView):
+    def get(self,request,from_date,to_date,comp_id):
+        start = time.time()
+        from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+        to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+        objs = AccountReport.objects.filter(
+            company_id=comp_id, trans_date__range=(from_date,to_date)). \
             values('account', 'account_type', 'account_name').annotate(total=Sum('total'))
         serializer = AccountReportSerializer(objs, many=True)
         print(serializer.data)
+        end = time.time()
+        print(f"query time {end-start}")
         return Response(serializer.data,status=200)
 
 class DashboardReportView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    def get(self,request,company_id):
+    def get(self,request,company_id,):
         start = time.time()
 
         objs = Dashboard.objects.filter(company_id=company_id)
