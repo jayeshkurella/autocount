@@ -26,7 +26,7 @@ SECRET_KEY = '0$4=+b)z7(s%%8(y9hzn!i0=osd5o_b5j#^smxjf&k6xsqwgaa'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ["www.auto-counts.com","app.auto-counts.com",'192.168.1.5']
+ALLOWED_HOSTS = ["api.auto-counts.com",'192.168.1.5']
 
 
 # Application definition
