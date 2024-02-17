@@ -1169,19 +1169,74 @@ from .models import Dashboard,DashboardTotal
 from .serializers import *
 from django.db.models import Sum
 from .models import AccountReport
+
 class ProfitLossReportView(APIView):
     def get(self,request,from_date,to_date,comp_id):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
         objs = AccountReport.objects.filter(
-            company_id=comp_id, trans_date__range=(from_date,to_date)). \
-            values('account', 'account_type', 'account_name').annotate(total=Sum('total'))
-        serializer = AccountReportSerializer(objs, many=True)
-        print(serializer.data)
+            account_type__in=['Expenses','Income'],
+            company_id=comp_id, trans_date__range=(from_date,to_date))
+
+        objects = objs.values('account', 'account_head','account_subhead','account_type', 'account_name').annotate(total=Sum('total'))
+        ttl = objs.values('account_type').annotate(type_total=Sum('total')).exclude(total=0)
+        if not ttl:
+            return Response({"message": "No Data Found for given range"}, status=200)
+
+        serializer = AccountReportSerializer(objects, many=True)
+        result = {}
+        result['data'] = serializer.data
+        for each in ttl:
+            print(each)
+            result[each['account_type']] = each['type_total']
+        difference = result['Income'] - result['Expenses']
+        result['loss_profit'] = difference
         end = time.time()
         print(f"query time {end-start}")
-        return Response(serializer.data,status=200)
+        return Response(result,status=200)
+
+class BalanceSheetReportView(APIView):
+    def get(self,request,from_date,to_date,comp_id):
+        start = time.time()
+        from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+        to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+
+        objs = AccountReport.objects.filter(
+            account_type__in=['Liabilities','Assets'],
+            company_id=comp_id, trans_date__range=(from_date,to_date))
+
+        objects = objs.values('account', 'account_head','account_subhead','account_type', 'account_name').annotate(total=Sum('total')).exclude(
+            total=0
+        )
+        ttl = objs.values('account_type').annotate(type_total=Sum('total'))
+
+        if not ttl:
+            return Response({"message":"No Data Found for given range"},status=200)
+        serializer = AccountReportSerializer(objects, many=True)
+        result = {}
+        result['data'] = serializer.data
+        for each in ttl:
+            print(each)
+            result[each['account_type']] = each['type_total']
+            #p&L
+        objs = AccountReport.objects.filter(
+            account_type__in=['Expenses', 'Income'],
+            company_id=comp_id, trans_date__range=(from_date, to_date))
+        ttl = objs.values('account_type').annotate(type_total=Sum('total'))
+        res = {}
+
+        for each in ttl:
+            res[each['account_type']] = each['type_total']
+        if not ttl:
+            difference = 0
+        else:
+            difference = res['Income'] - res['Expenses']
+        result['earnings'] = difference
+        result['Liabilities'] = result['Liabilities'] + difference
+        end = time.time()
+        print(f"query time {end-start}")
+        return Response(result,status=200)
 
 class DashboardReportView(APIView):
     authentication_classes = [TokenAuthentication]

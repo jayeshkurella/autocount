@@ -31,13 +31,14 @@ urlpatterns = [
     #Balance Sheat  Deatils
     path('getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getbalancesheat_to_from_date),
     path('getbalancesheat_range_date/<from_date>/<to_date>/<uuid:comp_id>/',BalanceSheetView.as_view()),
+    path('getbalancesheet/<from_date>/<to_date>/<uuid:comp_id>/',BalanceSheetReportView.as_view()),
 
     path('getprofit_and_loss_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getprofit_loss_to_from_date),
     path('getprofit_and_loss/<from_date>/<to_date>/<uuid:comp_id>/',ProfitLossReportView.as_view()),
 
     path('DownloadReport/<report_file>', views.download_a_report),
  
-#All Transaction Details Journal Transaction
+#All Transaction Details Journal TransacInvoiceExcelReporttion
     path('getjrnlbyformid/<uuid:form_id>/',views.getJRNLbyFormID),
     #path('getjrnlbyformid/',views.getJRNLbyFormID)
 

@@ -18,6 +18,11 @@ class AccountReportSerializer(serializers.ModelSerializer):
         model = AccountReport
         exclude = ['trans_date']
 
+class AccountReportTotalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AccountReport
+        fields = ['account_type','total']
+
 
 class creditnoteshortbycompanyserializer(serializers.ModelSerializer):    
     class Meta:

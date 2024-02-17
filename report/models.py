@@ -36,6 +36,8 @@ class AccountReport(models.Model):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     account_name = models.CharField(max_length=100, blank=True, default='null', null=True)
     account_type = models.CharField(max_length=100, blank=True, default='null', null=True)
+    account_head = models.CharField(max_length=100, blank=True, default='null', null=True)
+    account_subhead = models.CharField(max_length=100, blank=True, default='null', null=True)
     account = models.CharField(max_length=100, blank=True, default='null', null=True)
     total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     trans_date = models.DateField(blank=True, null=True)
