@@ -26,7 +26,7 @@ router.register('addajustment', AdjustmentViewSet)
 
 
 urlpatterns = [
-    
+
     path('', include(router.urls)),
     # get the all item in item tabel
     path('getitem', itemList.as_view()),

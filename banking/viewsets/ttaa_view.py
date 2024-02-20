@@ -97,13 +97,7 @@ class TransferToAnotherAccountViewsets(viewsets.ModelViewSet):
         bank_id=From_Bank,
         company_id=company_id)
         ttaaed_id.save()
-        if ttaa_file_data is not None:
 
-            file_ext = os.path.splitext(ttaa_file_data.name)[1]
-            new_file_path = f'media/TTAA_{ttaaed_id.ttaa_id}{file_ext}' 
-            pth=save_attach_file(ttaa_file_data,new_file_path)
-            ttaaed_id.attach_file=pth
-            ttaaed_id.save()
 
 
 #region MasterTransaction By Transfer to Another Account

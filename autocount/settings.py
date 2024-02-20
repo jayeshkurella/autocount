@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'sslserver',
     'transaction',
     'registration',
+    'payment',
 
     #aws
     'storages',
@@ -189,14 +190,15 @@ USE_TZ = True
 
 
 REST_FRAMEWORK ={'DEFAULT_SCHEMA_CLASS':'rest_framework.schemas.coreapi.AutoSchema'}
-# CORS_ORIGIN_ALLOW_ALL = True
-CORS_ALLOWED_ORIGINS = [
-    "https://app.auto-counts.com",
-    "https://www.auto-counts.com",
-    # "http://localhost:3000",
-
-    # Add more allowed origins as needed
-]
+CORS_ORIGIN_ALLOW_ALL = True
+# CORS_ALLOWED_ORIGINS = [
+#     "https://app.auto-counts.com",
+#     "https://www.auto-counts.com",
+#     "http://localhost:3000",
+#     "*"
+#
+#     # Add more allowed origins as needed
+# ]
 # MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # MEDIA_URL = '/media/'
 
@@ -232,3 +234,15 @@ MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{PUBLIC_MEDIA_LOCATION}/'
 DEFAULT_FILE_STORAGE = 'autocount.storage_backend.PublicMediaStorage'
 
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10240
+
+# REST_FRAMEWORK = {
+#     'DEFAULT_PERMISSION_CLASSES': [
+#         'autocount.permission.CustomPermission',
+#         # Add other default permission classes here if needed
+#     ],
+#
+#     # Other DRF settings...
+# }
+
+PUBLIC_KEY='rzp_test_jpGRZ3qK7qF4sW'
+SECRET_KEY='yrU5AIrzCqgr63uGVioACFD4'

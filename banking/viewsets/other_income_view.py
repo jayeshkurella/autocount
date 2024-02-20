@@ -101,13 +101,7 @@ class OtherIncomeModelViewSets(viewsets.ModelViewSet):
         received_via=otherincome_data["received_via"])
         otherincome_id.save()
 
-        if otherincome_file_data is not None:
-            file_ext = os.path.splitext(otherincome_file_data.name)[1]
-            new_file_path = f'media/OtherIncome_{otherincome_id.oi_id}{file_ext}' 
-            pth=save_attach_file(otherincome_file_data,new_file_path)
-            otherincome_id.attach_file=pth
-            otherincome_id.save()
-            print("otherincome_created",otherincome_id,type(otherincome_id))
+
 
        #region Master Transaction Section
 

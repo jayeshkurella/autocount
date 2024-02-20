@@ -116,12 +116,6 @@ class ExpRefundModelViewSets(viewsets.ModelViewSet):
         expense_total=exp_data["expense_total"],
         received_via=exp_data["received_via"])
         exped_id.save()
-        if exp_file_data is not None:
-            file_ext = os.path.splitext(exp_file_data.name)[1]
-            new_file_path = f'media/EXPR_{exped_id.exp_id}{file_ext}' 
-            pth=save_attach_file(exp_file_data,new_file_path)
-            exped_id.attach_file=pth
-            exped_id.save()
 
         
 

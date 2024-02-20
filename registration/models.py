@@ -169,7 +169,7 @@ class Subscribe(models.Model):
     company_id = models.ManyToManyField('company.Company',blank=True,related_name='subscribe_companies')
     start_date = models.DateField(blank=True, null=True)
     end_date = models.DateField(blank=True, null=True)
-    user_id = models.OneToOneField(user,blank=True,null=True,on_delete=models.SET_NULL)
+    user_id = models.OneToOneField(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='subscribe')
 
     
     class Meta:

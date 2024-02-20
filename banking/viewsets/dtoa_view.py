@@ -108,13 +108,7 @@ class DTOAViewsets(viewsets.ModelViewSet):
         bank_id=From_Bank,
         customer_id=customer_id)    
         dtoa_id.save()
-        if dtoa_file_data is not None:
-            file_ext = os.path.splitext(dtoa_file_data.name)[1]
-            new_file_path = f'media/DTOA_{dtoa_id.dtoa_id}{file_ext}' 
-            pth=save_attach_file(dtoa_file_data,new_file_path)
-            dtoa_id.attach_file=pth
-            dtoa_id.save()   
-            print(dtoa_id)
+
 
        
 #region Of the MasterTransaction of DTOA

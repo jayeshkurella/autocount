@@ -29,7 +29,9 @@ class BankingViewsets(viewsets.ModelViewSet):
     permission_classes=[IsAuthenticated]
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+
         bank_data = request.data
+
         #Branch ID request Are Null
         branch_id=bank_data["branch_id"]
         if branch_id is not None:

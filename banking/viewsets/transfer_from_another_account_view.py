@@ -98,13 +98,7 @@ class TFAAModelViewSets(viewsets.ModelViewSet):
         description=tfaa_data["description"],
         status=tfaa_data["status"])
         tfaac_id.save()
-        if tfaa_file_data is not None:
-            file_ext = os.path.splitext(tfaa_file_data.name)[1]
-            new_file_path = f'media/TTAA_{tfaac_id.tfaa_id}{file_ext}' 
-            pth=save_attach_file(tfaa_file_data,new_file_path)
-            tfaac_id.attach_file=pth
-            tfaac_id.save()
-            print("transfer to another account",tfaac_id,type(tfaac_id))
+
 
 
          #region  Master Transaction Section

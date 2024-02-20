@@ -156,10 +156,10 @@ class PaymentRefundViewsets(viewsets.ModelViewSet):
             if ca_id is not None:
                 ca_id=CustomerAdvance.objects.get(ca_id=ca_id)
 
-                balance_amount=paymentrefund_data["amount_excess"]
+                balance_amount=float(paymentrefund_data["amount_excess"])
                 
                 print("Amount values are",balance_amount,type(balance_amount))
-                if balance_amount >=0:
+                if balance_amount > 0:
                     print('Customer Advanced id of else', ca_id)
                     ca_id.balance_amount= paymentrefund_data["amount_excess"]            
                     ca_id.save()       
@@ -325,12 +325,12 @@ class DebitNoteRefundModelViewSets(viewsets.ModelViewSet):
             if dn_id is not None:
                 dn_id=DebitNote.objects.get(dn_id=dn_id)
 
-                balance_amount=debitnote_data["refund_balance_amount"]
+                balance_amount=float(debitnote_data["refund_balance_amount"])
                 print("Amount values are",balance_amount,type(balance_amount))
                 if balance_amount == 0:
                     print('dn_id', dn_id)
                     dn_id.balance_amount= debitnote_data["refund_balance_amount"]           
-                    dn_id.status='Closed'
+                    dn_id.dn_status='Closed'
                     dn_id.save()
                     print('Debit status updated to ', dn_id.status)
             
@@ -341,7 +341,7 @@ class DebitNoteRefundModelViewSets(viewsets.ModelViewSet):
                     print('Debit note amount due updated to ', dn_id.balance_amount)
                 else:
                     print('dn_id', dn_id)              
-                    dn_id.status='open'
+                    dn_id.dn_status='open'
                     dn_id.save()
                     print('Debit note status updated to ', dn_id.status)
             serializer =Refund_Serializer(debit_id)         
@@ -498,7 +498,7 @@ class CNRefundModelViewSets(viewsets.ModelViewSet):
         if cn_id is not None:
             cn_id=CreditNote.objects.get(cn_id=cn_id)
 
-            balance_amount=Cnrefund_data["refund_balance_amount"]
+            balance_amount=float(Cnrefund_data["refund_balance_amount"])
             print("Amount values are",balance_amount,type(balance_amount))
             if balance_amount == 0:
             # cn_id =cn_id      
@@ -661,7 +661,7 @@ class VendorPaymentRefModelViewSets(viewsets.ModelViewSet):
             if va_id is not None:
                 va_id=VendorAdvanced.objects.get(va_id=va_id)
 
-                balance_amount=vpr_data["amount_excess"]
+                balance_amount=float(vpr_data["amount_excess"])
                 
                 print("Amount values are",balance_amount,type(balance_amount))
                 if balance_amount >= 0:

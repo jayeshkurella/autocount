@@ -22,6 +22,7 @@ from transaction.serializers import MasterTransactionSerializer
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
+from django.db import transaction
 #Vendor Advanced Refund Transaction Section 
 #region  
 class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
@@ -53,6 +54,8 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
             retValue= False      
         return retValue
 
+
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         vendor_advanced_data = request.data['data']
         vendor_advanced_data = json.loads(vendor_advanced_data)
@@ -65,7 +68,7 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
             print(" Ooops!!! Error Occured ",Vendor_AdvancedRefundModelViewSets.logger)
         
         print(vendor_advanced_data)
-
+        va_file_data = request.FILES.get('attach_file')
         branch_id=vendor_advanced_data["branch_id"]
         if branch_id is not None:
             branch_id=Branch.objects.get(branch_id=branch_id)
@@ -86,9 +89,9 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
         if tds_id is not None:
             tds_id = TDS.objects.get(tds_id=tds_id)
         SAL_TAX=None   
-        Zero_tax=vendor_advanced_data["selected_tax_name"]  
+        Zero_tax=vendor_advanced_data.get('tax_name')
         if Zero_tax is not None:
-            SAL_TAX=Zero_tax.get('tax_name')
+            SAL_TAX=Zero_tax
        
       
       	
@@ -117,21 +120,13 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
         igst_amount=vendor_advanced_data['igst_amount'],
         tds_amount=vendor_advanced_data['tds_amount'],
         #tax_rate=vendor_advanced_data["tax_rate"],
-        tax_name=SAL_TAX,  
+        tax_name=SAL_TAX,
+            attach_file=va_file_data,
         tax_type=vendor_advanced_data["tax_type"],
         #tax_amount=vendor_advanced_data["tax_amount"], 
         reverse_charge=vendor_advanced_data["reverse_charge"])
         va_id.save()
-        if va_file_data is not None:
-            file_ext = os.path.splitext(va_file_data.name)[1]
-            new_file_path = f'media/VARF_{va_id.va_id}{file_ext}' 
-            with open(new_file_path, 'wb+') as destination:
-                for chunk in va_file_data.chunks():
-                    destination.write(chunk)
-            pth = os.path.join(Path(__file__).parent.parent, new_file_path)
-            print('file is here',pth)
-            va_id.attach_file=pth
-            va_id.save()
+
 
        
 
@@ -171,12 +166,10 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
         print('@@@@@@',vamast)
         
         Zero_tax=vendor_advanced_data
-        TAX_name=Zero_tax
-        GST_TAX=None
-        GST_TAX=TAX_name['selected_tax_name']
+        GST_TAX=vendor_advanced_data['tax_name']
         
         if GST_TAX is not None:
-            GST_TAX=TAX_name['selected_tax_name']['tax_name']
+            GST_TAX=GST_TAX
         else:
             pass
     
@@ -348,7 +341,7 @@ def varshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": VendorAdvanced.objects.count()
+        "count": VendorAdvanced.objects.filter(company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
@@ -383,8 +376,7 @@ class VendorAdvGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mi
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
-            return_data['attach_file'] = 'purchase/varffile_download/{}/'.format(
-                pk)
+
             return Response({
                 'data': return_data
             })
@@ -440,7 +432,7 @@ def download_va(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
-def getVADetailsBypm_serial(request, payment_serial,company_id):
+def getVADetailsBypm_serial(request, payment_serial,comp_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -448,10 +440,28 @@ def getVADetailsBypm_serial(request, payment_serial,company_id):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": VendorAdvanced.objects.count()}
+                "count": VendorAdvanced.objects.filter(company_id=comp_id).count()}
     
-    instance = VendorAdvanced.objects.filter(payment_serial__icontains=payment_serial)[offset:offset + limit]
-    serializer = VendorAdvancedSerializer(instance, many=True)
-    
+    instance = VendorAdvanced.objects.filter(payment_serial__icontains=payment_serial,company_id=comp_id)[offset:offset + limit]
     response['results'] = VendorAdvancedSerializer(instance, many=True).data
+    return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getPMAdvshortbyVendor_name(request, vendor_name, company_id):
+    limit = int(request.GET['limit'])
+    offset = int(request.GET['offset'])
+    cas = VendorAdvanced.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    url = str(request.build_absolute_uri()).split("?")[0]
+    response = {'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": cas.count()}
+
+    instance = cas[offset:offset + limit]
+
+    serializer = VendorAdvancedSerializer(instance, many=True)
+
+    response['results'] = serializer.data
     return Response(response)

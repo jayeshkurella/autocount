@@ -18,12 +18,13 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
 from rest_framework import status
 from django.db import transaction
+from autocount.permission import CustomPermission
 # creating the item to added item table values
 class itemViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    permission_classes=[IsAuthenticated,CustomPermission]
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         item_data = request.data

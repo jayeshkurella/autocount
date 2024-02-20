@@ -44,7 +44,7 @@ from salescustomer.models.Creditnote_model import CreditNote
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
 ##############
 # get invoice api
-
+from autocount.permission import CustomPermission
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
@@ -145,8 +145,8 @@ class InvoiceItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, 
 
 ####################################################
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def invoiceshortbycompanyid(request, comp_id):
     # invoice = Invoice.objects.all().order_by('created_date')
     
@@ -812,7 +812,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
 from rest_framework.views import APIView
 class UpdateInvoiceView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated,CustomPermission]
 
     @transaction.atomic
     def put(self, request, pk):

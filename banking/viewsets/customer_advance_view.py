@@ -127,14 +127,7 @@ class CustomerAdvanceViewsets(viewsets.ModelViewSet):
             tax_amount=ca_data["tax_amount"])
             caed_id.save()
             
-            #Save the file in media folder 
-            if ca_file_data is not None:
-                file_ext = os.path.splitext(ca_file_data.name)[1]
-                new_file_path = f'media/CA_{caed_id.ca_id}{file_ext}' 
-                pth=save_attach_file(ca_file_data,new_file_path)
-                caed_id.attach_file=pth
-                caed_id.save()
-                print(caed_id)
+
 
 
 

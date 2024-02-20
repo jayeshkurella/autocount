@@ -115,14 +115,7 @@ class DFOAViewsets(viewsets.ModelViewSet):
         description=dfoa_data["description"],
         status=dfoa_data["status"])
         dfoaed_id.save()
-        if dfoa_file_data is not None:
-            file_ext = os.path.splitext(dfoa_file_data.name)[1]
-            new_file_path = f'media/DFOA_{dfoaed_id.dfoa_id}{file_ext}' 
-            pth=save_attach_file(dfoa_file_data,new_file_path)
-            dfoaed_id.attach_file=pth
-            dfoaed_id.save()
-            print(dfoaed_id)
- 
+
 
         
 

@@ -540,7 +540,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
         # Loop through each unique coa_id
         
         for debit_note_item in debit_note_items:
-            
+            print(debit_note_item['coa_id'])
             FROM_COA = COA.objects.get(company_id=comp_id,coa_id=debit_note_item['coa_id'])
             dnmast = MasterTransaction.objects.create(
                 L1detail_id=debitnote_id.dn_id,

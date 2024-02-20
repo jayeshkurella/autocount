@@ -149,7 +149,7 @@ urlpatterns = [
     path('getBillDetailsBybill_serial/<uuid:company_id>/<str:bill_serial>/',getBillDetailsBybill_serial),
     path('getDNDetailsBydn_serial/<uuid:company_id>/<str:dn_serial>/',getDNDetailsBydn_serial),
     path('getExpenseRecordDetailsByexpense_serial/<uuid:company_id>/<str:expense_serial>/',getExpenseRecordDetailsByexpense_serial),
-    path('getVADetailsBypm_serial/<uuid:company_id>/<str:payment_serial>/',getVADetailsBypm_serial),
+    path('getVADetailsBypm_serial/<uuid:comp_id>/<str:payment_serial>/',getVADetailsBypm_serial),
     path('getPMDetailsBypm_serial/<uuid:company_id>/<str:payment_serial>/',getPMDetailsBypm_serial),
 
     path('getVendorDetailsByVendorContact/<uuid:company_id>/<str:vendor_mobile>/',getVendorDetailsByVendorContact),
@@ -157,5 +157,6 @@ urlpatterns = [
     path('getPODetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getPODetailsByvendor_name),
     path('getBillDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getBillDetailsByvendor_name),
     path('getPMDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getPMDetailsByvendor_name),
-    path('getDNDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getDNDetailsByvendor_name)
+    path('getDNDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getDNDetailsByvendor_name),
+    path('getPMAdvshortbyVendor_name/<uuid:company_id>/<str:vendor_name>/',getPMAdvshortbyVendor_name)
 ]

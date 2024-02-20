@@ -48,6 +48,7 @@ class VendorAdvanced(BaseDateid,BaseTaxAmount):
 
     class Meta:
         verbose_name_plural = 'VendorAdvanced'
+        ordering = ['-created_date']
 
     def __str__(self):
         return str(self.va_id)
