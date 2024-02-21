@@ -47,6 +47,7 @@ class Company(BaseDateid):
     is_copied_coa = models.BooleanField(default=False, null=True)
     financial_year=models.CharField(max_length=50, blank=True, default=False, null=True)
     invoice_sequence = models.BigIntegerField(default=1)
+    # latest = models.BooleanField(default=False)
 
     class Meta:
         db_table = "company"

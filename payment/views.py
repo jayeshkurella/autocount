@@ -3,93 +3,83 @@ from rest_framework.response import Response
 from django.conf import settings
 import razorpay
 from rest_framework.views import APIView
-
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.permissions import IsAuthenticated
+from registration.models import Subscribe,SubscriptionOrder,Plan
+from registration.serializers import SubscriptionOrderSerializer
+from datetime import date
+from django.shortcuts import redirect
+from rest_framework import status
 # Create your views here.
 
 class start_payment(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
     def post(self,request):
-        amount = request.data['amount']
-        # name = request.data['name']
-        print(amount)
-        # setup razorpay client this is the client to whome user is paying money that's you
-        client = razorpay.Client(auth=(settings.PUBLIC_KEY, settings.SECRET_KEY))
-
-        # create razorpay order
-        # the amount will come in 'paise' that means if we pass 50 amount will become
-        # 0.5 rupees that means 50 paise so we have to convert it in rupees. So, we will
-        # mumtiply it by 100 so it will be 50 rupees.
-        payment = client.order.create({"amount": int(amount) * 100,
-                                       "currency": "INR",
-                                       "payment_capture": "1"})
-
-        # we are saving an order with isPaid=False because we've just initialized the order
-        # we haven't received the money we will handle the payment succes in next
-        # function
-        # order = Order.objects.create(order_product=name,
-        #                              order_amount=amount,
-        #                              order_payment_id=payment['id'])
-        #
-        # serializer = OrderSerializer(order)
-
-        """order response will be 
-        {'id': 17, 
-        'order_date': '23 January 2021 03:28 PM', 
-        'order_product': '**product name from frontend**', 
-        'order_amount': '**product amount from frontend**', 
-        'order_payment_id': 'order_G3NhfSWWh5UfjQ', # it will be unique everytime
-        'isPaid': False}"""
-
-        data = {
-            "payment": payment,
-            "order": payment['id']
-        }
-        return Response(data)
-
+        plan = request.data.get('plan_id',0)
+        try:
+            pl = Plan.objects.get(id=plan)
+        except:
+            return Response(status=404)
+        amount = pl.price
+        if amount:
+            client = razorpay.Client(auth=(settings.PUBLIC_KEY, settings.SECRET_KEY))
+            payment = client.order.create({"amount": int(amount) * 100,
+                                           "currency": "INR",
+                                           "payment_capture": "1"})
+            sub = request.user.subscribe
+            obj = SubscriptionOrder.objects.create(
+                subscribe=sub,
+                order_id=payment['id'],
+                total_price=amount,
+                currency="INR",
+                plan=pl
+            )
+            serializer = SubscriptionOrderSerializer(obj)
+            return Response(serializer.data)
+        else:
+            return Response(status=412)
 
 class handle_payment_success(APIView):
-    # request.data is coming from frontend
+    # authentication_classes = [TokenAuthentication]
+    # permission_classes = [IsAuthenticated]
+
+    @staticmethod
+    def verify_signature(response_data,client):
+
+        return client.utility.verify_payment_signature(response_data)
+
     def post(self,request):
-        res = request.data["response"]
-
-        ord_id = ""
-        raz_pay_id = ""
-        raz_signature = ""
-
-        # res.keys() will give us list of keys in res
-        for key in res.keys():
-            if key == 'razorpay_order_id':
-                ord_id = res[key]
-            elif key == 'razorpay_payment_id':
-                raz_pay_id = res[key]
-            elif key == 'razorpay_signature':
-                raz_signature = res[key]
-
-        # get order by payment_id which we've created earlier with isPaid=False
-        order = Order.objects.get(order_payment_id=ord_id)
-
-        # we will pass this whole data in razorpay client to verify the payment
-        data = {
-            'razorpay_order_id': ord_id,
-            'razorpay_payment_id': raz_pay_id,
-            'razorpay_signature': raz_signature
-        }
-
         client = razorpay.Client(auth=(settings.PUBLIC_KEY, settings.SECRET_KEY))
+        payment_id = request.data.get("razorpay_payment_id", "")
+        provider_order_id = request.data.get("razorpay_order_id", "")
+        signature_id = request.data.get("razorpay_signature", "")
+        payment_object = client.payment.fetch(payment_id)
+        print(payment_object)
+        order = SubscriptionOrder.objects.get(order_id=provider_order_id)
+        order.payment_id = payment_id
+        order.signature_id = signature_id
+        order.payment_method = payment_object['method']
+        order.save()
+        payment_status = payment_object['status']
+        if payment_status == "captured":
+            order.status = "APPROVED"
+            today_date = date.today()
+            order.subscribe.plan = order.plan
+            order.subscribe.total_price = order.total_price
+            if order.subscribe.get_plan_subscribe():
+                order.subscribe.end_date = order.get_end_date(order.subscribe.end_date)
 
-        # checking if the transaction is valid or not by passing above data dictionary in
-        # razorpay client if it is "valid" then check will return None
-        check = client.utility.verify_payment_signature(data)
+            else:
+                order.subscribe.start_date = today_date
+                order.subscribe.end_date = order.get_end_date(today_date)
+            order.subscribe.save()
+            order.save()
+            response = redirect('http://localhost:3000')
+            return response
 
-        if check is not None:
-            print("Redirect to error url or error page")
-            return Response({'error': 'Something went wrong'})
-
-        # if payment is successful that means check is None then we will turn isPaid=True
-        # order.isPaid = True
-        # order.save()
-
-        res_data = {
-            'message': 'payment successfully received!'
-        }
-
-        return Response(res_data)
+        elif payment_status == 'failed':
+            order.status = "DECLINED"
+            order.save()
+            return Response(status=status.HTTP_402_PAYMENT_REQUIRED)

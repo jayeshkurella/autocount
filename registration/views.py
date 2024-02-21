@@ -534,6 +534,6 @@ class PlanView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self,request):
-        plans = Plan.objects.all()
+        plans = Plan.objects.filter(price__gt=0)
         serializer = PlanSerializer(plans,many=True)
         return Response(serializer.data,status=200)

@@ -6,7 +6,7 @@ from salescustomer.models import *#CreditNoteTransaction, InvoiceJournalTransact
 from purchase.models import *#BillJournalTransaction, PaymentmadeJournalTransaction, DebitNoteTransaction, ExpenseJournalTransaction
 from banking.models import *
 from banking.serializers import *
-
+from report.models import AccountBalance
 ###################### Chart of account view ##############################
 #Journal Transaction serializer
 class JournalTransactionSerializer(serializers.ModelSerializer):    
@@ -14,52 +14,7 @@ class JournalTransactionSerializer(serializers.ModelSerializer):
         model = JournalTransaction
         fields = '__all__'
         depth=1
-#Credit note journal transaction
-# class CreditnoteJTSerializer(serializers.ModelSerializer):    
-#     class Meta:
-#         model = CreditNoteTransaction
-#         fields = '__all__'
-#         depth=1
-# #Invoice journal transaction
-# class InvoiceJTSerializer(serializers.ModelSerializer):    
-#     class Meta:
-#         model = InvoiceJournalTransaction
-#         fields = '__all__'
-#         depth=1
-# #payment journal transaction
-# class PaymentJTSerializer(serializers.ModelSerializer):  
-#     class Meta:
-#         model = PaymentTransaction
-#         fields = '__all__' 
-#         depth=1
 
-#Bill Transaction serializer
-# class BillJTSerializer(serializers.ModelSerializer):    
-#     class Meta:
-#         model = BillJournalTransaction
-#         fields = '__all__'
-#         depth=1
-
-#paymentmade journaltransaction
-# class PaymentmadeJTSerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = PaymentmadeJournalTransaction
-#         fields="__all__"	
-#         depth=1	
-
-#Debit note journal transaction serializer
-# class DebitnoteJTSerializer(serializers.ModelSerializer):    
-#     class Meta:
-#         model = DebitNoteTransaction
-#         fields = '__all__'
-#         depth=1	
-
-#expense journal transaction
-# class ExpenseJTSerializer(serializers.ModelSerializer):  
-#     class Meta:
-#         model = ExpenseJournalTransaction
-#         fields = '__all__'
-#         depth=1
 
 
 #serializer to show selected field in coa table after join 
@@ -113,15 +68,10 @@ class COASerializer(serializers.ModelSerializer):
 #get coa by account name
 class accountnameSerializer(serializers.ModelSerializer):
     class Meta:
-        model = COA
-        fields = ['coa_id','account_head','account_subhead','account_name','account_type','isdefault','Balance','OpenBalance']
+        model = AccountBalance
+        fields ='__all__'
 
-    def to_representation(self, instance):
-        # Customize the representation of the serialized data
-        representation = super().to_representation(instance)
-        representation['label'] = instance.account_name
-        representation['value'] = instance.coa_id
-        return representation
+
 
 
 class COAopbalanceSerializer(serializers.ModelSerializer):
@@ -156,7 +106,7 @@ class JoinCOASerializer(serializers.ModelSerializer):
     class Meta:
         model = COA
         # fields = '__all__'
-        fields = ['account_type','account_name','account_subhead','coa_id','OpenBalance','Balance','opbalance']
+        fields = ['account_type','account_name','account_subhead','coa_id','balance','opbalance']
 
     def to_representation(self,instance):
         ret = super().to_representation(instance)
@@ -172,6 +122,5 @@ class JoinCOASerializer(serializers.ModelSerializer):
 # COA serializer short by company (v)
 class COASerializerShortbyCompany(serializers.ModelSerializer):
     class Meta:
-        model = COA
-        fields = ['account_head', 'account_name', 'account_code', 'account_subhead', 'account_type', 
-                  'coa_id', 'parent_account', 'description','Balance','OpenBalance']
+        model = AccountBalance
+        fields ='__all__'

@@ -28,6 +28,9 @@ from salescustomer.models.Paymentterms_model import PaymentTerms
 from django.db import connections
 import copy
 from django.db import transaction
+from datetime import date
+from report.models import AccountBalance
+from transaction.models import MasterTransaction
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 1
     page_size_query_param = 'page_size'
@@ -89,8 +92,12 @@ class companyViewSet(viewsets.ModelViewSet):
                     isdefault=True,
                     company_id=company
                 )
-            print(is_copied_coa)
-            if is_copied_coa == "true":  # No need for comparison with True
+            for each in ["Card", "Cash", "Online"]:
+                PaymentMode.objects.create(
+                    payment_mode=each,
+                    company_id=company
+                )
+            if company_id:  # No need for comparison with True
                 rows = COA.objects.filter(company_id=company_id,isdefault=False)
                 items = Item.objects.filter(company_id=company_id)
                 customers = SalesCustomer.objects.filter(company_id=company_id)
@@ -191,14 +198,77 @@ class companyViewSet(viewsets.ModelViewSet):
                 except Exception as e:
                     print(e)
 
+                coas_balance = AccountBalance.objects.filter(company_id=company_id)
+                for each in coas_balance:
+                    coa_id = each.coa_id
+                    account_n = each.account_name
+                    account_h = each.account_head
+                    account_s = each.account_subhead
+                    account_t = each.account_type
+                    account_balance = each.balance
+                    debit,credit = 0,0
+                    if account_t in ["Assets", "Expenses"] and account_balance >= 0:
+                        debit = account_balance
+                    if account_t in ["Assets", "Expenses"] and account_balance < 0:
+                        credit = abs(account_balance)
+                    if account_t not in ["Assets", "Expenses"] and account_balance >= 0:
+                        credit = account_balance
+                    if account_t not in ["Assets", "Expenses"] and account_balance < 0:
+                        debit = abs(account_balance)
+                    try:
+                        if debit > 0 or credit > 0:
+                            obj = COA.objects.get(
+                                account_name=account_n,
+                                account_head=account_h,
+                                account_subhead=account_s,
+                                account_type=account_t,
+                                company_id=company)
+                            obj.OpenBalance = account_balance
+                            obj.save()
+
+                            ob = OpeningBalance.objects.create(
+                                coa_id=obj,
+                                credit=credit,
+                                debit=debit,
+                                company_id=company,
+                                migration_date=company.books_start_date,
+                                notes='new company transfer'
+                            )
+                            mt = MasterTransaction.objects.create(
+                                L1detail_id=ob.ob_id,
+
+                                L1detailstbl_name='OpeningBalance',
+                                main_module='COA',
+                                module='Chart of Account',
+                                sub_module='OpeningBalance',
+                                transc_deatils='Opening Balance',
+                                banking_module_type='Opening Balance',
+                                journal_module_type='Opening Balance',
+
+                                trans_date=company.books_start_date,
+                                trans_status="Manually Added",
+                                company_id=company)
+                            if debit > 0:
+
+                                mt.debit = debit
+                                mt.to_account = obj.coa_id
+                                mt.to_acc_type = obj.account_type
+                                mt.to_acc_head = obj.account_head
+                                mt.to_acc_subhead = obj.account_subhead
+                                mt.to_acc_name = obj.account_name
+                            elif credit > 0:
+
+                                mt.credit = credit
+                                mt.from_account = obj.coa_id
+                                mt.from_acc_type = obj.account_type
+                                mt.from_acc_head = obj.account_head
+                                mt.from_acc_subhead = obj.account_subhead
+                                mt.from_acc_name = obj.account_name
+                            mt.save()
+                    except Exception as e:
+                        print(e)
 
 
-
-            for each in ["Card", "Cash", "Online"]:
-                PaymentMode.objects.create(
-                    payment_mode=each,
-                    company_id=company
-                )
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)

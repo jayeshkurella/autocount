@@ -55,25 +55,26 @@ class MasterTransaction(BaseDateid):
         return f'{self.from_acc_name}=>{self.to_acc_name}'
 
     def updateBalance(self,new_debit,new_credit):
-        if self.L1detailstbl_name == "Invoice" or "Payment Made" or "PR" or "Bill":
-            print(new_debit,self.debit,"update balance")
-            account_from = COA.objects.get(coa_id=self.from_account)
-            account_to = COA.objects.get(coa_id=self.to_account)
-            if account_from.account_type in ["Assets", "Expenses"]:
-                account_from.Balance = account_from.Balance  + round(float(self.debit), 2)  - round(float(new_debit), 2)
-
-            else:
-                account_from.Balance = account_from.Balance - round(float(self.credit), 2) + round(float(new_credit), 2)
-
-            account_from.save()
-
-            if account_to.account_type in ["Assets", "Expenses"]:
-                account_to.Balance = account_to.Balance - round(float(self.credit), 2) + round(float(new_debit), 2)
-
-            else:
-                account_to.Balance = account_to.Balance + round(float(self.credit), 2) - round(float(new_credit), 2)
-
-            account_to.save()
+        pass
+        # if self.L1detailstbl_name == "Invoice" or "Payment Made" or "PR" or "Bill":
+        #     print(new_debit,self.debit,"update balance")
+        #     account_from = COA.objects.get(coa_id=self.from_account)
+        #     account_to = COA.objects.get(coa_id=self.to_account)
+        #     if account_from.account_type in ["Assets", "Expenses"]:
+        #         account_from.Balance = account_from.Balance  + round(float(self.debit), 2)  - round(float(new_debit), 2)
+        #
+        #     else:
+        #         account_from.Balance = account_from.Balance - round(float(self.credit), 2) + round(float(new_credit), 2)
+        #
+        #     account_from.save()
+        #
+        #     if account_to.account_type in ["Assets", "Expenses"]:
+        #         account_to.Balance = account_to.Balance - round(float(self.credit), 2) + round(float(new_debit), 2)
+        #
+        #     else:
+        #         account_to.Balance = account_to.Balance + round(float(self.credit), 2) - round(float(new_credit), 2)
+        #
+        #     account_to.save()
 
 class Ledger(BaseDateid):
     ledger_id = models.AutoField(primary_key=True)
@@ -142,86 +143,87 @@ class ChargeTransaction(BaseDateid):
         else:
             return "Bill"
 
-@receiver(post_save,sender=MasterTransaction)
-def account_update(sender, instance,created,*args,**kwargs):
+# @receiver(post_save,sender=MasterTransaction)
+# def account_update(sender, instance,created,*args,**kwargs):
+#
+#     if created:
+#         pass
+        # print("on post")
+        # try:
+        #     account_from = COA.objects.get(coa_id=instance.from_account)
+        # except:
+        #     account_from = None
+        # if account_from and account_from.account_type in ["Assets", "Expenses"]:
+        #     if instance.L1detailstbl_name == "OpeningBalance":
+        #         account_from.OpenBalance = round(float(instance.credit), 2) * -1
+        #     else:
+        #         account_from.Balance = round(account_from.Balance - round(float(instance.credit), 2),2)
+        #
+        # elif account_from and account_from.account_type not in ["Assets", "Expenses"]:
+        #     if instance.L1detailstbl_name == "OpeningBalance":
+        #         account_from.OpenBalance = round(float(instance.credit), 2)
+        #     else:
+        #         account_from.Balance = round(account_from.Balance + round(float(instance.credit), 2),2)
+        # if account_from:
+        #     account_from.save()
+        # try:
+        #     account_to = COA.objects.get(coa_id=instance.to_account)
+        # except:
+        #     account_to = None
+        # if account_to and account_to.account_type in ["Assets", "Expenses"]:
+        #     if instance.L1detailstbl_name == "OpeningBalance":
+        #         account_to.OpenBalance = round(float(instance.debit), 2)
+        #     else:
+        #         account_to.Balance = round(account_to.Balance + round(float(instance.debit), 2),2)
+        #
+        # elif account_to and account_to.account_type not in ["Assets", "Expenses"]:
+        #     if instance.L1detailstbl_name == "OpeningBalance":
+        #         account_to.OpenBalance = round(float(instance.debit), 2) * -1
+        #     else:
+        #         account_to.Balance = round(account_to.Balance - round(float(instance.debit), 2),2)
+        # if account_to:
+        #     account_to.save()
 
-    if created:
-        print("on post")
-        try:
-            account_from = COA.objects.get(coa_id=instance.from_account)
-        except:
-            account_from = None
-        if account_from and account_from.account_type in ["Assets", "Expenses"]:
-            if instance.L1detailstbl_name == "OpeningBalance":
-                account_from.OpenBalance = round(float(instance.credit), 2) * -1
-            else:
-                account_from.Balance = round(account_from.Balance - round(float(instance.credit), 2),2)
 
-        elif account_from and account_from.account_type not in ["Assets", "Expenses"]:
-            if instance.L1detailstbl_name == "OpeningBalance":
-                account_from.OpenBalance = round(float(instance.credit), 2)
-            else:
-                account_from.Balance = round(account_from.Balance + round(float(instance.credit), 2),2)
-        if account_from:
-            account_from.save()
-        try:
-            account_to = COA.objects.get(coa_id=instance.to_account)
-        except:
-            account_to = None
-        if account_to and account_to.account_type in ["Assets", "Expenses"]:
-            if instance.L1detailstbl_name == "OpeningBalance":
-                account_to.OpenBalance = round(float(instance.debit), 2)
-            else:
-                account_to.Balance = round(account_to.Balance + round(float(instance.debit), 2),2)
-
-        elif account_to and account_to.account_type not in ["Assets", "Expenses"]:
-            if instance.L1detailstbl_name == "OpeningBalance":
-                account_to.OpenBalance = round(float(instance.debit), 2) * -1
-            else:
-                account_to.Balance = round(account_to.Balance - round(float(instance.debit), 2),2)
-        if account_to:
-            account_to.save()
-
-
-@receiver(pre_delete, sender=MasterTransaction)
-def update_balance_account(sender, instance, using, **kwargs):
-    print("on delete")
-    try:
-        account_from = COA.objects.get(coa_id=instance.from_account)
-        print(account_from)
-    except:
-        account_from = None
-
-    if account_from and (account_from.account_type in ["Assets", "Expenses"]):
-        if instance.L1detailstbl_name == "OpeningBalance":
-            account_from.OpenBalance = 0
-        else:
-            account_from.Balance = round(account_from.Balance + round(float(instance.credit), 2),2)
-        account_from.save()
-
-    if account_from and (account_from.account_type not in ["Assets", "Expenses"]):
-        if instance.L1detailstbl_name == "OpeningBalance":
-            account_from.OpenBalance = 0
-        else:
-            account_from.Balance = round(account_from.Balance - round(float(instance.credit), 2),2)
-        account_from.save()
-
-    try:
-        account_to = COA.objects.get(coa_id=instance.to_account)
-        print(account_to)
-    except:
-        account_to = None
-    if account_to and (account_to.account_type in ["Assets", "Expenses"]):
-        if instance.L1detailstbl_name == "OpeningBalance":
-            account_to.OpenBalance = 0
-        else:
-            account_to.Balance = round(account_to.Balance - round(float(instance.debit), 2),2)
-        account_to.save()
-    if account_to and (account_to.account_type not in ["Assets", "Expenses"]):
-        if instance.L1detailstbl_name == "OpeningBalance":
-            account_to.OpenBalance = 0
-        else:
-            account_to.Balance = round(account_to.Balance + round(float(instance.debit), 2),2)
-        account_to.save()
-    print("on delete completed")
+# @receiver(pre_delete, sender=MasterTransaction)
+# def update_balance_account(sender, instance, using, **kwargs):
+#     print("on delete")
+#     try:
+#         account_from = COA.objects.get(coa_id=instance.from_account)
+#         print(account_from)
+#     except:
+#         account_from = None
+#
+#     if account_from and (account_from.account_type in ["Assets", "Expenses"]):
+#         if instance.L1detailstbl_name == "OpeningBalance":
+#             account_from.OpenBalance = 0
+#         else:
+#             account_from.Balance = round(account_from.Balance + round(float(instance.credit), 2),2)
+#         account_from.save()
+#
+#     if account_from and (account_from.account_type not in ["Assets", "Expenses"]):
+#         if instance.L1detailstbl_name == "OpeningBalance":
+#             account_from.OpenBalance = 0
+#         else:
+#             account_from.Balance = round(account_from.Balance - round(float(instance.credit), 2),2)
+#         account_from.save()
+#
+#     try:
+#         account_to = COA.objects.get(coa_id=instance.to_account)
+#         print(account_to)
+#     except:
+#         account_to = None
+#     if account_to and (account_to.account_type in ["Assets", "Expenses"]):
+#         if instance.L1detailstbl_name == "OpeningBalance":
+#             account_to.OpenBalance = 0
+#         else:
+#             account_to.Balance = round(account_to.Balance - round(float(instance.debit), 2),2)
+#         account_to.save()
+#     if account_to and (account_to.account_type not in ["Assets", "Expenses"]):
+#         if instance.L1detailstbl_name == "OpeningBalance":
+#             account_to.OpenBalance = 0
+#         else:
+#             account_to.Balance = round(account_to.Balance + round(float(instance.debit), 2),2)
+#         account_to.save()
+#     print("on delete completed")
 

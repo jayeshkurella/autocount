@@ -21,7 +21,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
 from django.db import transaction
 
-
+from report.models import AccountBalance
 # this Class Used the Featching the all records in coa Table
 class coaViewSet(viewsets.ModelViewSet):
     queryset = COA.objects.all()
@@ -64,17 +64,18 @@ def getcoashortpaginationbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": COA.objects.filter(company_id=comp_id).count()
+        "count": AccountBalance.objects.filter(company_id=comp_id).count()
     }
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        coa = COA.objects.filter(company_id=company, account_name__isnull=False )[offset:offset + limit]   
+
+        coa = AccountBalance.objects.filter(company_id=comp_id, account_name__isnull=False )[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company Does Not Exist")
     
      # Serialize the items and return the paginated response
     response['results'] =COASerializerShortbyCompany(coa, many=True).data
+    print(response['results'])
     return Response(response)
 
 # get coa by account name
@@ -101,8 +102,8 @@ def accountname(request):
 def accountnameshortbycompanyid(request, comp_id):
     try:
 
-        customer = COA.objects.filter(company_id=comp_id)
-        serializer = accountnameSerializer(customer, many=True)
+        coas = AccountBalance.objects.filter(company_id=comp_id)
+        serializer = accountnameSerializer(coas, many=True)
         return Response(serializer.data)
     except Company.DoesNotExist:
         return Response("Account Name Does Not Exist")
@@ -221,8 +222,8 @@ class COAGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def obshortbycompanyid(request, comp_id):
-    company=Company.objects.get(company_id=comp_id)
-    ob = COA.objects.filter(company_id=company,account_name__isnull=False)
+
+    ob = COA.objects.filter(company_id=comp_id,account_name__isnull=False)
     serializer = JoinCOASerializer(ob, many=True)
     return Response(serializer.data)
 
@@ -498,7 +499,7 @@ def getCOADetailsByaccount_name(request, company_id,name):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    coas = COA.objects.filter(company_id=company_id,account_name__icontains=name, account_name__isnull=False)
+    coas = AccountBalance.objects.filter(company_id=company_id,account_name__icontains=name, account_name__isnull=False)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
@@ -508,6 +509,7 @@ def getCOADetailsByaccount_name(request, company_id,name):
     }
     coa = coas[offset:offset + limit]
     response['results'] = COASerializerShortbyCompany(coa, many=True).data
+    print(response['results'])
     return Response(response)
 
 
@@ -519,7 +521,7 @@ def getCOADetailsByaccount_type(request, company_id,account_type):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    coas = COA.objects.filter(company_id=company_id,account_type__icontains=account_type, account_name__isnull=False)
+    coas = AccountBalance.objects.filter(company_id=company_id,account_type__icontains=account_type, account_name__isnull=False)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {

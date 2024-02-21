@@ -24,7 +24,10 @@ class PlanSerializer(serializers.ModelSerializer):
         model = Plan
         fields = '__all__'
 
-
+class SubscriptionOrderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SubscriptionOrder
+        fields = '__all__'
 
 
 class SignInSerializer(serializers.ModelSerializer):
