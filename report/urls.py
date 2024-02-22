@@ -23,7 +23,7 @@ urlpatterns = [
     # get payment made short by company id
     path('getpaymentsmadebycompanyid/<uuid:comp_id>/',views.getpaymentmadeshortbycompanyid, name='getpaymentsmadebycompanyid'),
     # get purchase order short by company id
-    path('getpurchaseorderdetailsbycompanyid/<uuid:comp_id>/', views.getpurchaseordershortbycompanyid), 
+    path('getpurchaseorderdetailsbycompanyid/<uuid:comp_id>/', views.getpurchaseordershortbycompanyid),
     # get payable summary
     #path('getpayablesummarybycompanyid/<uuid:comp_id>/', views.getpayablesummarybycompanyid, name='getpayablesummarybycompanyid'),
     #get expense details
@@ -46,7 +46,9 @@ urlpatterns = [
 #GST Report
 #this Report Description Added in View File check first domain Konwladge
     path('getsalesgstreport/<from_date>/<to_date>/<uuid:comp_id>/',views.getsales_gstreport_bycompanyid),
+    path('getsalesgst/<from_date>/<to_date>/<uuid:comp_id>/',views.getsales_gst_bycompanyid),
     path('getpurchasegstreport/<from_date>/<to_date>/<uuid:comp_id>/',views.getpurchase_gstreport_bycompanyid),
+    path('getpurchasegst/<from_date>/<to_date>/<uuid:comp_id>/',views.getpurchase_gst_bycompanyid),
     path('get3Breportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get3Bs_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
     path('get2Areportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get2A_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
     path('get2Breportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get2B_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
@@ -56,7 +58,9 @@ urlpatterns = [
     #code and implemented report 
     path('daybookreport/<uuid:comp_id>/<date>/',views.getDayBookReportLbydate),
     path('cashbookreport/<uuid:comp_id>/<from_date>/<to_date>/',views.getCashBookReportLbydate),
+    path('cashbook/<uuid:comp_id>/<from_date>/<to_date>/',views.getCashBookBydate),
     path('bankbookreport/<uuid:comp_id>/<from_date>/<to_date>/',views.getBankBookReportLbydate),
+    path('bankbook/<uuid:comp_id>/<from_date>/<to_date>/',views.getBankBookBydate),
     
     #Excel Report  and Download excel report 
     

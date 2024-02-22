@@ -60,3 +60,65 @@ class AccountBalance(models.Model):
     class Meta:
         managed = False
         db_table = 'account_balance'
+
+
+class PurchaseGst(models.Model):
+    company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    date = models.DateField(blank=True,null=True)
+    bill_serial = models.CharField(max_length=50, blank=True, default='null', null=True)
+    module = models.CharField(max_length=20, blank=True, default='null', null=True)
+    vendor_name = models.CharField(max_length=100, blank=True, default='null', null=True)
+    gstin_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    tax_name = models.CharField(max_length=20, blank=True, default='null', null=True)
+    i_tax = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    c_tax = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    s_tax = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    amount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'purchase_gst'
+
+class SalesGst(models.Model):
+    company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    date = models.DateField(blank=True,null=True)
+    invoice_serial = models.CharField(max_length=50, blank=True, default='null', null=True)
+    module = models.CharField(max_length=20, blank=True, default='null', null=True)
+    customer_name = models.CharField(max_length=100, blank=True, default='null', null=True)
+    gstin_number = models.CharField(max_length=15, blank=True, default='null', null=True)
+    tax_name = models.CharField(max_length=20, blank=True, default='null', null=True)
+    i_tax = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    c_tax = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    s_tax = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    amount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'sales_gst'
+
+
+class CashBook(models.Model):
+    company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    trans_date = models.DateField(blank=True,null=True)
+    detail = models.CharField(max_length=50, blank=True, default='null', null=True)
+    account = models.CharField(max_length=20, blank=True, default='null', null=True)
+    debit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    credit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+
+
+    class Meta:
+        managed = False
+        db_table = 'cash_book'
+
+
+class BankBook(models.Model):
+    company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    trans_date = models.DateField(blank=True, null=True)
+    detail = models.CharField(max_length=50, blank=True, default='null', null=True)
+    account = models.CharField(max_length=20, blank=True, default='null', null=True)
+    debit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    credit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    trans_status = models.CharField(max_length=20, blank=True, default='null', null=True)
+    class Meta:
+        managed = False
+        db_table = 'bank_book'

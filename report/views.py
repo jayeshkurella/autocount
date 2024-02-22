@@ -22,28 +22,11 @@ from purchase.serializers.Bill_Item_serializers import GSTReportsBillItemSeriali
 from purchase.serializers.Bill_serializers import GSTReportsONLYBillSerializer
 from purchase.serializers.DebitItem_serializers import GSTReportsDebitnoteItemSerializer
 from purchase.serializers.Debitnote_serializers import GSTReportsONLYDebitnoteSerializer
-from purchase.models.Debitnote_model import DebitNote
-from purchase.models.Po_model import PO
-from purchase.models.Expense_Record_model import ExpenseRecord
-from purchase.models.Paymentmade_model import PaymentMade
-from purchase.models.Bill_model import Bill
-from purchase.models.Bill_Item_model import Bill_Item
-from purchase.models.DebitItem_model import DebitItem
-from banking.models.banking_model import Banking
-
-from .serializers import creditnoteshortbycompanyserializer,invoiceshortbycompanySerializer,dcshortbycompanySerializer,ShortSalesOrderSerializer
-from .serializers import billshortbycompanySerializer,ShortEstimateSerializer,debitnoteshortSerializer,paymadeshortbycompanySerializer,poshortbycompanySerializer
-from .serializers import ExpenseDetailsSerializer,invoiceExcelReportSerializer,PMExlReportSerializer,billExlReportSerializer,PrExlReportSerializer
-from salescustomer.models.Creditnote_model import CreditNote
-from salescustomer.models.Pr_model import PR
+import json
+from django.db.models.functions import Cast
+from django.db.models import Q
 from salescustomer.serializers.Pr_serializers import prshortbycompanySerializer
-from salescustomer.models.Invoice_model import Invoice
-from salescustomer.models.So_model import SO
-from salescustomer.models.Dc_model import DC
-from salescustomer.models.Estimate_model import Estimate
-from salescustomer.models.Paymentmode_model import PaymentMode
-from salescustomer.models.Credit_item_model import CreditItem
-from salescustomer.models.Invoice_item_model import InvoiceItem
+from report.models import PurchaseGst
 from salescustomer.serializers.Creditnote_serializers import GSTReportONLYCnSerializer
 from salescustomer.serializers.Invoice_serializers import GSTReportsONLYInvoiceSerializer
 from salescustomer.serializers.Credit_item_serializers import GSTReportsCnItemSerializer
@@ -54,7 +37,7 @@ from transaction.models import MasterTransaction,Ledger
 from company.models import Company
 from .printing import print_balance_sheet,print_balance_sheet_v1, convert_balance_sheet_response
 from .generate_pnl import print_pnl_sheet,convert_profit_loss_response
-from .serializers import DaybookreportSerializer,CashbookreportSerializer,BankbookreportSerializer
+from .serializers import *
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
@@ -63,6 +46,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Sum, F,FloatField,ExpressionWrapper
 # Create your views here.
 # cnshortbycompanyid
+
 
 
 @api_view(['GET'])
@@ -281,9 +265,7 @@ def makeGrouBySubHead(acc_dict):
     accountObject=accountObject.to_dict(orient='records')
     #retvalue=[accountObject]
     return accountObject
-import json
-from django.db.models.functions import Cast
-from django.db.models import Q
+
 class BalanceSheetView(APIView):
 
     def get(self,request, to_date, from_date, comp_id):
@@ -838,7 +820,15 @@ def getsales_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     cr_serializer = GSTReportsCnItemSerializer(cn_item, many=True)
     return Response({'invoice':invoice_serializer.data,'credit_note':cr_serializer.data})
     
-    
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getsales_gst_bycompanyid(request, to_date, from_date, comp_id):
+    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+    objs = SalesGst.objects.filter(company_id=comp_id,date__range=(from_date,to_date))
+    serializer = SalesGstSerializer(objs,many=True)
+    return Response({'data' :serializer.data})
     
     
     
@@ -860,7 +850,17 @@ def getpurchase_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     dn_serializer = GSTReportsDebitnoteItemSerializer(dn_item, many=True)
     
     return Response({'bill':bill_serializer.data,'debit_note':dn_serializer.data})
-    
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getpurchase_gst_bycompanyid(request, to_date, from_date, comp_id):
+    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+    objs = PurchaseGst.objects.filter(company_id=comp_id,date__range=(from_date,to_date))
+    serializer = PurchasegstSerializer(objs,many=True)
+    return Response({'data' :serializer.data})
+
 # @api_view(['GET'])
 # def get3B_gstreport_bycompanyid(request,to_date, from_date, comp_id):
 #     company = Company.objects.get(company_id=comp_id)
@@ -1074,24 +1074,26 @@ def getCashBookReportLbydate(self,comp_id,from_date,to_date):
     return Response({'CashBokk_report':serializer.data})
     
     
-# @api_view(['GET'])
-# @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
-# def getBankBookReportLbydate(self,comp_id,from_date,to_date):
-#     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
-#     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-#     account_type='Bank'
-#     company = Company.objects.get(company_id=comp_id)
-#     form_mast = MasterTransaction.objects.filter(company_id=company,trans_date__range=(from_date, to_date),from_acc_subhead=account_type)
-#     serializer = BankbookreportSerializer(form_mast, many=True)  
-#     return Response({'BankBook_report':serializer.data})
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getCashBookBydate(request, to_date, from_date, comp_id):
+    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+    objs = CashBook.objects.filter(company_id=comp_id,trans_date__range=(from_date,to_date))
+    serializer = CashBookSerializer(objs,many=True)
+    return Response({'data' :serializer.data})
 
 
-#Bank Book APi (15 Jan 2023)
-#bank Book Report Menas Check the all transaction On bank Related
-#this Code is explin it 
-#First filter the date and Account type 
-#Account is hard Code Bank Because I Crete the report bank Book So filter the Account Type Is Bank
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def getBankBookBydate(request, to_date, from_date, comp_id):
+    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+    objs = BankBook.objects.filter(company_id=comp_id,trans_date__range=(from_date,to_date))
+    serializer = BankBookSerializer(objs,many=True)
+    return Response({'data' :serializer.data})
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])

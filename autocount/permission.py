@@ -6,6 +6,9 @@ class CustomPermission(BasePermission):
         if request.path.startswith('/registration/'):
             return True
         user = request.user
+        if not user.subscribe.get_plan_subscribe():
+            self.message = 'User Payment is not paid'
+            return False
         if user and user.is_authenticated  and request.method == 'GET':
             company_id = view.kwargs.get('comp_id')
             try:

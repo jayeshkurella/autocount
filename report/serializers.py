@@ -23,7 +23,36 @@ class AccountReportTotalSerializer(serializers.ModelSerializer):
         model = AccountReport
         fields = ['account_type','total']
 
+class PurchasegstSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = PurchaseGst
+            fields = '__all__'
 
+        def to_representation(self, instance):
+            ret = super().to_representation(instance)
+            ret['total'] = round((instance.i_tax + instance.c_tax + instance.s_tax + instance.amount), 2)
+            return ret
+
+class SalesGstSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SalesGst
+        fields = '__all__'
+
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        ret['total'] = round((instance.i_tax + instance.c_tax + instance.s_tax + instance.amount),2)
+        return ret
+
+
+class CashBookSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CashBook
+        fields = '__all__'
+
+class BankBookSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BankBook
+        fields = '__all__'
 class creditnoteshortbycompanyserializer(serializers.ModelSerializer):    
     class Meta:
         model = CreditNote
