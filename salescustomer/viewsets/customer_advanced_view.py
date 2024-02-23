@@ -44,7 +44,7 @@ class SalesCustomerAdvanceViewsets(viewsets.ModelViewSet):
     queryset =CustomerAdvance.objects.all()
     serializer_class =CustomerAdvancedSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -300,7 +300,7 @@ class SalesCustomerAdvanceViewsets(viewsets.ModelViewSet):
 n_data=None
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCARJournalTransaction(self,ca_id):
     form_mast = MasterTransaction.objects.filter(L1detail_id=ca_id)
     df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
@@ -332,7 +332,7 @@ def getCARJournalTransaction(self,ca_id):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])   
+   
 def download_carf_data(request, comp_id,ca_id):
     company = Company.objects.get(company_id=comp_id)
     ca = CustomerAdvance.objects.get(ca_id=ca_id)
@@ -397,7 +397,7 @@ class SalesCNRefundModelViewSets(viewsets.ModelViewSet):
     queryset=RefundMaster.objects.all()
     serializer_class=Refund_Serializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -554,7 +554,7 @@ class SalesCNRefundModelViewSets(viewsets.ModelViewSet):
 ############# GENERATE CUSTOMER ADVANCED PDF AND DOWNLOAD ##############################
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])   
+   
 def download_customer_advanced_data(request, comp_id,ca_id):
     company = Company.objects.get(company_id=comp_id)
     ca = CustomerAdvance.objects.get(ca_id=ca_id)
@@ -581,7 +581,7 @@ def download_ca(request, file_name):
 ################################################################################
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPRAdvDetailsByPR_number(request, payment_serial, company_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -600,7 +600,7 @@ def getPRAdvDetailsByPR_number(request, payment_serial, company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPRAdvshortbyCustomer_name(request, customer_name, company_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -619,7 +619,7 @@ def getPRAdvshortbyCustomer_name(request, customer_name, company_id):
 #Sales Customer Advanced refund
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def carefundshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -648,7 +648,7 @@ def carefundshortbycompanyid(request, comp_id):
 #Customer Advanced By Ca Id Wise
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def salescabyid(request, ca_id):
     ca = CustomerAdvance.objects.filter(ca_id=ca_id)
     serializer = CustomerAdvSerializer(ca, many=True)
@@ -659,7 +659,7 @@ def salescabyid(request, ca_id):
 # Get search details by payment serial
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+#
 def getCADetailsBypm_serial(request, payment_serial):
     
     limit = int(request.GET['limit'])
@@ -682,7 +682,7 @@ def getCADetailsBypm_serial(request, payment_serial):
 #getitemshortbycompanyid
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+#
 def getCAhortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])

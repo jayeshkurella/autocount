@@ -13,7 +13,7 @@ from coa.models import COA
 from transaction.models import MasterTransaction
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from salescustomer.models.Invoice_model import Invoice
-from purchase.serializers.Paymentmade_serializers import PaymentmadeSerializer
+from purchase.serializers.Paymentmade_serializers import PaymentmadeSerializerNew
 from purchase.models.Vendor_model import Vendor
 from django.db import transaction
 
@@ -22,7 +22,7 @@ def background_task(file, bank, id):
 
 class BankView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    
 
     def get(self,request):
         data = Bank.objects.all()
@@ -33,7 +33,7 @@ class BankView(APIView):
 
 class FileUploadView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    
 
     def get(self,request,company_id,filename=None,bank_name=None):
         limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -85,7 +85,7 @@ class FileUploadView(APIView):
 
 class TransactionOldView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    
 
     def get(self,request,file_id=None):
         if file_id:
@@ -109,7 +109,7 @@ class TransactionOldView(APIView):
 
 class TransactionView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    
 
     def get(self,request,file_id=None):
         limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -139,7 +139,7 @@ class TransactionView(APIView):
 
 class TransactionDetailView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    
 
     def get(self, request, transaction_id=None):
         obj = Transaction.objects.get(transaction_id=transaction_id)
@@ -162,7 +162,7 @@ class TransactionDetailView(APIView):
 
 class MultiPaymentView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    
 
     @transaction.atomic
     def post(self,request):
@@ -176,7 +176,7 @@ class MultiPaymentView(APIView):
             payment_id = []
             for ser in serializers.data:
                 From_Bank = COA.objects.get(coa_id=ser["coa_id"])
-                account_receivable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Receivables")
+                account_receivable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Receivables",account_name="Account Receivables")
                 customer_id = SalesCustomer.objects.get(customer_id=ser['customer_id'])
                 company_id = Company.objects.get(company_id=ser['company_id'])
                 payment_id.append(ser['pr_id'])
@@ -221,6 +221,7 @@ class MultiPaymentView(APIView):
                     invoice_id = Invoice.objects.get(invoice_id=ser["invoice_id"])
                     print('invoice id of else', invoice_id)
                     invoice_id.amount_due = ser["balance_amount"]
+                    invoice_id.payment_status = 'unpaid'
                     invoice_id.save()
                     print('invoice amount due updated to ', invoice_id.amount_due)
             statement_data = {
@@ -242,21 +243,24 @@ class MultiPaymentView(APIView):
 
 class MultiPaymentMadeView(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+    
 
     @transaction.atomic
     def post(self,request):
         data = request.data
         payments = data.get('payments',None)
+
         if payments:
-            serializers = PaymentmadeSerializer(data=payments,many=True)
+            serializers = PaymentmadeSerializerNew(data=payments,many=True)
             serializers.is_valid(raise_exception=True)
             print(serializers.errors)
             serializers.save()
             payment_id = []
+            print(serializers.data)
             for ser in serializers.data:
                 From_Bank = COA.objects.get(coa_id=ser["paid_through"])
-                account_payable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Payables")
+                print(ser['company_id'])
+                account_payable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Payables",account_name="Account Payables")
                 vendor_id = Vendor.objects.get(vendor_id=ser['vendor_id'])
                 company_id = Company.objects.get(company_id=ser['company_id'])
                 payment_id.append(ser['pm_id'])
@@ -298,7 +302,7 @@ class MultiPaymentMadeView(APIView):
                     bill_id.save()
                     print('bill status updated to ', bill_id.payment_status)
                 else:
-
+                    bill_id.payment_status = 'unpaid'
                     print('bill id of else', bill_id)
                     bill_id.amount_due = ser["balance_amount"]
                     bill_id.save()

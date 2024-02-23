@@ -27,7 +27,7 @@ class PaymentRefundViewsets(viewsets.ModelViewSet):
     queryset =RefundMaster.objects.all()
     serializer_class =Refund_Serializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -189,7 +189,7 @@ class DebitNoteRefundModelViewSets(viewsets.ModelViewSet):
     queryset=RefundMaster.objects.all()
     serializer_class=Refund_Serializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
@@ -361,7 +361,7 @@ class CNRefundModelViewSets(viewsets.ModelViewSet):
     queryset=RefundMaster.objects.all()
     serializer_class=Refund_Serializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -534,7 +534,7 @@ class VendorPaymentRefModelViewSets(viewsets.ModelViewSet):
     queryset=RefundMaster.objects.all()
     serializer_class=Refund_Serializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
@@ -683,7 +683,7 @@ class NewVendor_debitRefundModelViewSets(viewsets.ModelViewSet):
     queryset=RefundMaster.objects.all()
     serializer_class=Refund_Serializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections

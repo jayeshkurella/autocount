@@ -112,7 +112,7 @@ class BillItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mix
     queryset = Bill.objects.all()
     serializer_class = JoinBillAndBillItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -127,7 +127,7 @@ import time
 #Get the Bill By Company Id Wise
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def billshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -159,7 +159,7 @@ def billshortbycompanyid(request, comp_id):
 #Hown Many Bill Of one vendor
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def Billrefbyvendorid(request, pk):
     vendor = Vendor.objects.get(vendor_id=pk)
     bills=Bill.objects.filter(vendor_id=vendor)
@@ -182,7 +182,7 @@ import time
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def download_bill_data(request, comp_id,bill_id):
 
 
@@ -210,7 +210,7 @@ def download_bl(request, file_name):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def billbyvendorid(request, pk):
     vendor = Vendor.objects.get(vendor=pk)
     # cust_queryset=Customer.objects.prefetch_related()
@@ -230,7 +230,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
     queryset = Bill_Item.objects.all()
     serializer_class = BillItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -894,7 +894,7 @@ class BillUpdate3ViewSet(viewsets.ModelViewSet):
     queryset = Bill.objects.all()
     serializer_class = Bill
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -1368,7 +1368,7 @@ class BillUpdate3ViewSet(viewsets.ModelViewSet):
         
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getbillitembybillid(request, bill_id):
     object = Bill_Item.objects.filter(bill_id=bill_id)
     serializer = GETBillItemSerializer(object, many=True)
@@ -1378,7 +1378,7 @@ def getbillitembybillid(request, bill_id):
 # Get search details by bill serial number
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getBillDetailsBybill_serial(request, bill_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -1398,7 +1398,7 @@ def getBillDetailsBybill_serial(request, bill_serial,company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getBillDetailsByvendor_name(request, company_id,vendor_name):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])

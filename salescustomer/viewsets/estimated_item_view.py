@@ -8,7 +8,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 #Get the estimated Item Details in Est id 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getestimateitembyest_id(request, est_id):
     object = EstimatedItem.objects.filter(est_id=est_id)
     serializer = EstItemSerializer(object, many=True)

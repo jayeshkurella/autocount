@@ -19,7 +19,7 @@ from rest_framework import routers
 from coa.views import  coaList,  coaViewSet, COATransactionsGenericAPIView, accountheadViewSet, accountheadList,  openingbalanceViewSet,  openingbalanceList, COAGenericAPIView
 from .views import *
 router = routers.SimpleRouter()
-#Add Coa Api Is Here 
+#Add Coa Api Is Here addmultiplecoaopeningbalance
 router.register('addcoa', coaViewSet)
 #Add coa Account head creating Api Means New coa head created and uder the type will be created
 router.register('addaccounthead', accountheadViewSet)

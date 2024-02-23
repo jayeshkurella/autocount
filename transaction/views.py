@@ -9,12 +9,12 @@ from .serializers import MasterTransactionSerializer,ChargesSerializer,ChargeTra
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
-@permission_classes([IsAuthenticated])
+
 #get all transaction for banking in Master Transaction
 #Group By All Transaction Fields
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getChargesBycompany(request,company_id):
     chgs = Charges.objects.filter(company_id=company_id)
     serializer = ChargesSerializer(chgs,many=True)
@@ -22,7 +22,7 @@ def getChargesBycompany(request,company_id):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def postChargesBycompany(request):
     data = request.data
     print(data)
@@ -34,7 +34,7 @@ def postChargesBycompany(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getJRNLBankTransbyCOAID(self,from_to_id):
 
         from_mast = MasterTransaction.objects.filter(from_account=from_to_id)
@@ -96,7 +96,7 @@ def getJRNLBankTransbyCOAID(self,from_to_id):
 n_data=None
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getDNRJournalTransaction(self,dn_id):
     form_mast = MasterTransaction.objects.filter(L3detail_id=dn_id)
     df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',

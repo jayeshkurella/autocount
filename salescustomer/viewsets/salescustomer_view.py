@@ -38,7 +38,7 @@ from rest_framework.parsers import MultiPartParser,JSONParser
 from django.db import transaction
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getpaymentbycustomerid(request, pk):
     instance =SalesCustomer.objects.get(pk=pk)
     serializer =CustomerPaymentRefundSerializer(instance)
@@ -54,7 +54,7 @@ class customerViewSet(viewsets.ModelViewSet):
     queryset = SalesCustomer.objects.all()
     serializer_class = SalesCustomerSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         print("/////",request.data)
@@ -101,7 +101,7 @@ class customerList(generics.ListAPIView):
     queryset = SalesCustomer.objects.all()
     serializer_class = SalesCustomerSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def customerCreation(self, request):
@@ -115,7 +115,7 @@ class CustomerGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mix
     queryset = SalesCustomer.objects.all()
     serializer_class = JoinCustomerSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return Response({
@@ -130,7 +130,7 @@ class customerobViewSet(viewsets.ModelViewSet):
     queryset = SalesCustomer.objects.all()
     serializer_class = CustomerObSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     @api_view(['POST'])
     def customerob(request):
         customer = SalesCustomer.objects.all()
@@ -145,7 +145,7 @@ class customerobViewSet(viewsets.ModelViewSet):
 # getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortCustomerDetails(request):
     customer = SalesCustomer.objects.all()
     serializer = ShortCustomerSerializer(customer, many=True)
@@ -155,7 +155,7 @@ def ShortCustomerDetails(request):
 # getcustomerbyname
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def customername(request):
     customer = SalesCustomer.objects.all()
     serializer = customernameSerializer(customer, many=True)
@@ -224,7 +224,7 @@ def customershortbypaginationcompanyid(request, comp_id):
 # getcustomerbyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def customerDetail(request, pk):
     customer = SalesCustomer.objects.get(customer_id=pk)
     serializer = SalesCustomerSerializer(customer, many=False)
@@ -234,7 +234,7 @@ def customerDetail(request, pk):
 # update customer
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def customerUpdate(request, pk):
     customer = SalesCustomer.objects.get(customer_id=pk)
     serializer = SalesCustomerSerializer(instance=customer, data=request.data)
@@ -246,7 +246,7 @@ def customerUpdate(request, pk):
 #Customer Pagination section
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getAllPeginatedCustomerDetails(request):
     
     limit = int(request.GET['limit'])
@@ -267,7 +267,7 @@ def getAllPeginatedCustomerDetails(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getAllPeginatedCustomername(request):
     
     limit = int(request.GET['limit'])
@@ -293,7 +293,7 @@ class CustomerUpdtViewset(viewsets.ModelViewSet):
     queryset=SalesCustomer.objects.all()
     serializer_class=SalesCustomerSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     def update(self, request, pk, *args, **kwargs):
         customer_data=request.data
@@ -315,7 +315,7 @@ class CustomerUpdtViewset(viewsets.ModelViewSet):
 # GET Excess Amount by Customer Id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getexcessamountpaymentbycustomerid(request, pk):
     instance =SalesCustomer.objects.get(pk=pk)
     serializer =PRCustomerSerializer(instance)
@@ -330,7 +330,7 @@ def getexcessamountpaymentbycustomerid(request, pk):
 # GET CreditNote by Customer Id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getcreditnotebycustomerid(request, pk):
     instance =SalesCustomer.objects.get(pk=pk)
     serializer =GETCreditNoteCustomerSerializer(instance)
@@ -339,7 +339,7 @@ def getcreditnotebycustomerid(request, pk):
 # GET CreditNote CN_Status by Customer Id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getcnstatusopenbycustomer(request, pk):
     instance =SalesCustomer.objects.get(pk=pk)
     serializer =CNStatusCustomerSerializer(instance)
@@ -352,7 +352,7 @@ class newcustomerViewSet(viewsets.ModelViewSet):
     serializer_class = SalesCustomerSerializer
     authentication_classes=[TokenAuthentication]
     parser_classes = [MultiPartParser,JSONParser]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -508,8 +508,8 @@ class newcustomerViewSet(viewsets.ModelViewSet):
 #Means Master Trasaction table How many trasction in With respective customer Related To Return In Report Formating
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getJRNLTransbyCUSTOMERID(request,from_to_id):
         print("from_to_id",from_to_id)
         # Fetch transactions where 'from_acc_subhead' is 'Account Receivables'
@@ -575,12 +575,68 @@ def getJRNLTransbyCUSTOMERID(request,from_to_id):
 
                 # 'to_transaction':to_response,
             }
-        return Response(all_response) 
+        return Response(all_response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+def getJRNLbyFormID(request, form_id):
+    form_mast = MasterTransaction.objects.filter(L1detail_id=form_id)
+    df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead', 'to_acc_name',
+                                       'from_acc_type', 'from_acc_subhead', 'from_acc_head', 'from_acc_name', 'debit',
+                                       'credit'))
+
+    # Define the columns to check
+    columns_to_check = ['from_acc_type', 'from_acc_head', 'from_acc_subhead', 'from_acc_name', 'debit', 'credit',
+                        'to_acc_type', 'to_acc_head', 'to_acc_subhead', 'to_acc_name']
+
+    # Check if the columns exist and replace missing values with None
+    for col in columns_to_check:
+        if col not in df.columns:
+            df[col] = None
+
+    print("coming columns in dataframe", df.columns)
+
+    # Check if 'credit' and 'debit' columns exist before aggregation
+    if 'credit' in df.columns:
+        from_acc = df.groupby(['from_acc_type', 'from_acc_head', 'from_acc_subhead', 'from_acc_name']).agg(
+            {'credit': 'sum'}).reset_index()
+    else:
+        from_acc = pd.DataFrame(
+            columns=['from_acc_type', 'from_acc_head', 'from_acc_subhead', 'from_acc_name', 'credit'])
+
+    if 'debit' in df.columns:
+        to_acc = df.groupby(['to_acc_type', 'to_acc_head', 'to_acc_subhead', 'to_acc_name']).agg(
+            {'debit': 'sum'}).reset_index()
+    else:
+        to_acc = pd.DataFrame(columns=['to_acc_type', 'to_acc_head', 'to_acc_subhead', 'to_acc_name', 'debit'])
+
+    from_acc = from_acc.rename(columns={
+        'from_acc_type': 'acc_type', 'from_acc_head': 'acc_head', 'from_acc_subhead': 'acc_subhead',
+        'from_acc_name': 'account_name'}, inplace=False)
+    to_acc = to_acc.rename(columns={
+        'to_acc_type': 'acc_type', 'to_acc_head': 'acc_head', 'to_acc_subhead': 'acc_subhead',
+        'to_acc_name': 'account_name'}, inplace=False)
+
+    print("FROM ACCOUNT DATA", from_acc)
+    print("TO ACCOUNT DATA", to_acc)
+    df_accounts = pd.concat([from_acc, to_acc])
+
+    response = json.loads(df_accounts.to_json(orient='records'))
+
+    serializer = MasterTransactionSerializer(form_mast, many=True)
+    n_data = serializer.data
+    all_response = {
+        # 'original_data': account_type_list,
+        'form_data': n_data,
+        'transaction': response,
+    }
+    return Response(all_response)
 
 # Get search details by customer name 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCustomerDetailsByCustomerName(request, customer_name,company_id):
     
     limit = int(request.GET['limit'])
@@ -602,8 +658,8 @@ def getCustomerDetailsByCustomerName(request, customer_name,company_id):
 
 # Get search details by customer contact number 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getCustomerDetailsByCustomerMobileNo(request, customer_mobile,company_id):
     
     limit = int(request.GET['limit'])

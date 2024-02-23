@@ -14,7 +14,7 @@ from rest_framework import status
 
 class start_payment(APIView):
     authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
+
 
     def post(self,request):
         plan = request.data.get('plan_id',0)

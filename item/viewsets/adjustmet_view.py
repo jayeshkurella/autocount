@@ -25,7 +25,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
     queryset = Adjustment.objects.all()
     serializer_class =AdjustmentSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -265,7 +265,6 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
 def adjustmentshortbycompanyid(request, company_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -296,7 +295,6 @@ def adjustmentshortbycompanyid(request, company_id):
 #Adjustment Full view
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
 def addjustmentfullview(request, adj_id):
     #company = Company.objects.get(company_id=company_id)
     ad = Adjustment.objects.filter(adj_id=adj_id)
@@ -349,7 +347,6 @@ def getAdjustmentDetailsBystatus(request, track_inventory):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
 def getAdjustmentDetailsByReference(request, company_id,reference):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -369,7 +366,6 @@ def getAdjustmentDetailsByReference(request, company_id,reference):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
 def getAdjustmentDetailsByType(request, company_id,typ):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])

@@ -22,7 +22,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 #FIFO methos is the Purchase the last item and remaing the last quantity is multiplication
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getFIFOstock_details(request,item_id):
     items= Stock.objects.filter(item_id=item_id)
     # use exclude for not having item whose stock i 0 
@@ -104,7 +104,7 @@ def getFIFOstock_details(request,item_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getLIFOstock_details(request,item_id):
     items= Stock.objects.filter(item_id=item_id)
     stk_out=Stock.objects.filter(item_id=item_id,).exclude(stock_out=0).order_by('-created_date')
@@ -161,7 +161,7 @@ def getLIFOstock_details(request,item_id):
 #region 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getWACstock_details(request,item_id):
     items= Stock.objects.filter(item_id=item_id)
     stk_out=Stock.objects.filter(item_id=item_id,).exclude(stock_out=0).order_by('created_date')
@@ -236,7 +236,7 @@ def getWACstock_details(request,item_id):
 #All the Stock Item Get In Company Id Wise
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getstockitemamountvalue(request,item_id):
     try:
         stock_item = Stock.objects.filter(item_id=item_id).latest('created_date')
@@ -254,7 +254,7 @@ def getstockitemamountvalue(request,item_id):
 #getreportshortbyitemid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getitemstockreport(request,from_date,to_date,comp_id):
     item= Item.objects.filter(created_date__date__range=(from_date, to_date), company_id=comp_id)
     print(item)
@@ -297,7 +297,7 @@ def getitemstockreport(request,from_date,to_date,comp_id):
 #All the Stock Item Get In Company Id Wise
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getstockiteminventoyvalution(request,item_id,):
     try:
         stock_items = Stock.objects.filter(item_id=item_id)

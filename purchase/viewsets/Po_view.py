@@ -36,7 +36,7 @@ class purchaseorderitemsViewSet(viewsets.ModelViewSet):
     queryset = PoItem.objects.all()
     serializer_class = PoItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -234,7 +234,7 @@ class poViewSet(viewsets.ModelViewSet):
     queryset = PO.objects.all()
     serializer_class = POSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 
 #Purchase Order List Api view
@@ -242,7 +242,7 @@ class poList(generics.ListAPIView):
     queryset = PO.objects.all()
     serializer_class = POSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def poCreation(request):
@@ -253,8 +253,8 @@ class poList(generics.ListAPIView):
 
 #Get the Comapny id through purchase Order
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getpurchaseordershortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -292,7 +292,7 @@ def getpurchaseordershortbycompanyid(request, comp_id):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])    
+    
 def download_po_data(request, comp_id,po_id):
     company = Company.objects.get(company_id=comp_id)
     po = PO.objects.get(po_id=po_id)
@@ -317,14 +317,14 @@ class poitemViewSet(viewsets.ModelViewSet):
     queryset = PoItem.objects.all()
     serializer_class = PoItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 #Purchase item List Api view
 class poitemList(generics.ListAPIView):
     queryset = PoItem.objects.all()
     serializer_class = PoItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def poitemCreation(request):
@@ -339,7 +339,7 @@ class PoItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixin
     queryset = PO.objects.all()
     serializer_class = JoinPoItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -361,7 +361,7 @@ class PoItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixin
 class PurchaseOrderUpdateViewSet(viewsets.ModelViewSet):
     queryset = PO.objects.all()
     serializer_class =  UpdatePOSerializer
-
+    authentication_classes = [TokenAuthentication]
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
         po_file_data = None
@@ -450,7 +450,7 @@ class PurchaseOrderUpdateViewSet(viewsets.ModelViewSet):
 # Get search details by po serial number
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPODetailsByPo_serial(request, po_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -470,7 +470,7 @@ def getPODetailsByPo_serial(request, po_serial,company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPODetailsByvendor_name(request,  company_id,vendor_name):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -492,7 +492,7 @@ def getPODetailsByvendor_name(request,  company_id,vendor_name):
 #get Purchase order by vendor name
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+#
 def getPOshortbyVendor_name(request,vendor_name):   
     
     limit = int(request.GET['limit'])

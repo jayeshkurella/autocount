@@ -10,6 +10,11 @@ class PaymentmadeSerializer(serializers.ModelSerializer):
         fields= '__all__'	
         depth=1
 
+class PaymentmadeSerializerNew(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentMade
+        fields= '__all__'
+
 class PaymentmadeSerializerPost(serializers.ModelSerializer):
     class Meta:
         model = PaymentMade

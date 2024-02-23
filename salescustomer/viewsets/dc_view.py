@@ -41,7 +41,7 @@ class dcitemsViewSet(viewsets.ModelViewSet):
     queryset = DcItem.objects.all()
     serializer_class = DcItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -243,7 +243,7 @@ class DelivarychallenDownloadPdf(View):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def dcDetail(request, pk):
     dc = DC.objects.get(id=pk)
     serializer = DCSerializer(dc, many=False)
@@ -252,7 +252,7 @@ def dcDetail(request, pk):
 #fUNCTION BASED pOST 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def dcUpdate(request, pk):
     dc = DC.objects.get(id=pk)
     serializer = DCSerializer(instance=dc, data=request.data)
@@ -265,7 +265,7 @@ def dcUpdate(request, pk):
 # getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortDeliveryChallanDetails(request):
     dc = DC.objects.all()
     serializer = ShortDeliveryChallanSerializer(dc, many=True)
@@ -275,7 +275,7 @@ def ShortDeliveryChallanDetails(request):
 # dcshortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def dcshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -311,7 +311,7 @@ def dcshortbycompanyid(request, comp_id):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])   
+   
 def download_dc_data(request, comp_id,dc_id):
     company = Company.objects.get(company_id=comp_id)
     dc = DC.objects.get(dc_id=dc_id)
@@ -336,8 +336,8 @@ def download_dc(request, file_name):
 class DcItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.RetrieveModelMixin):
     queryset = DC.objects.all()
     serializer_class = JoinDcItemSerializer
-    #authentication_classes=[TokenAuthentication]
-    #permission_classes=[IsAuthenticated]
+    authentication_classes=[TokenAuthentication]
+    #
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -356,7 +356,7 @@ class DeliveryChalanUpdateViewSet(viewsets.ModelViewSet):
     queryset = DC.objects.all()
     serializer_class =  DeliveryChalanSerializerUpdate
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -447,7 +447,7 @@ class DeliveryChalanUpdateViewSet(viewsets.ModelViewSet):
 #Delivary Challen Pagination Details
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getShortPeginatedDeliveryChallanDetails(request):
     
     limit = int(request.GET['limit'])
@@ -469,7 +469,7 @@ def getShortPeginatedDeliveryChallanDetails(request):
 # Get Delivery Chalan details by Delivery Chalan  Number 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getDCDetailsByDC_Serial(request, dc_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -490,8 +490,8 @@ def getDCDetailsByDC_Serial(request, dc_serial,company_id):
 
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getDCshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])

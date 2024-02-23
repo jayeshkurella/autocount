@@ -127,7 +127,7 @@ class itemList(generics.ListAPIView):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     @api_view(['GET']) #@api_view Allow to define function that match http methods
     def itemCreation(self, request):
         item = Item.objects.all()    
@@ -139,7 +139,7 @@ class itemList(generics.ListAPIView):
 #getitemshortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 @renderer_classes([JSONRenderer])
 def getitemshortpaginationbycompanyid(request, comp_id):
     # Get the 'limit' and 'offset' parameters from the query string
@@ -185,7 +185,7 @@ def getitemshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortItemAll(request,comp_id):
     # companies = Company.objects.filter(user=request.user).values_list('company_id', flat=True)
     item = Item.objects.filter(company_id=comp_id)
@@ -198,7 +198,7 @@ def ShortItemAll(request,comp_id):
 #getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortItemDetails(request): 
     item = Item.objects.all()   
     serializer = ShortItemSerializer(item, many=True)
@@ -207,7 +207,7 @@ def ShortItemDetails(request):
 #get item short by company id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def itemshortbycompanyid(request, pk):
     customer = Company.objects.get(company_id=pk)
     serializer = CompanySerializer(customer, many=False)
@@ -215,7 +215,7 @@ def itemshortbycompanyid(request, pk):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def itemDetail(request, pk):
     item = Item.objects.get(item_id=pk)
     serializer = ItemSerializer(item, many=False)
@@ -223,7 +223,7 @@ def itemDetail(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def itemUpdate(request, pk):
     item = Item.objects.get(item_id=pk)
     serializer = ItemSerializer(instance=item, data=request.data)
@@ -240,7 +240,7 @@ class ItemUpdateViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
     serializer_class = Item
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def update(self, request, pk, *args, **kwargs):
             
         item_data=request.data
@@ -295,7 +295,7 @@ class ItemUpdateViewSet(viewsets.ModelViewSet):
 # Get item details by item name 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getItemDetailsByItemName(request,company_id, name):
     
     limit = int(request.GET['limit'])
@@ -319,7 +319,7 @@ def getItemDetailsByItemName(request,company_id, name):
 # Get item details by item type 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getItemDetailsByItemCatagory(request, company_id,item_category):
     
     limit = int(request.GET['limit'])

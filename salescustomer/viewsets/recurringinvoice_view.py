@@ -13,7 +13,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 # API for Recurring Invoice
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def riCreation(request):
     ri = RI.objects.all()
     serializer = RISerializer(ri, many=True)
@@ -22,7 +22,7 @@ def riCreation(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def riDetail(request, pk):
     ri = RI.objects.get(id=pk)
     serializer = RISerializer(ri, many=False)
@@ -31,7 +31,7 @@ def riDetail(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def riUpdate(request, pk):
     ri = RI.objects.get(id=pk)
     serializer = RISerializer(instance=ri, data=request.data)

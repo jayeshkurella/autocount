@@ -35,7 +35,7 @@ class companyViewset(viewsets.ModelViewSet):
     queryset = Vendor.objects.all()
     serializer_class = CompanySerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 # to get the all vendor list
 
 
@@ -43,7 +43,7 @@ class vendorList(generics.ListAPIView):
     queryset = Vendor.objects.all()
     serializer_class = VendorContactSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 
 
@@ -52,7 +52,7 @@ class vendorViewset(viewsets.ModelViewSet):
     queryset = Vendor.objects.all()
     serializer_class = VendorSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -242,7 +242,7 @@ class VendorAndContactGenericAPIView(generics.GenericAPIView, mixins.ListModelMi
     queryset = Vendor.objects.all()
     serializer_class = allcontactofvendorSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     def get(self, request, pk=None):
         if pk:
@@ -258,11 +258,11 @@ class vendorList(generics.ListAPIView):
     queryset = Vendor.objects.all()
     serializer_class = VendorSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated]) 
+ 
 def vendorDetail(request, pk):
     vendor = Vendor.objects.get(vendor_id=pk)
     serializer = allcontactofvendorSerializer(vendor, many=False)
@@ -273,7 +273,7 @@ def vendorDetail(request, pk):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])  
+  
 def vendorshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     vendor = Vendor.objects.filter(company_id=company)
@@ -282,7 +282,7 @@ def vendorshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def vendorallshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     vendor = Vendor.objects.filter(company_id=company)
@@ -290,8 +290,8 @@ def vendorallshortbycompanyid(request, comp_id):
     return Response(serializer.data)
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated]) 
+@authentication_classes([TokenAuthentication])
+# 
 def getvendorshortpaginationbycompanyid(request, comp_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -324,7 +324,7 @@ def getvendorshortpaginationbycompanyid(request, comp_id):
 
 # @api_view(['GET'])
 # @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])  
+#   
 # def getvendorshortpaginationbycompanyid(request, comp_id):
 #     company = Company.objects.get(company_id=comp_id)
 #     vendor = Vendor.objects.filter(company_id=company)
@@ -339,7 +339,7 @@ def getvendorshortpaginationbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated]) 
+ 
 def vendorname(request):
     vendor = Vendor.objects.all()
     serializer = vendornameSerializer(vendor, many=True)
@@ -348,7 +348,7 @@ def vendorname(request):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])  
+  
 def vendorUpdate(request, pk):
     vendor = Vendor.objects.get(vendor_id=pk)
     serializer = VendorSerializer(instance=vendor, data=request.data)
@@ -361,7 +361,7 @@ def vendorUpdate(request, pk):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])  
+  
 def billbyvendorid(request, pk):
     vendor = Vendor.objects.get(vendor_id=pk)
     print('vendor', vendor)
@@ -370,14 +370,14 @@ def billbyvendorid(request, pk):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])  
+  
 def getexcessamountpaymentbyvendorid(request,pk):
    queryset = Vendor.objects.get(pk=pk)
    serializer=VendorExAmountSerializer(queryset)
    return Response(serializer.data)
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])  
+  
 def getvendorpaymentrefbyvendorid(request,pk):
    queryset = Vendor.objects.get(pk=pk)
    serializer=VendorpaymenttrefSerializer(queryset)
@@ -387,7 +387,7 @@ def getvendorpaymentrefbyvendorid(request,pk):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])   
+   
 def getdebitnotebyvendorid(request,pk):
    queryset = Vendor.objects.get(pk=pk)
    serializer=VendorDebitNoteRefSerializer(queryset)
@@ -398,7 +398,7 @@ class VendorUpdtViewset(viewsets.ModelViewSet):
     queryset=Vendor.objects.all()
     serializer_class=VendorSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -425,8 +425,8 @@ class VendorUpdtViewset(viewsets.ModelViewSet):
 
             
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getJRNLTransbyVENDORID(request,from_to_id):
         print("from_to_id",from_to_id)
         # Fetch transactions where 'from_acc_subhead' is 'Account Receivables'
@@ -488,7 +488,7 @@ def getJRNLTransbyVENDORID(request,from_to_id):
 # Get search details by customer name 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getVendorDetailsByVendorName(request, vendor_name,company_id):
     
     limit = int(request.GET['limit'])
@@ -509,7 +509,7 @@ def getVendorDetailsByVendorName(request, vendor_name,company_id):
 # Get Vendor details by vendor mobile number 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getVendorDetailsByVendorContact(request, vendor_mobile,company_id):
     
     limit = int(request.GET['limit'])

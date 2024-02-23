@@ -43,7 +43,7 @@ class companyViewSet(viewsets.ModelViewSet):
     serializer_class = CompanySerializer
     pagination_class = StandardResultsSetPagination
     authentication_classes=[TokenAuthentication]
-    # permission_classes=[IsAuthenticated]
+    # 
 
 
     @transaction.atomic
@@ -368,7 +368,7 @@ class companyList(generics.ListAPIView):
   # Add order_by here
     serializer_class = CompanySerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     def get_queryset(self):
         return Company.objects.filter(user=self.request.user).order_by('-created_date')
@@ -400,7 +400,7 @@ def AllCompanyNameDetails(request):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def companyUpdate(request, pk):
     company = Company.objects.get(company_id=pk)
     serializer = CompanySerializer(instance=company, data=request.data)
@@ -416,12 +416,12 @@ class branchViewSet(viewsets.ModelViewSet):
     queryset = Branch.objects.all()
     serializer_class = BranchSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 class branchList(generics.ListAPIView):
     queryset = Branch.objects.all()
     serializer_class = BranchSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     @api_view(['GET'])
     def branchCreation(request):
         branch = Branch.objects.all()   
@@ -431,7 +431,7 @@ class branchList(generics.ListAPIView):
 #getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortBranchDetails(request):
     branch = Branch.objects.all()   
     serializer = ShortBranchSerializer(branch, many=True)
@@ -439,7 +439,7 @@ def ShortBranchDetails(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def branchDetail(request, pk):
     branch = Branch.objects.get(branch_id=pk)
     serializer = BranchSerializer(branch, many=False)
@@ -447,7 +447,7 @@ def branchDetail(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def branchUpdate(request, pk):
     branch = Branch.objects.get(branch_id=pk)
     serializer = BranchSerializer(instance=branch, data=request.data)
@@ -464,7 +464,7 @@ class CompanyUpdateViewset(viewsets.ModelViewSet):
     queryset=Company.objects.all()
     serializer_class=CompanySerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -515,7 +515,8 @@ def create_database_backup(username, database_name, backup_file):
 #create_database_backup('[username]', '[database_name]', '[backup_file].dump')
 
 
-def group_by_company(data,company_id):
+def group_by_company(data,comp_id):
+    company_id= comp_id
     grouped_data = {}
     print("API IS HEATING")
     data = Company.objects.filter(company_id=company_id).values('company_name', 'financial_year','company_id','alias_name',
@@ -569,7 +570,7 @@ def GetAllCompanyDetails(request):
 # Get search details by customer name 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCompanyDetailsByCompanyrName(request, company_name):
     
     limit = int(request.GET['limit'])
@@ -590,7 +591,7 @@ def getCompanyDetailsByCompanyrName(request, company_name):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCompanyDetailsByCompanyType(request, company_type):
     
     limit = int(request.GET['limit'])

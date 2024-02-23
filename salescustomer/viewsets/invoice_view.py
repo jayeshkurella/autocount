@@ -48,7 +48,7 @@ from autocount.permission import CustomPermission
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getinvoicebyinvoiceid(request, invoice_id):
     object = Invoice.objects.get(invoice_id=invoice_id)
     serializer = JoinInvoiceAndInvoiceItemSerializer(object, many=False)
@@ -58,7 +58,7 @@ def getinvoicebyinvoiceid(request, invoice_id):
 #GST 2A Reports
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def get2Areports(request, company_id):
     object = Invoice.objects.filter(company_id=company_id)
     serializer = InvoiceAndInvoiceItem2ASerializer(object, many=False)
@@ -125,7 +125,7 @@ class InvoiceItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, 
     queryset = Invoice.objects.all()
     serializer_class = JoinInvoiceAndInvoiceItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -146,7 +146,7 @@ class InvoiceItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, 
 ####################################################
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def invoiceshortbycompanyid(request, comp_id):
     # invoice = Invoice.objects.all().order_by('created_date')
     
@@ -176,7 +176,7 @@ def invoiceshortbycompanyid(request, comp_id):
 #########################################################
 @api_view(['GET'])
 # @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
+# 
 def download_inv(request, comp_id, invoice_id):
     # invoice = Invoice.objects.all().order_by('created_date')
     company = Company.objects.get(company_id=comp_id)
@@ -204,7 +204,7 @@ def download_invoice(request, file_name):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def invoiceDetail(request, pk):
     invoice = Invoice.objects.get(id=pk)
     serializer = InvoiceSerializer(invoice, many=False)
@@ -220,7 +220,7 @@ def invoiceDetail(request, pk):
 # get invoice by customer id(Response for this api is its return only unpaid invoices as per respective  customer)
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def invoicebycustomerid(request, pk):
     customer = SalesCustomer.objects.get(customer_id=pk)
     print('customer', customer)
@@ -230,7 +230,7 @@ def invoicebycustomerid(request, pk):
 #this section is use to invoice ref 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def invoicerefbycustomerid(request, pk):
     customer = SalesCustomer.objects.get(customer_id=pk)
     invoices=Invoice.objects.filter(customer_id=customer)
@@ -248,7 +248,7 @@ def invoicerefbycustomerid(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def invoiceUpdate(request, pk):
     invoice = Invoice.objects.get(id=pk)
     serializer = InvoiceSerializer(instance=invoice, data=request.data)
@@ -264,7 +264,7 @@ def invoiceUpdate(request, pk):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def download_inv(request, comp_id, invoice_id):
 
     invoice = Invoice.objects.select_related('customer_id','company_id').prefetch_related('charges').get(
@@ -295,7 +295,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
     queryset = InvoiceItem.objects.all()
     serializer_class = InvoiceItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # here is the entry for invoice
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -1167,7 +1167,7 @@ class UpdateInvoiceView(APIView):
         return Response(serializer.data)
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getAllInvoicedetails(request):
     
     limit = int(request.GET['limit'])
@@ -1190,7 +1190,7 @@ def getAllInvoicedetails(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortInvoiceDetails(request):
     invoice = Invoice.objects.all()
     serializer = ShortInvoiceSerializer(invoice, many=True)
@@ -1198,7 +1198,7 @@ def ShortInvoiceDetails(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getAllPeginatedInvoiceDetails(request):
     
     limit = int(request.GET['limit'])
@@ -1221,7 +1221,7 @@ def getAllPeginatedInvoiceDetails(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getinvoiceitembyinvoiceid(request, invoice_id):
     object = InvoiceItem.objects.filter(invoice_id=invoice_id)
     serializer = reports2AInvoiceItemSerializer(object, many=True)
@@ -1234,7 +1234,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
     queryset = Invoice.objects.all()
     serializer_class = InvoiceSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -1773,7 +1773,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
     
 @api_view(['PUT'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def updateinvoice(request, invoice_id):
     invoice = Invoice.objects.get(invoice_id=invoice_id)
     serializer=InvoiceSerializer(instance=invoice,data=request.data)
@@ -1789,8 +1789,8 @@ def updateinvoice(request, invoice_id):
 
 # Get Invoice details by Invoice Number 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getInvoiceDetailsByInvoice_Serial(request, invoice_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -1813,7 +1813,7 @@ def getInvoiceDetailsByInvoice_Serial(request, invoice_serial,company_id):
 #getitemshortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getInvoiceshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])

@@ -51,7 +51,7 @@ from django.db.models import Sum, F,FloatField,ExpressionWrapper
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def cnshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     cn = CreditNote.objects.filter(company_id=company)
@@ -63,7 +63,7 @@ def cnshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def prshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     paymentreceive = PR.objects.filter(company_id=company)
@@ -75,7 +75,7 @@ def prshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def invoiceshortbycompanyid(request, comp_id):
     #invoice = Invoice.objects.all()
     company = Company.objects.get(company_id=comp_id)
@@ -88,7 +88,7 @@ def invoiceshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortSalesOrderDetails(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     so = SO.objects.filter(company_id=company)
@@ -99,7 +99,7 @@ def ShortSalesOrderDetails(request, comp_id):
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+
 @authentication_classes([TokenAuthentication])
 def dcshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
@@ -112,7 +112,7 @@ def dcshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortEstimateDetails(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     estimate = Estimate.objects.filter(company_id=company)
@@ -124,7 +124,7 @@ def ShortEstimateDetails(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def billshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     billed = Bill.objects.filter(company_id=company)
@@ -139,7 +139,7 @@ def billshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def dnshortbycompanyid(request, comp_id):
     company = Company.objects.get(company_id=comp_id)
     dn = DebitNote.objects.filter(company_id=company)
@@ -151,7 +151,7 @@ def dnshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getpaymentmadeshortbycompanyid(request, comp_id):
    # paymentmade = PaymentMade.objects.all()#here if we use wrong object(company) then it will shows null values for all fields
     company = Company.objects.get(company_id=comp_id)
@@ -164,7 +164,7 @@ def getpaymentmadeshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getpurchaseordershortbycompanyid(request, comp_id):
     # po = PO.objects.all()#here if we use wrong object(company) then it will shows null values for all fields
     company = Company.objects.get(company_id=comp_id)
@@ -177,7 +177,7 @@ def getpurchaseordershortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ershortbycompanyid(request, comp_id):
     #expenserecord = ExpenseRecord.objects.all()
     company = Company.objects.get(company_id=comp_id)
@@ -318,7 +318,7 @@ class BalanceSheetView(APIView):
 n_data=None
 @api_view(['GET'])
 #@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+#
 
 def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
     try:
@@ -534,7 +534,7 @@ def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
 n_data=None
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
     try:
 
@@ -657,7 +657,7 @@ def getprofit_loss_to_from_date(request, to_date, from_date, comp_id):
 #region
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def newgetbalancesheat_to_from_date(request, to_date, from_date):
     try:
         transactions = MasterTransaction.objects.filter(
@@ -701,8 +701,8 @@ def newgetbalancesheat_to_from_date(request, to_date, from_date):
         return Response(str(e), status=404)
 #endregion
 @api_view(['GET'])
-# @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+# 
 def download_a_report(request, report_file):
 
     file_path =  os.path.join(Path(__file__).parent.parent,  'media', report_file)
@@ -716,7 +716,7 @@ def download_a_report(request, report_file):
 n_data=None
 @api_view(['GET'])
 # @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
+# 
 # def getJRNLbyFormID(self,form_id):
 #     form_mast = MasterTransaction.objects.filter(L1detail_id=form_id)
 #     df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
@@ -745,8 +745,10 @@ n_data=None
 #             'transaction': response,
 #         }
 #     return Response(all_response)
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
 
-def getJRNLbyFormID(self, form_id):
+def getJRNLbyFormID(request,form_id):
     form_mast = MasterTransaction.objects.filter(L1detail_id=form_id)
     df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead', 'to_acc_name',
                                         'from_acc_type', 'from_acc_subhead', 'from_acc_head', 'from_acc_name', 'debit', 'credit'))
@@ -811,7 +813,7 @@ def getJRNLbyFormID(self, form_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getsales_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     # company = Company.objects.get(company_id=comp_id)
     invoice_item=InvoiceItem.objects.filter(invoice_id__invoice_date__range=(from_date, to_date),invoice_id__company_id=comp_id).exclude(tax_name__isnull=True)
@@ -822,7 +824,7 @@ def getsales_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getsales_gst_bycompanyid(request, to_date, from_date, comp_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -841,7 +843,7 @@ def getsales_gst_bycompanyid(request, to_date, from_date, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getpurchase_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     company = Company.objects.get(company_id=comp_id)
     bill_item=Bill_Item.objects.filter(bill_id__bill_date__range=(from_date, to_date),bill_id__company_id=company).exclude(tax_name__isnull=True)
@@ -853,7 +855,7 @@ def getpurchase_gstreport_bycompanyid(request,to_date, from_date, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getpurchase_gst_bycompanyid(request, to_date, from_date, comp_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -882,7 +884,7 @@ def getpurchase_gst_bycompanyid(request, to_date, from_date, comp_id):
 #seralize the data and return separte all the data
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def get2B_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     company = Company.objects.get(company_id=comp_id)
     invoice_item=Invoice.objects.filter(invoice_date__range=(from_date, to_date),company_id=company,payment_status='paid')
@@ -898,7 +900,7 @@ def get2B_gstreport_bycompanyid(request,to_date, from_date, comp_id):
 #serializea all data and return separte the data
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def get2A_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     company = Company.objects.get(company_id=comp_id)
     bill_item=Bill.objects.filter(bill_date__range=(from_date, to_date),company_id=company,payment_status='paid')
@@ -911,7 +913,7 @@ def get2A_gstreport_bycompanyid(request,to_date, from_date, comp_id):
 # updated__gte=F('added_toSolr_date')
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def get3Bs_gstreport_bycompanyid(request,to_date, from_date, comp_id):
     company = Company.objects.get(company_id=comp_id)
     stock_item=Stock.objects.filter(date__range=(from_date, to_date),company_id=company, stock_out__gte=F('stock_in'))
@@ -929,7 +931,7 @@ import time
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def InvoiceExcelReport(request,comp_id,from_date,to_date):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
@@ -954,7 +956,7 @@ def download_Inv_Report_Excel(request, file_name):
 #Payment recived Excel Report
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def PMRecieveExcelReport(request,comp_id,from_date,to_date):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
@@ -977,7 +979,7 @@ def download_PR_Report_Excel(request, file_name):
 #Bill excel Reports Section
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def BillExcelReport(request,comp_id,from_date,to_date):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
@@ -1000,7 +1002,7 @@ def download_Bill_Report_Excel(request, file_name):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def PMExcelReport(request,comp_id,from_date,to_date):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
@@ -1041,7 +1043,7 @@ def download_PM_Report_Excel(request, file_name):
 # All The Return With Respective date and Company   
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getDayBookReportLbydate(self,comp_id,date):
     company = Company.objects.get(company_id=comp_id)
     form_mast = MasterTransaction.objects.filter(company_id=company,trans_date=date)
@@ -1059,7 +1061,7 @@ def getDayBookReportLbydate(self,comp_id,date):
 #Return Cash Related all Data
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCashBookReportLbydate(self,comp_id,from_date,to_date):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -1076,7 +1078,7 @@ def getCashBookReportLbydate(self,comp_id,from_date,to_date):
     
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCashBookBydate(request, to_date, from_date, comp_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -1087,7 +1089,7 @@ def getCashBookBydate(request, to_date, from_date, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getBankBookBydate(request, to_date, from_date, comp_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -1097,7 +1099,7 @@ def getBankBookBydate(request, to_date, from_date, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getBankBookReportLbydate(self,comp_id,from_date,to_date):
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -1173,6 +1175,8 @@ from django.db.models import Sum
 from .models import AccountReport
 
 class ProfitLossReportView(APIView):
+    authentication_classes = [TokenAuthentication]
+
     def get(self,request,from_date,to_date,comp_id):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
@@ -1199,6 +1203,7 @@ class ProfitLossReportView(APIView):
         return Response(result,status=200)
 
 class BalanceSheetReportView(APIView):
+    authentication_classes = [TokenAuthentication]
     def get(self,request,from_date,to_date,comp_id):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()

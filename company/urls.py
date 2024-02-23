@@ -48,7 +48,7 @@ urlpatterns = [
     path('getbranch/', branchList.as_view()), 
     path('getbranchbyid/<uuid:pk>/', views.branchDetail, name='getbranchbyid'),   
     path('getbranchshort', views.ShortBranchDetails, name='branch'),   
-    path('groupbycompanyname/<uuid:company_id>/', group_by_company,name='groupbycompanyname') ,
+    path('groupbycompanyname/<uuid:comp_id>/', group_by_company,name='groupbycompanyname') ,
     path('getCompanyDetailsByCompanyName/<str:company_name>/',getCompanyDetailsByCompanyrName),
     path('getCompanyDetailsByCompanyType/<str:company_type>/',getCompanyDetailsByCompanyType),
     

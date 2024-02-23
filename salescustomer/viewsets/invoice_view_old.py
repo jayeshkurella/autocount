@@ -118,7 +118,7 @@ class InvoiceItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, 
     queryset = Invoice.objects.all()
     serializer_class = JoinInvoiceAndInvoiceItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -140,7 +140,7 @@ class InvoiceItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, 
 ####################################################
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated,])
+
 def invoiceshortbycompanyid(request, comp_id):
     # invoice = Invoice.objects.all().order_by('created_date')
 

@@ -37,7 +37,7 @@ class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
     queryset = PaymentMade.objects.all()  # get the Paymentmade Model Data
     serializer_class = PaymentmadeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # payment made field
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -145,7 +145,7 @@ class PaymentmadeViewstes(viewsets.ModelViewSet):
     queryset = PaymentMade.objects.all()
     serializer_class = PaymentmadeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 # get all payment made list
 
 
@@ -153,13 +153,13 @@ class paymentmadedList(generics.ListAPIView):
     queryset = PaymentMade.objects.all()
     serializer_class = PaymentmadeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 # get Paymentmadebyid
 
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getpaymentmade(request, pk):
     instance = PaymentMade.objects.get(pk=pk)
     serializer = PaymentmadeSerializer(instance)
@@ -172,8 +172,8 @@ def getpaymentmade(request, pk):
 
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getpaymentmadeshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -210,7 +210,7 @@ def getpaymentmadeshortbycompanyid(request, comp_id):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated]) 
+ 
 def download_pm_data(request, comp_id,pm_id):
 
     paymt = PaymentMade.objects.select_related('vendor_id','company_id').get(
@@ -238,7 +238,7 @@ class UpdtPaymentMadeViewset(APIView):
     # queryset = PaymentMade.objects.all()
     # serializer_class=UpdtPaymentmadeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def put(self, request, pk, *args, **kwargs):
@@ -454,7 +454,7 @@ class MultipleBill_Paid_At_onetime(viewsets.ModelViewSet):
 # Get search details by payment serial
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPMDetailsBypm_serial(request, payment_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -474,7 +474,7 @@ def getPMDetailsBypm_serial(request, payment_serial,company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPMDetailsByvendor_name(request, company_id,vendor_name):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])

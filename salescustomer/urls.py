@@ -244,9 +244,9 @@ urlpatterns = [
     path('getestimateitembyest_id/<uuid:est_id>/',getestimateitembyest_id),
     path('getestimatebyest_id/<uuid:est_id>/',getest_byestid),
     path('getcoatransactionsbycustomer_id/<uuid:from_to_id>',getJRNLTransbyCUSTOMERID),
-    
+    path('getjrnlbyformid/<uuid:form_id>',getJRNLbyFormID),
     path('getCustomerDetailsByCustomerName/<uuid:company_id>/<str:customer_name>/',getCustomerDetailsByCustomerName),
-    path('getCustomerDetailsByCugetcoatransactionsbycustomer_id/stomerMobileNo/<uuid:company_id>/<str:customer_mobile>/',getCustomerDetailsByCustomerMobileNo),
+    path('getCustomerDetailsByCustomerMobileNo/<uuid:company_id>/<str:customer_mobile>/',getCustomerDetailsByCustomerMobileNo),
     path('getEsatimateDetailsByEstimateNumber/<uuid:company_id>/<str:est_serial>/',getEsatimateDetailsByEstimateNumber),
     path('getSODetailsBySoNumber/<uuid:company_id>/<str:so_serial>/',getSODetailsBySoNumber),
     path('getDCDetailsByDC_Serial/<uuid:company_id>/<str:dc_serial>/',getDCDetailsByDC_Serial),

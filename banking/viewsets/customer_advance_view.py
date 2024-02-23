@@ -26,7 +26,7 @@ class CustomerAdvanceViewsets(viewsets.ModelViewSet):
     queryset =CustomerAdvance.objects.all()
     serializer_class =CustomerAdvancedSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    #
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -175,7 +175,7 @@ class CustomerAdvanceViewset(viewsets.ModelViewSet):
     queryset = CustomerAdvance.objects.all()
     serializer_class=UpdateCustomerAdvanceSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    #
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):

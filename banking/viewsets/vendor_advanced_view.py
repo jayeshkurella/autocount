@@ -31,7 +31,7 @@ class Vendor_AdvancedModelViewSets(viewsets.ModelViewSet):
     queryset=VendorAdvanced.objects.all()
     serializer_class=VendorAdvancedSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -169,7 +169,7 @@ class Vendor_AdvancedRefund_newViewSets(viewsets.ModelViewSet):
     queryset=VendorAdvanced.objects.all()
     serializer_class=VendorAdvancedSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -301,7 +301,7 @@ class UpdateVendorAdvanceViewset(viewsets.ModelViewSet):
     queryset = VendorAdvanced.objects.all()
     serializer_class=UpdateVendorAdvanceSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 
 
     def update(self, request, pk, *args, **kwargs):

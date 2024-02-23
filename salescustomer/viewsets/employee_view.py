@@ -15,14 +15,14 @@ class employeeViewSet(
     queryset = Employee.objects.all()
     serializer_class = employeeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+ 
 
 #Class Base Function Api To return the Function
 class employeeList(generics.ListAPIView):
     queryset = Employee.objects.all()
     serializer_class = employeeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def employeeCreation(request,comp_id=None):
@@ -32,7 +32,7 @@ class employeeList(generics.ListAPIView):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def employeeAllList(request,comp_id=None):
     customer = Employee.objects.filter(company_id=comp_id)
     serializer = employeeAllSerializer(customer, many=True)

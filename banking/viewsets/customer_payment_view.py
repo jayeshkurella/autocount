@@ -24,7 +24,7 @@ class CustomerPaymentViewsets(viewsets.ModelViewSet):
     queryset =CustomerPayment.objects.all()
     serializer_class =CustomerPaymentSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata

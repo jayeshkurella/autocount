@@ -9,7 +9,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 # opening balance for customer
 @api_view(['PUT'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def customerobUpdate(request, pk):
     openingbalance = CustomerOB.objects.get(ob_id=pk)
     serializer = CustomerObSerializer(

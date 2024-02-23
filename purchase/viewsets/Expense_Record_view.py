@@ -78,7 +78,7 @@ class expenserecordList(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
     queryset = ExpenseRecord.objects.all()
     serializer_class = ExpenseRecordSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -92,8 +92,8 @@ class expenserecordList(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
 #Expense Record Filter by Company id 
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def ershortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -126,7 +126,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
     queryset = ExpenseRecord.objects.all()
     serializer_class = ExpenseRecordSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     parser_classes = [MultiPartParser]
 
     @transaction.atomic
@@ -296,7 +296,7 @@ def download_exp(request, file_name):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def download_exp_data(request, comp_id,er_id):
     company = Company.objects.get(company_id=comp_id)
     expr = ExpenseRecord.objects.get(er_id=er_id)
@@ -315,7 +315,7 @@ class ExpenseBankModelViewSets(viewsets.ModelViewSet):
     queryset=ExpenseRecord.objects.all()
     serializer_class=ExpbankSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated] 
+     
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -466,7 +466,7 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
     queryset = ExpenseRecord.objects.all()
     serializer_class=UpdTExpenseRecordSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -600,7 +600,7 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
 # Get search details by expense_serial
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getExpenseRecordDetailsByexpense_serial(request, expense_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -620,7 +620,7 @@ def getExpenseRecordDetailsByexpense_serial(request, expense_serial,company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getExpenseRecordDetailsByvendor_name(request, vendor_name, company_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])

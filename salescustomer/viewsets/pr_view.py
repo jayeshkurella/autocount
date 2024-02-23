@@ -113,7 +113,7 @@ class demoViewSet(viewsets.ModelViewSet):
     queryset = PR.objects.all()
     serializer_class = PRSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def create(self, request, *args, **kwargs):
         pr_data = request.data
         print("pr_data", pr_data)
@@ -134,13 +134,13 @@ class paymentreceiveList(generics.ListAPIView):
     queryset = PR.objects.all()
     serializer_class = PRSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 class PRGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.RetrieveModelMixin):
     queryset = PR.objects.all()
     serializer_class = PRSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -154,7 +154,7 @@ class PRGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.Re
 # get payment recivied Full View by pr id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def prfullview(request, pk):
     prfullview = PR.objects.get(pr_id=pk)
     serializer = PRMSerializer(prfullview)
@@ -163,7 +163,7 @@ def prfullview(request, pk):
 # get payment receive byid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def prDetail(request, pk):
     pr = PR.objects.get(pr_id=pk)
     serializer = PRSerializer(pr, many=False)
@@ -177,7 +177,7 @@ def prDetail(request, pk):
 # payment receive short by company id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def prshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -206,7 +206,7 @@ def prshortbycompanyid(request, comp_id):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def download_pr_data(request, comp_id,pr_id):
 
     # here filter the object of bill id and company id
@@ -228,7 +228,7 @@ def download_pr(request, file_name):
 #Payment Recived Function based Upadting section
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def prUpdate(request, pk):
     pr = PR.objects.get(id=pk)
     serializer = PRSerializer(instance=pr, data=request.data)
@@ -245,7 +245,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
     queryset = PR.objects.all()
     serializer_class = PRSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -377,7 +377,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
         # If payment is full then payment status will change unpaid to paid in invoice
         balance_amount = float(pr_data["balance_amount"])
         # if amount_due == amount_received:
-        if balance_amount < 0:
+        if balance_amount <= 0:
             invoice_id = Invoice.objects.get(invoice_id=pr_data["invoice_id"])
             print('invoice_id', invoice_id)
             invoice_id.payment_status = 'paid'
@@ -404,7 +404,7 @@ class paymentreceivenew_fromViewSet(viewsets.ModelViewSet):
     queryset = PR.objects.all()
     serializer_class = PRSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def create(self, request, *args, **kwargs):
         pr_data_converte = request.data['data']
         # PR Convert Str to Dict Code
@@ -555,7 +555,7 @@ class UpdtPaymentRCvViewset(viewsets.ModelViewSet):
     queryset = PR.objects.all()
     serializer_class=updtPRMSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -774,7 +774,7 @@ class MultipleInvoice_Paid_At_onetime(viewsets.ModelViewSet):
 # Get PR details by pr number
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPRDetailsByPR_number(request, payment_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -796,7 +796,7 @@ def getPRDetailsByPR_number(request, payment_serial,company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPRshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])

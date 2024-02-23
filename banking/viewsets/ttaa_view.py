@@ -22,7 +22,7 @@ class TransferToAnotherAccountViewsets(viewsets.ModelViewSet):
     queryset = TTAA.objects.all()
     serializer_class =TransferToAnotherAccountSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     logger=[]
 
         # Forone API are going to make three append append namely for Two Main Sections

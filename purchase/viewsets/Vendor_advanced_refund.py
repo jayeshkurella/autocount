@@ -29,7 +29,7 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
     queryset=VendorAdvanced.objects.all()
     serializer_class=VendorAdvancedSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata
@@ -296,7 +296,7 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
 n_data=None
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getVARJournalTransaction(self,va_id):
     form_mast = MasterTransaction.objects.filter(L1detail_id=va_id)
     df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
@@ -328,8 +328,8 @@ def getVARJournalTransaction(self,va_id):
 # Vendor Advanced refund Journal Transactions 
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def varshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -358,7 +358,7 @@ def varshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def purchasevabyid(request, va_id):
     va = VendorAdvanced.objects.filter(va_id=va_id)
     serializer = VendorAdvancedSerializer(va, many=True)
@@ -371,7 +371,7 @@ class VendorAdvGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mi
     queryset = VendorAdvanced.objects.all()
     serializer_class = VendorAdvancedSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     def get(self, request, pk=None):
         if pk:
@@ -406,7 +406,7 @@ class VARFFileDownloadListAPIView(generics.ListAPIView):
 ############# GENERATE VENDOR ADVANCED PDF AND DOWNLOAD ##############################
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated]) 
+ 
 def download_vendor_advanced_data(request, comp_id,va_id):
     company = Company.objects.get(company_id=comp_id)
     va = VendorAdvanced.objects.get(ca_id=va_id)
@@ -431,7 +431,7 @@ def download_va(request, file_name):
 # Get search details by payment serial
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getVADetailsBypm_serial(request, payment_serial,comp_id):
     
     limit = int(request.GET['limit'])
@@ -449,7 +449,7 @@ def getVADetailsBypm_serial(request, payment_serial,comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPMAdvshortbyVendor_name(request, vendor_name, company_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])

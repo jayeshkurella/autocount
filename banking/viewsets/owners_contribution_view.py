@@ -22,7 +22,7 @@ class OwnersContributionModelViewSets(viewsets.ModelViewSet):
     queryset=OwnersContribution.objects.all()
     serializer_class=OwnersContributionSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     logger=[]
     # Forone API are going to make three append append namely for Two Main Sections
       #  1: Table Details:Details of the Table which stores the Descriotion and the metadata

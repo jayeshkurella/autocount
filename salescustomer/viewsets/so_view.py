@@ -40,7 +40,7 @@ class salesorderitemsViewSet(viewsets.ModelViewSet):
     queryset = SoItem.objects.all()
     serializer_class = SoItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         so_data_converte = request.data['data']
@@ -269,7 +269,7 @@ class SalesorderDownloadPdf(View):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 # @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
+# 
 def download_so_data(request, comp_id,so_id):
 
     # here filter the object of bill id and company id
@@ -295,13 +295,13 @@ class soViewSet(viewsets.ModelViewSet):
     queryset = SO.objects.all()
     serializer_class = SOSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 class soList(generics.ListAPIView):
     queryset = SO.objects.all()
     serializer_class = SOSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def soCreation(request):
@@ -313,7 +313,7 @@ class soList(generics.ListAPIView):
 # salesordershortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getsalesordershortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -344,7 +344,7 @@ def getsalesordershortbycompanyid(request, comp_id):
 #Sales Order Get Method Section
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def soDetail(request, pk):
     so = SO.objects.get(id=pk)
     serializer = SOSerializer(so, many=False)
@@ -353,7 +353,7 @@ def soDetail(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def soUpdate(request, pk):
     so = SO.objects.get(id=pk)
     serializer = SOSerializer(instance=so, data=request.data)
@@ -366,7 +366,7 @@ def soUpdate(request, pk):
 # getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortSalesOrderDetails(request):
     so = SO.objects.all()
     serializer = ShortSalesOrderSerializer(so, many=True)
@@ -376,6 +376,7 @@ def ShortSalesOrderDetails(request):
 class SoItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.RetrieveModelMixin):
     queryset = SO.objects.all()
     serializer_class = JoinSoItemSerializer
+    authentication_classes = [TokenAuthentication]
 
     def get(self, request, pk=None):
         if pk:
@@ -390,7 +391,7 @@ class SoItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixin
 #Pagination Section 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getShortPeginatedSalesOrderDetails(request):
     
     limit = int(request.GET['limit'])
@@ -415,7 +416,7 @@ class SalesOrderUpdateViewSet(viewsets.ModelViewSet):
     queryset = SO.objects.all()
     serializer_class =  SalesOrderSerializerUpdate
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
         so_file_data = None
@@ -502,7 +503,7 @@ class SalesOrderUpdateViewSet(viewsets.ModelViewSet):
 # Get SO   by Sales Order Number
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getSODetailsBySoNumber(request, so_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -524,7 +525,7 @@ def getSODetailsBySoNumber(request, so_serial,company_id):
 #getitemshortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getSOshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])

@@ -113,7 +113,7 @@ class DebitnoteDownloadPdf(View):
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+
 @authentication_classes([TokenAuthentication])
 def debitnoteDetail(request, pk):
     debitnote = DebitNote.objects.get(id=pk)
@@ -123,7 +123,7 @@ def debitnoteDetail(request, pk):
 #Debit Function Based Post Api
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def debitnoteUpdate(request, pk):
     debitnote = DebitNote.objects.get(dn_id=pk)
     serializer = DebitnoteSerializer(instance=debitnote, data=request.data)
@@ -136,8 +136,8 @@ def debitnoteUpdate(request, pk):
 
 
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def dnshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -172,7 +172,7 @@ def dnshortbycompanyid(request, comp_id):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])  
+  
 def download_dn_data(request, comp_id,dn_id):
 
     dnnote = DebitNote.objects.select_related('vendor_id','company_id').get(
@@ -194,7 +194,7 @@ class DebitNoteItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin
     queryset = DebitNote.objects.all()
     serializer_class = JoinDebitNoteItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -211,7 +211,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
     queryset = DebitNote.objects.all()
     serializer_class = DebitnoteSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # here is the entry for dabit note
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -617,7 +617,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
 #get the debit note status by vendor id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getdnstatusopenbyvendorid(request,pk):
    queryset = Vendor.objects.get(pk=pk)
    serializer=VendordDNSerializer(queryset)
@@ -631,7 +631,7 @@ def getdnstatusopenbyvendorid(request,pk):
 #Debit note item by dn id through featch the data
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getdebitnoteitembydn_id(request, dn_id):
     object = DebitItem.objects.filter(dn_id=dn_id)
     serializer = UpdatesDebitnoteItemSerializer(object, many=True)
@@ -645,7 +645,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
     queryset = DebitNote.objects.all()
     serializer_class = DebitnoteSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -977,7 +977,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
 # Get search details by po serial number
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getDNDetailsBydn_serial(request, dn_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -996,7 +996,7 @@ def getDNDetailsBydn_serial(request, dn_serial,company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getDNDetailsByvendor_name(request, company_id,vendor_name):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])

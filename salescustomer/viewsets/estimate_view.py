@@ -59,7 +59,7 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
     serializer_class = EstimatedItemSerializer
     authentication_classes=[TokenAuthentication]
     parser_classes =[MultiPartParser]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -257,7 +257,7 @@ class EstimateDownloadPdf(View):
 # api for get bill by company id and bill id
 @api_view(['GET'])
 # @authentication_classes([TokenAuthentication])
-# @permission_classes([IsAuthenticated])
+# 
 def download_est_data(request, comp_id,est_id):
 
     estimate = Estimate.objects.select_related('customer_id','company_id').get(
@@ -289,7 +289,7 @@ class estimateViewSet(viewsets.ModelViewSet):
     queryset = Estimate.objects.all()
     serializer_class = EstimateSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 class estimateList(generics.ListAPIView):
     queryset = Estimate.objects.order_by('created_date')
@@ -305,8 +305,8 @@ class estimateList(generics.ListAPIView):
 
 # estimateshortbycompanyid
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
-#@permission_classes([IsAuthenticated])
+@authentication_classes([TokenAuthentication])
+#
 def getestimateshortbycompanyid(request, comp_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -335,7 +335,7 @@ def getestimateshortbycompanyid(request, comp_id):
 # getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortEstimateDetails(request):
     estimate = Estimate.objects.all()
     serializer = ShortEstimateSerializer(estimate, many=True)
@@ -344,7 +344,7 @@ def ShortEstimateDetails(request):
 #Est_id wise the Featching the all data 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def estimateDetail(request, pk):
     estimate = Estimate.objects.get(est_id=pk)
     serializer = EstimateSerializer(estimate, many=False)
@@ -353,7 +353,7 @@ def estimateDetail(request, pk):
 #Function based Simple post
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def estimateUpdate(request, pk):
     estimate = Estimate.objects.get(est_id=pk)
     serializer = EstimateSerializer(instance=estimate, data=request.data)
@@ -368,7 +368,7 @@ class EstimateGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mix
     queryset = Estimate.objects.all()
     serializer_class = JoinItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return Response({
@@ -382,8 +382,8 @@ class EstimateGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mix
 class EstimatedItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.RetrieveModelMixin):
     queryset = Estimate.objects.all()
     serializer_class = JoinEstimateItemSerializer
-   # authentication_classes=[TokenAuthentication]
-  #  permission_classes=[IsAuthenticated]
+    authentication_classes=[TokenAuthentication]
+  #  
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -401,7 +401,7 @@ class EstimatedItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getPeginatedShortEstimateDetails(request):
     
     limit = int(request.GET['limit'])
@@ -421,7 +421,7 @@ def getPeginatedShortEstimateDetails(request):
 #Pagination Section For Estimeted Page 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getAllPeginatedEstimateDetails(request):
     
     limit = int(request.GET['limit'])
@@ -454,7 +454,7 @@ def getAllPeginatedEstimateDetails(request):
 class ShubhamEstimateUpdateViewSet(viewsets.ModelViewSet):
     queryset = Estimate.objects.all()
     serializer_class =  EstimateSerializerUpdate
-
+    authentication_classes = [TokenAuthentication]
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
         estimate_file_data = None
@@ -544,7 +544,7 @@ class ShubhamEstimateUpdateViewSet(viewsets.ModelViewSet):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getest_byestid(request, est_id):
     object = Estimate.objects.filter(est_id=est_id)
     serializer = EstimateSerializerUpdate(object, many=True)
@@ -555,7 +555,7 @@ def getest_byestid(request, est_id):
 # Get search Estimete  by Estimate Number
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getEsatimateDetailsByEstimateNumber(request, est_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -577,7 +577,7 @@ import time
 #getitemshortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getEstimateshortbyCustomer_name(request,customer_name,company_id):
     
     

@@ -27,14 +27,14 @@ class coaViewSet(viewsets.ModelViewSet):
     queryset = COA.objects.all()
     serializer_class = COASerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 
 #this class is used multiples method is used but our used in only get method
 class coaList(generics.ListAPIView):
     queryset = COA.objects.all()
     serializer_class = COASerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def coaCreation(self, request):
@@ -52,7 +52,7 @@ class coaList(generics.ListAPIView):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getcoashortpaginationbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -83,7 +83,7 @@ def getcoashortpaginationbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def accountname(request):
     try:
         customer = COA.objects.all()
@@ -98,7 +98,7 @@ def accountname(request):
 # get coa by account name
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def accountnameshortbycompanyid(request, comp_id):
     try:
 
@@ -114,7 +114,7 @@ def accountnameshortbycompanyid(request, comp_id):
 # get coa by company id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def coabycompany(request, comp_id):
     coa = COA.objects.all()
     serializer = accountnameSerializer(coa, many=True)
@@ -123,7 +123,7 @@ def coabycompany(request, comp_id):
 #Get method and get the coa in coa_id through
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def coaDetail(request, pk):
     coa = COA.objects.get(coa_id=pk)
     serializer = COASerializer(coa, many=False)
@@ -133,7 +133,7 @@ def coaDetail(request, pk):
 #this is update method in respective id 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def coaUpdate(request, pk):
     coa = COA.objects.get(coa_id=pk)
     serializer = COASerializer(instance=coa, data=request.data)
@@ -150,7 +150,7 @@ class accountheadViewSet(viewsets.ModelViewSet):
     queryset = AccountHead.objects.all()
     serializer_class = AccountHeadSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 class accountheadList(generics.ListAPIView):
     queryset = AccountHead.objects.all()
     serializer_class = AccountHeadSerializer
@@ -164,7 +164,7 @@ class accountheadList(generics.ListAPIView):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def AccountHeadDetail(request, pk):
     accounthead = AccountHead.objects.get(ah_id=pk)
     serializer = AccountHeadSerializer(accounthead, many=False)
@@ -173,7 +173,7 @@ def AccountHeadDetail(request, pk):
 
 @api_view(['PUT'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def AccountHeadUpdate(request, pk):
     accounthead = AccountHead.objects.get(ah_id=pk)
     serializer = AccountHeadSerializer(instance=accounthead, data=request.data)
@@ -189,7 +189,7 @@ class openingbalanceViewSet(viewsets.ModelViewSet):
     queryset = OpeningBalance.objects.all()
     serializer_class = OpeningBalanceSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 
 class openingbalanceList(generics.ListAPIView):
     queryset = OpeningBalance.objects.all()
@@ -207,7 +207,7 @@ class COAGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
     queryset = COA.objects.all()
     serializer_class = JoinCOASerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 
     def get(self, request, pk=None):
         if pk:
@@ -220,7 +220,7 @@ class COAGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
 #get ob short by company id
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def obshortbycompanyid(request, comp_id):
 
     ob = COA.objects.filter(company_id=comp_id,account_name__isnull=False)
@@ -230,7 +230,7 @@ def obshortbycompanyid(request, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def OpeningBalanceDetail(request, pk):
     openingbalance = OpeningBalance.objects.get(ob_id=pk)
     serializer = OpeningBalanceSerializer(openingbalance, many=False)
@@ -241,7 +241,7 @@ def OpeningBalanceDetail(request, pk):
 
 @api_view(['PUT'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# 
 def coaobUpdate(request, pk):
     openingbalance = OpeningBalance.objects.get(ob_id=pk)
     serializer = OpeningBalanceSerializer(
@@ -256,7 +256,7 @@ def coaobUpdate(request, pk):
 
 @api_view(['PUT'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def customerobUpdate(request, pk):
     openingbalance = OpeningBalance.objects.get(ob_id=pk)
     serializer = OpeningBalanceSerializer(
@@ -272,7 +272,7 @@ class COATransactionsGenericAPIView(generics.GenericAPIView, mixins.ListModelMix
     queryset = COA.objects.all()
     serializer_class = transactionsSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
 
     def get(self, request, pk=None):
         if pk:
@@ -297,7 +297,7 @@ class COATransactionsGenericAPIView(generics.GenericAPIView, mixins.ListModelMix
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getJRNLTransbyCOAID(self,from_to_id):
     
         #check the from id in mastertrasaction table and filter of data with respective chart of account
@@ -356,6 +356,8 @@ def getJRNLTransbyCOAID(self,from_to_id):
 # Post Code For Opening Balance
 
 class Opening_BalanceViewSet(viewsets.ViewSet):
+    authentication_classes = [TokenAuthentication]
+
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         
@@ -369,9 +371,9 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
         # Fill this list with created opening balances and master trnsaction
         opening_balances = []
         master_transactions = []
-
+        difference = float(request.data['difference'])
         # Make one more entry in both tables if available balance is greater than zero
-        if request.data['difference'] > 0:
+        if difference  > 0:
             adjustment_coa = COA.objects.get(
                 account_name='Opening Balance Adjustment', company_id=request.data['company_id'])
 
@@ -434,7 +436,7 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
             coa_instance = COA.objects.get(coa_id=transaction['coa_id'])
 
             # Add either debit or credit values to master transaction
-            if transaction['debit'] > 0:
+            if float(transaction['debit']) > 0:
                 coa_instance.OpenBalance = transaction['debit']
                 master_transaction.debit = transaction['debit']
                 master_transaction.to_account = coa_instance.coa_id
@@ -442,7 +444,7 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
                 master_transaction.to_acc_head = coa_instance.account_head
                 master_transaction.to_acc_subhead = coa_instance.account_subhead
                 master_transaction.to_acc_name = coa_instance.account_name
-            elif transaction['credit'] > 0:
+            elif float(transaction['credit']) > 0:
                 coa_instance.OpenBalance = transaction['credit']
                 master_transaction.credit = transaction['credit']
                 master_transaction.from_account = coa_instance.coa_id
@@ -475,7 +477,7 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
 #Check the Account name is null or not
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getcoashortbycompanyid(request, comp_id):
     
     
@@ -494,7 +496,7 @@ def getcoashortbycompanyid(request, comp_id):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCOADetailsByaccount_name(request, company_id,name):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -516,7 +518,7 @@ def getCOADetailsByaccount_name(request, company_id,name):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCOADetailsByaccount_type(request, company_id,account_type):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided

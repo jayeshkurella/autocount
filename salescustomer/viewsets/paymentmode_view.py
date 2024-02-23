@@ -12,13 +12,13 @@ class paymentmodeViewSet(viewsets.ModelViewSet):
     queryset = PaymentMode.objects.all()
     serializer_class = paymentmodeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 class paymentmodeList(generics.ListAPIView):
     queryset = PaymentMode.objects.all()
     serializer_class = paymentmodeSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def paymentmodeCreation(self,request,comp_id=None):

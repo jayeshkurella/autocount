@@ -24,7 +24,7 @@ class journalViewSet(viewsets.ModelViewSet):
     queryset = JournalTransaction.objects.all()
     serializer_class = JournalTransactionSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         journal_data = request.data
@@ -83,7 +83,7 @@ class new1journalViewSet(viewsets.ModelViewSet):
     queryset = JournalTransaction.objects.all()
     serializer_class = JournalTransactionSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    # permission_classes=[IsAuthenticated]
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         journal_data = request.data
@@ -181,13 +181,13 @@ class journaltransactionViewSet(viewsets.ModelViewSet):
     queryset = JournalTransaction.objects.all()
     serializer_class = JournalTransactionSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    # permission_classes=[IsAuthenticated]
 
 class journaltransactionList(generics.ListAPIView):
     queryset = JournalTransaction.objects.all()
     serializer_class = JournalTransactionSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    # permission_classes=[IsAuthenticated]
 
 
     
@@ -209,7 +209,7 @@ n_data=None
 m_data=None
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])     
+
 def getmastermanualjournalshortbymjid(request,pk):
     master=MasterTransaction.objects.filter(L1detail_id=pk)
     manualjournal = ManualJournal.objects.filter(mj_id=pk)
@@ -224,7 +224,7 @@ def getmastermanualjournalshortbymjid(request,pk):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getmanualjournalshortbycompanyid(request,comp_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -235,13 +235,13 @@ def getmanualjournalshortbycompanyid(request,comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": ManualJournal.objects.count()
+        "count": ManualJournal.objects.filter(company_id=comp_id).count()
     }
     
     # Get the company object by comp_id and apply pagination
     try:
-        company=Company.objects.get(company_id=comp_id)
-        manualjournal = ManualJournal.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]   
+
+        manualjournal = ManualJournal.objects.filter(company_id=comp_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     response['results'] = JoinJournalTransSerializer(manualjournal, many=True).data
@@ -251,7 +251,7 @@ def getmanualjournalshortbycompanyid(request,comp_id):
 #getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def shortmanualjournalDetails(request):
     manualjournal = ManualJournal.objects.all()   
     serializer = shortmanualjournalSerializer(manualjournal, many=True)
@@ -262,7 +262,7 @@ def shortmanualjournalDetails(request):
 #Get the all details in manual journal id wise
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def manualjournalDetail(request, pk):
     manualjournal = ManualJournal.objects.get(mj_id=pk)
     serializer = manualjournalSerializer(manualjournal, many=False)
@@ -270,7 +270,7 @@ def manualjournalDetail(request, pk):
 #Put Method it ise to manual journala updated code wise
 @api_view(['PUT'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def manualjournalupdate(request, pk):
     manualjournal = ManualJournal.objects.get(mj_id=pk)
     serializer = manualjournalSerializer(instance=manualjournal, data=request.data)
@@ -285,7 +285,7 @@ def manualjournalupdate(request, pk):
 #RecJournal
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def recjournalCreation(request):
     recjournal = RecJournal.objects.all()   
     serializer = RecJournalSerializer(recjournal, many=True)
@@ -293,7 +293,7 @@ def recjournalCreation(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def recjournalDetail(request, pk):
     recjournal = RecJournal.objects.get(rj_id=pk)
     serializer = RecJournalSerializer(recjournal, many=False)
@@ -301,7 +301,7 @@ def recjournalDetail(request, pk):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
-@authentication_classes([TokenAuthentication])
+# @authentication_classes([TokenAuthentication])
 def recjournalUpdate(request, pk):
     recjournal = RecJournal.objects.get(rj_id=pk)
     serializer = RecJournalSerializer(instance=recjournal, data=request.data)
@@ -313,7 +313,7 @@ def recjournalUpdate(request, pk):
 #BulkUpdate
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def bulkupdateCreation(request):
     bulkupdate = BulkUpdate.objects.all()   
     serializer = BulkUpdateSerializer(bulkupdate, many=True)
@@ -321,7 +321,7 @@ def bulkupdateCreation(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def bulkupdateDetail(request, pk):
     bulkupdate = BulkUpdate.objects.get(bu_id=pk)
     serializer = BulkUpdateSerializer(bulkupdate, many=False)
@@ -329,7 +329,7 @@ def bulkupdateDetail(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def bulkupdateUpdate(request, pk):
     bulkupdate = BulkUpdate.objects.get(bu_id=pk)
     serializer = BulkUpdateSerializer(instance=bulkupdate, data=request.data)
@@ -341,7 +341,7 @@ def bulkupdateUpdate(request, pk):
 #Budget
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def budgetCreation(request):
     budget = Budget.objects.all()   
     serializer = BudgetSerializer(budget, many=True)
@@ -349,7 +349,7 @@ def budgetCreation(request):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def budgetDetail(request, pk):
     budget = Budget.objects.get(budget_id=pk)
     serializer = BudgetSerializer(budget, many=False)
@@ -359,7 +359,7 @@ def budgetDetail(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+# @permission_classes([IsAuthenticated])
 def budgetUpdate(request, pk):
     budget = Budget.objects.get(budget_id=pk)
     serializer = BudgetSerializer(instance=budget, data=request.data)
@@ -371,6 +371,7 @@ def budgetUpdate(request, pk):
 from django.db import transaction
 from rest_framework.views import APIView
 class UpdateJournalView(APIView):
+    authentication_classes = [TokenAuthentication]
 
     @transaction.atomic
     def put(self,request,pk):
@@ -438,7 +439,7 @@ class ManualJournalupdateViewsets(viewsets.ModelViewSet):
         queryset = ManualJournal.objects.all()
         serializer_class = manualjournalSerializer
         authentication_classes=[TokenAuthentication]
-        permission_classes=[IsAuthenticated]
+
 
         @transaction.atomic
         def update(self, request, pk, *args, **kwargs):
@@ -538,7 +539,7 @@ class ManualJournalupdateViewsets(viewsets.ModelViewSet):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getMJDetailsByserial(request, company_id,journal_serial):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -560,7 +561,7 @@ def getMJDetailsByserial(request, company_id,journal_serial):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getMJDetailsByreference(request, company_id,journal_ref):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided

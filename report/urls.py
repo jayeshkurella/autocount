@@ -39,7 +39,7 @@ urlpatterns = [
     path('DownloadReport/<report_file>', views.download_a_report),
  
 #All Transaction Details Journal TransacInvoiceExcelReporttion
-    path('getjrnlbyformid/<uuid:form_id>/',views.getJRNLbyFormID),
+    path('getjrnlbyformid/<uuid:form_id>',views.getJRNLbyFormID),
     #path('getjrnlbyformid/',views.getJRNLbyFormID)
 
 

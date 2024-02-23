@@ -235,14 +235,14 @@ DEFAULT_FILE_STORAGE = 'autocount.storage_backend.PublicMediaStorage'
 
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10240
 
-# REST_FRAMEWORK = {
-#     'DEFAULT_PERMISSION_CLASSES': [
-#         'autocount.permission.CustomPermission',
-#         # Add other default permission classes here if needed
-#     ],
-#
-#     # Other DRF settings...
-# }
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'autocount.permission.CustomPermission',
+        # Add other default permission classes here if needed
+    ],
+
+    # Other DRF settings...
+}
 
 PUBLIC_KEY='rzp_test_jpGRZ3qK7qF4sW'
 SECRET_KEY='yrU5AIrzCqgr63uGVioACFD4'

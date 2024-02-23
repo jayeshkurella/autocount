@@ -128,7 +128,7 @@ class CreditnoteDownloadPdf(View):
 #Get ing the All The Credit Note data Featching
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def creditnoteDetail(request, pk):
     creditnote = CreditNote.objects.get(id=pk)
     serializer = CreditNoteSerializer(creditnote, many=False)
@@ -137,7 +137,7 @@ def creditnoteDetail(request, pk):
 #Function Based Post
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def creditnoteUpdate(request, pk):
     creditnote = CreditNote.objects.get(id=pk)
     serializer = CreditNoteSerializer(instance=creditnote, data=request.data)
@@ -150,7 +150,7 @@ def creditnoteUpdate(request, pk):
 # getshortDetails
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def ShortCreditNoteDetails(request):
     cn = CreditNote.objects.all()
     serializer = ShortCreditNoteSerializer(cn, many=True)
@@ -160,7 +160,7 @@ def ShortCreditNoteDetails(request):
 # cnshortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def cnshortbycompanyid(request, comp_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -197,7 +197,7 @@ def cnshortbycompanyid(request, comp_id):
 n_data=None
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def salescntransactionshortbycnid(self,form_id):
     form_mast = MasterTransaction.objects.filter(L3detail_id=form_id)
     df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead','to_acc_name',
@@ -234,7 +234,7 @@ class CreditNoteItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixi
     queryset = CreditNote.objects.all()
     serializer_class = JoinCreditNoteItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     def get(self, request, pk=None):
         if pk:
             return_data = self.retrieve(request, pk).data
@@ -250,7 +250,7 @@ class CreditNoteItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixi
 # API for Credit Note
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def creditnoteDetail(request, pk):
     creditnote = CreditNote.objects.get(id=pk)
     serializer = CreditNoteSerializer(creditnote, many=False)
@@ -259,7 +259,7 @@ def creditnoteDetail(request, pk):
 
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def creditnoteUpdate(request, pk):
     creditnote = CreditNote.objects.get(id=pk)
     serializer = CreditNoteSerializer(instance=creditnote, data=request.data)
@@ -272,7 +272,7 @@ def creditnoteUpdate(request, pk):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def download_cn_data(request, comp_id, cn_id):
 
     cn = CreditNote.objects.select_related('customer_id','company_id').get(
@@ -303,7 +303,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
     queryset = CreditItem.objects.all()
     serializer_class = CnItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -751,7 +751,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
     queryset = CreditNote.objects.all()
     serializer_class = CreditNoteSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
     @transaction.atomic
     def update(self, request, pk, *args, **kwargs):
@@ -1026,7 +1026,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
 # Get Credit Note details by Credit note serial number  
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCNDetailsByCN_number(request, cn_serial,company_id):
     
     limit = int(request.GET['limit'])
@@ -1049,7 +1049,7 @@ def getCNDetailsByCN_number(request, cn_serial,company_id):
 #getitemshortbycompanyid
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
+
 def getCNshortbyCustomer_name(request,customer_name,company_id):
     
     limit = int(request.GET['limit'])

@@ -12,14 +12,14 @@ class soitemViewSet(viewsets.ModelViewSet):
     queryset = SoItem.objects.all()
     serializer_class = SoItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 #Sales Order Item Featch the All data
 class soitemList(generics.ListAPIView):
     queryset = SoItem.objects.all()
     serializer_class = SoItemSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def soitemCreation(request):

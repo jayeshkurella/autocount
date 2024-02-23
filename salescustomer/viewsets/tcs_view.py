@@ -16,13 +16,13 @@ class tcsViewSet(
     queryset = TCS.objects.all()
     serializer_class = tcsSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
 
 class tcsList(generics.ListAPIView):
     queryset = TCS.objects.all()
     serializer_class = tcsSerializer
     authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    
     # @api_view Allow to define function that match http methods
     @api_view(['GET'])
     def tcsCreation(request,comp_id=None):
