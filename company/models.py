@@ -4,7 +4,7 @@ from salescustomer.BaseModel import *
 # Create your models here.
 class Company(BaseDateid):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
-    user = models.ForeignKey('registration.user', on_delete=models.CASCADE, blank=True, null=True,related_name='user_companies')
+    user = models.ForeignKey('registration.user', on_delete=models.SET_NULL, blank=True, null=True,related_name='user_companies')
     trial_company = models.CharField(max_length=50, blank=True, default='null', null=True)
     company_name = models.CharField(max_length=50, blank=True, default='null', null=True)
     alias_name = models.CharField(max_length=50, blank=True, default='null', null=True)

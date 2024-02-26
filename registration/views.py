@@ -31,6 +31,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework import status
 from registration.serializers import *
+from django.db import transaction
 # function for validate email
 # this function is used to call whether the email is already exist or not
 # checking the validate email
@@ -126,6 +127,7 @@ class UserViewset(viewsets.ModelViewSet):
     queryset = user.objects.all()
     serializer_class = UsersSerializer
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         user_data = request.data
         print("@@@@@@@", user_data)
@@ -198,10 +200,10 @@ class UserViewset(viewsets.ModelViewSet):
 #     activation_link=f"https://products.coderize.in:9003/users/activateuser/{UserViewset.activation_code}"
 #     Activation_Email.send_activation_email(UserViewset.name, UserViewset.email, activation_link)
 
-def sendActivationEmail():
-    activation_link = "http://products.coderize.in:9002/users/activateuser"
-    Activation_Email.send_email(
-        UserViewset.user1, UserViewset.user_email, activation_link, UserViewset.activation_code)
+# def sendActivationEmail():
+#     activation_link = "https://www.auto-counts.com/users/activateuser"
+#     Activation_Email.send_email(
+#         UserViewset.user1, UserViewset.user_email, activation_link, UserViewset.activation_code)
 
 
 @api_view(['GET'])

@@ -39,8 +39,9 @@ class CustomPermission(BasePermission):
                     company_id = request.data.get('company_id')
 
                 if request.path.startswith('/company/'):
-                    if request.method == "PUT":
-                        company_id = view.kwargs.get('pk')
+                    if request.method in ["PUT","POST"]:
+                        return True
+
                 try:
                     comp = Company.objects.get(company_id=company_id)
                     if comp.user == user:

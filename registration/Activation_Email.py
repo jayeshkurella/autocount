@@ -31,8 +31,8 @@ class AutomatedEmail:
         self.user_email = None
         self.password = None
 
-        self.ssl_host = 'smtp.gmail.com'
-        self.ssl_port = 465
+        self.ssl_host = 'smtp.hostinger.com'
+        self.ssl_port = 587
         self.is_ssl_set = False
 
     def add_subject(self, subject):
@@ -96,13 +96,13 @@ class HTMLPage:
 def send_activation_email(user, user_email, activation_link):
     # Harcoded login details
     # user_email = "varsha.deshmukh@coderize.in"
-    sent_from = "No-reply@coderize.in"
-    sent_from_password = "noreply#2022"
+    sent_from = "support@auto-counts.in"
+    sent_from_password = "ql@o4_9uRiK"
     sent_to = user_email
 
     email = AutomatedEmail(sent_from, sent_to)
-    email.set_smtp_ssl(ssl_host="mail.coderize.in", ssl_port=465)
-    email.add_subject("CodeRize Products Activation_link")
+    email.set_smtp_ssl(ssl_host="smtp.hostinger.com", ssl_port=465)
+    email.add_subject("AutoCount Activation_link")
     email.set_login_details(user_email=sent_from, password=sent_from_password)
 
     link = activation_link
@@ -125,13 +125,13 @@ def send_activation_email(user, user_email, activation_link):
 def send_forgot_password_link(username, link_with_passcode):
     # Harcoded login details
 
-    sent_from = "No-reply@coderize.in"
-    sent_from_password = "noreply#2022"
+    sent_from = "support@auto-counts.in"
+    sent_from_password =  "ql@o4_9uRiK"
     sent_to = username
 
     email = AutomatedEmail(sent_from, sent_to)
-    email.set_smtp_ssl(ssl_host="mail.coderize.in", ssl_port=465)
-    email.add_subject(" CodeRize GeoSet Viewer activation_link")
+    email.set_smtp_ssl(ssl_host="smtp.hostinger.com", ssl_port=465)
+    email.add_subject("AutoCount activation_link")
     email.set_login_details(user_email=sent_from, password=sent_from_password)
 
     text = f"""
