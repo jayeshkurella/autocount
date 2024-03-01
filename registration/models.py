@@ -153,11 +153,15 @@ class Plan(models.Model):
     def __str__(self):
         return self.name
 
+
 class Service(models.Model):
     name = models.CharField(max_length=50)
     plan = models.ForeignKey(Plan,on_delete=models.SET_NULL, null=True,blank=True,related_name='plan_services')
-    
+    count_limit = models.PositiveIntegerField(default=0)
+    available = models.BooleanField(default=False)
 
+    def __str__(self):
+        return self.name
 
 class Subscribe(models.Model):
     created_date = models.DateTimeField(auto_now_add=True,
