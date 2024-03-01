@@ -18,11 +18,19 @@ class UserLimitedSerializer(serializers.ModelSerializer):
         model = user
         fields = ['name', 'email', 'username']
 
-
+class ServiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
+        fields = '__all__'
 class PlanSerializer(serializers.ModelSerializer):
     class Meta:
         model = Plan
         fields = '__all__'
+
+    def to_representation(self,instance):
+        ret = super().to_representation(instance)
+        ret['services'] = ServiceSerializer(instance.plan_services.all(),many=True).data
+        return ret
 
 class SubscriptionOrderSerializer(serializers.ModelSerializer):
     class Meta:

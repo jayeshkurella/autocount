@@ -3,7 +3,7 @@ from .models import Company, Branch
 from registration.models import Subscribe
 
 from item.serializers.item_serializers import ShortItemSerializer
-
+from django.core.serializers import serialize
 #This Serializers Are Used All the Company Details 
 class CompanySerializer(serializers.ModelSerializer):
     class Meta:
@@ -14,7 +14,7 @@ class CompanySerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         obj = instance.subscribe_companies.all()[0]
         ret['paid'] = obj.get_plan_subscribe()
-        ret['services'] = obj.plan.plan_services.all()
+        ret['services'] = serialize('json', obj.plan.plan_services.all())
         ret['plan_name'] = obj.plan.name
         ret['end_date'] = obj.end_date
         return ret
@@ -29,7 +29,7 @@ class CompanySerializerUpdate(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         obj = instance.subscribe_companies.all()[0]
         ret['paid'] = obj.get_plan_subscribe()
-        ret['services'] = obj.plan.plan_services.all()
+        ret['services'] = serialize('json', obj.plan.plan_services.all())
         ret['plan_name'] = obj.plan.name
         ret['end_date'] = obj.end_date
         ret['logo_image'] = instance.get_logo_url()

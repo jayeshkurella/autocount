@@ -12,7 +12,7 @@ from datetime import date,timedelta
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 #Create your models here.
-
+from rest_framework import serializers
 #Create your models here.
 class Role(models.Model):
     name = models.CharField(max_length=255)
@@ -143,6 +143,8 @@ PAYMENT_STATUS_CHOICES = (
 )
 
 
+
+
 class Plan(models.Model):
     name = models.CharField(max_length=50,default="Free Plan")
     validity = models.IntegerField(default=0)
@@ -154,6 +156,8 @@ class Plan(models.Model):
         return self.name
 
 
+
+
 class Service(models.Model):
     name = models.CharField(max_length=50)
     plan = models.ForeignKey(Plan,on_delete=models.SET_NULL, null=True,blank=True,related_name='plan_services')
@@ -162,6 +166,8 @@ class Service(models.Model):
 
     def __str__(self):
         return self.name
+
+
 
 class Subscribe(models.Model):
     created_date = models.DateTimeField(auto_now_add=True,
