@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     #aws
     'storages',
     'statement',
+    'ocr',
 
 
 

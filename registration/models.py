@@ -13,6 +13,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 #Create your models here.
 from rest_framework import serializers
+from django.db import transaction
 #Create your models here.
 class Role(models.Model):
     name = models.CharField(max_length=255)
@@ -155,8 +156,21 @@ class Plan(models.Model):
     def __str__(self):
         return self.name
 
-
-
+    # def update_service_count(self,user):
+    #     for service in self.plan_services.all():
+    #         if service.count_limit > 0:
+    #             service_counts = service.service_counts.filter(user=user)
+    #             if service_counts.exists():
+    #                 service_counts = service_counts[0]
+    #                 service_counts.total_count += service.count_limit
+    #                 service_counts.save()
+    #             else:
+    #                 ServiceCount.objects.create(
+    #                     user=user,
+    #                     service=service,
+    #                     total_count=service.count_limit,
+    #
+    #                 )
 
 class Service(models.Model):
     name = models.CharField(max_length=50)
@@ -167,6 +181,15 @@ class Service(models.Model):
     def __str__(self):
         return self.name
 
+
+# class ServiceCount(models.Model):
+#     user = models.ForeignKey(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='user_service_counts')
+#     total_count = models.PositiveIntegerField(default=0)
+#     used_count = models.PositiveIntegerField(default=0)
+#     service = models.ForeignKey(Service,blank=True,null=True,on_delete=models.SET_NULL,related_name='service_counts')
+#
+#     def __str__(self):
+#         return f"{self.service.name} total {self.total_count} count used {self.used_count} count"
 
 
 class Subscribe(models.Model):
@@ -181,7 +204,6 @@ class Subscribe(models.Model):
     end_date = models.DateField(blank=True, null=True)
     user_id = models.OneToOneField(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='subscribe')
 
-    
     class Meta:
         db_table = "Subscribe"
         verbose_name_plural = 'subscribe'
@@ -203,10 +225,12 @@ class Subscribe(models.Model):
         return False
 
 class SubscriptionOrder(models.Model):
-
+    user = models.ForeignKey(user,blank=True,null=True,on_delete=models.SET_NULL)
     subscribe = models.ForeignKey(Subscribe,blank=True,null=True,on_delete=models.CASCADE)
     created_date = models.DateTimeField(auto_now_add=True,
                                         null=True)
+    start_date = models.DateField(blank=True, null=True)
+    end_date = models.DateField(blank=True, null=True)
     modified_id = models.CharField(max_length=50, blank=True, default='null', null=True)
     payment_id = models.CharField(max_length=200,blank=True,null=True)
     signature_id = models.CharField(max_length=200,blank=True,null=True)
@@ -282,10 +306,22 @@ def create_subscribe(sender, instance,created, **kwargs):
         plan = Plan.objects.get(name='Free Plan')
         start_date = date.today()
         end_date = start_date + timedelta(days=plan.validity)
-        Subscribe.objects.create(
-            plan=plan,
-            start_date=start_date,
-            end_date=end_date,
-            user_id=instance
+        with transaction.atomic:
+            sub = Subscribe.objects.create(
+                plan=plan,
+                start_date=start_date,
+                end_date=end_date,
+                user_id=instance
 
-        )
+            )
+            SubscriptionOrder.objects.create(
+                user=instance,
+                subscribe=sub,
+                start_date=start_date,
+                end_date=end_date,
+                order_id='free_plan',
+                total_price=0,
+                currency="INR",
+                plan=plan
+            )
+            # plan.update_service_count(instance)

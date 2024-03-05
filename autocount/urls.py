@@ -47,6 +47,7 @@ urlpatterns = [
     path('registration/', include('registration.urls')),
     path('payment/', include('payment.urls')),
     path('statement/', include('statement.urls')),
+    path('ocr/', include('ocr.urls')),
     path('upload-test',FileUploadView.as_view())
  
 ]
