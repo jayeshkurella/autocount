@@ -168,6 +168,7 @@ def getitemshortpaginationbycompanyid(request, comp_id):
     return Response(response)
 
 @api_view(['GET'])
+@authentication_classes([TokenAuthentication])
 @renderer_classes([JSONRenderer])
 def getitemshortbycompanyid(request, comp_id):
    

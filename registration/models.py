@@ -241,7 +241,11 @@ class SubscriptionOrder(models.Model):
     total_price = models.FloatField(default=0)
     plan = models.ForeignKey(Plan, blank=True, null=True, on_delete=models.SET_NULL, related_name='plan_subscribe_order')
 
+    class Meta:
+        ordering = ['-created_date']
 
+    def __str__(self):
+        return self.plan.name
     def get_end_date(self,paid_date):
         days = self.plan.validity
         return paid_date + timedelta(days=days)

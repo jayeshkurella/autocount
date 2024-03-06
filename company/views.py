@@ -376,7 +376,7 @@ class companyList(generics.ListAPIView):
     
 #Get the Specific Company Relted Data Return to Company Id Wise
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenAuthentication])
 #@permission_classes(( IsAuthenticated,))
 def companyDetail(request, pk):
     company = Company.objects.get(company_id=pk)
