@@ -205,7 +205,7 @@ class Subscribe(models.Model):
     user_id = models.OneToOneField(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='subscribe')
 
     class Meta:
-        db_table = "Subscribe"
+        db_table = "subscribe"
         verbose_name_plural = 'subscribe'
         ordering = ['-created_date']
 
@@ -318,14 +318,14 @@ def create_subscribe(sender, instance,created, **kwargs):
                 user_id=instance
 
             )
-            SubscriptionOrder.objects.create(
-                user=instance,
-                subscribe=sub,
-                start_date=start_date,
-                end_date=end_date,
-                order_id='free_plan',
-                total_price=0,
-                currency="INR",
-                plan=plan
-            )
+            # SubscriptionOrder.objects.create(
+            #     user=instance,
+            #     subscribe=sub,
+            #     start_date=start_date,
+            #     end_date=end_date,
+            #     order_id='free_plan',
+            #     total_price=0,
+            #     currency="INR",
+            #     plan=plan
+            # )
             # plan.update_service_count(instance)

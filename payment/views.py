@@ -75,14 +75,15 @@ class handle_payment_success(APIView):
             # plan.update_service_count(order.subscribe.user_id)
             order.subscribe.total_price = order.total_price
             if order.subscribe.get_plan_subscribe():
-                order.start_date = order.subscribe.end_date
-                order.end_date = order.get_end_date(order.start_date)
+                # order.start_date = order.subscribe.end_date
+                # order.end_date = order.get_end_date(order.start_date)
+                order.subscribe.start_date = today_date
                 order.subscribe.end_date = order.get_end_date(order.subscribe.end_date)
             else:
-                order.start_date = today_date
+                # order.start_date = today_date
                 order.subscribe.start_date = today_date
                 order.subscribe.end_date = order.get_end_date(today_date)
-                order.end_date = order.get_end_date(today_date)
+                # order.end_date = order.get_end_date(today_date)
 
             order.subscribe.save()
             order.save()
