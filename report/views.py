@@ -317,7 +317,7 @@ class BalanceSheetView(APIView):
 
 n_data=None
 @api_view(['GET'])
-#@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenAuthentication])
 #
 
 def getbalancesheat_to_from_date(request, to_date, from_date, comp_id):
