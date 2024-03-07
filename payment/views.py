@@ -78,7 +78,7 @@ class handle_payment_success(APIView):
                 # order.start_date = order.subscribe.end_date
                 # order.end_date = order.get_end_date(order.start_date)
                 order.subscribe.start_date = today_date
-                order.subscribe.end_date = order.get_end_date(order.subscribe.end_date)
+                order.subscribe.end_date = order.get_end_date(today_date)
             else:
                 # order.start_date = today_date
                 order.subscribe.start_date = today_date
