@@ -245,5 +245,7 @@ REST_FRAMEWORK = {
     # Other DRF settings...
 }
 
-PUBLIC_KEY='rzp_test_jpGRZ3qK7qF4sW'
-SECRET_KEY='yrU5AIrzCqgr63uGVioACFD4'
+# PUBLIC_KEY='rzp_test_jpGRZ3qK7qF4sW'
+# SECRET_KEY='yrU5AIrzCqgr63uGVioACFD4'
+PUBLIC_KEY = 'rzp_live_pw3FZK9Yn9fAog'
+SECRET_KEY = 'SQjeIYHXmvLd29ZHGcmYFA39'
