@@ -646,10 +646,10 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
             print(type(cn_item))
             if coa_amount_dict.get(cn_item['coa_id']) is None:
                 coa_amount_dict[cn_item['coa_id']
-                                ] = cn_item['amount']
+                                ] = float(cn_item['amount'])
             else:
                 coa_amount_dict[cn_item['coa_id']
-                                ] = coa_amount_dict[cn_item['coa_id']] + cn_item['amount']
+                                ] = float(coa_amount_dict[cn_item['coa_id']]) + float(cn_item['amount'])
 
         print('''''''',coa_amount_dict)
         # Group BY coa_id and sum of all item values

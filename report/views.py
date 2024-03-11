@@ -1223,6 +1223,7 @@ class BalanceSheetReportView(APIView):
         serializer = AccountReportSerializer(objects, many=True)
         result = {}
         result['data'] = serializer.data
+
         for each in ttl:
             print(each)
             result[each['account_type']] = each['type_total']
