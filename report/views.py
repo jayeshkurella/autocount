@@ -1202,6 +1202,7 @@ class ProfitLossReportView(APIView):
         print(f"query time {end-start}")
         return Response(result,status=200)
 
+
 class BalanceSheetReportView(APIView):
     authentication_classes = [TokenAuthentication]
     def get(self,request,from_date,to_date,comp_id):
@@ -1216,13 +1217,29 @@ class BalanceSheetReportView(APIView):
         objects = objs.values('account', 'account_head','account_subhead','account_type', 'account_name').annotate(total=Sum('total')).exclude(
             total=0
         )
+        print(objects)
+        dt = {}
+        for each in objects:
+            account_head = each['account_head']
+            account_name = {'name':each['account_name'],'total':each['total']}
+            account_subhead = each['account_subhead']
+            if not account_head in dt:
+                dt[account_head] = {account_subhead:[account_name],'type':each['account_type']}
+
+            else:
+                account_subhead = each['account_subhead']
+                if account_subhead in dt[account_head]:
+                    dt[account_head][account_subhead].append(account_name)
+                else:
+                    dt[account_head][account_subhead] = [account_name]
+
         ttl = objs.values('account_type').annotate(type_total=Sum('total'))
 
         if not ttl:
             return Response({"message":"No Data Found for given range"},status=200)
-        serializer = AccountReportSerializer(objects, many=True)
+        # serializer = AccountReportSerializer(objects, many=True)
         result = {}
-        result['data'] = serializer.data
+        result['data'] = dt
 
         for each in ttl:
             print(each)

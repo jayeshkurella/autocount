@@ -310,14 +310,13 @@ def create_subscribe(sender, instance,created, **kwargs):
         plan = Plan.objects.get(name='Free Plan')
         start_date = date.today()
         end_date = start_date + timedelta(days=plan.validity)
-        with transaction.atomic:
-            sub = Subscribe.objects.create(
-                plan=plan,
-                start_date=start_date,
-                end_date=end_date,
-                user_id=instance
+        sub = Subscribe.objects.create(
+            plan=plan,
+            start_date=start_date,
+            end_date=end_date,
+            user_id=instance
 
-            )
+        )
             # SubscriptionOrder.objects.create(
             #     user=instance,
             #     subscribe=sub,
