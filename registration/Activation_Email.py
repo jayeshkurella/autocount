@@ -131,7 +131,7 @@ def send_forgot_password_link(username, link_with_passcode):
 
     email = AutomatedEmail(sent_from, sent_to)
     email.set_smtp_ssl(ssl_host="smtp.hostinger.com", ssl_port=465)
-    email.add_subject("AutoCount activation_link")
+    email.add_subject("AutoCount forgot_password_link")
     email.set_login_details(user_email=sent_from, password=sent_from_password)
 
     text = f"""
@@ -149,3 +149,4 @@ def send_forgot_password_link(username, link_with_passcode):
     email.add_html(html.get_text())
 
     email.send()
+    print(link_with_passcode)

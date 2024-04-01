@@ -1,4 +1,3 @@
-import datetime
 import string
 import random
 import bcrypt
@@ -11,7 +10,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth.models import Group
 from django.http import HttpResponse
-from datetime import timedelta
+from datetime import timedelta,datetime,timezone
 from rest_framework.response import Response
 from rest_framework import viewsets, generics
 from rest_framework.decorators import api_view
@@ -94,11 +93,12 @@ def forgotpassword(request, email):
         # forgot_pass_code=pass_code
         user_obj.forgot_pass_code = pass_code
         user_obj.forgot_password_is_active = True
-     #   user_obj.forgot_pass_time = datetime.datetime.now()
+
+        user_obj.forgot_pass_time = datetime.now()
         user_obj.save()
 
         msg = " An email is sent"
-        link_with_code = f"{request.scheme}://{request.get_host()}/users/User/{user_obj.username}/ValidateForgotPassword/{pass_code}/"
+        link_with_code = f"{request.scheme}://{request.get_host()}/registration/User/{user_obj.username}/ValidateForgotPassword/{pass_code}/"
 
         send_forgot_password_link(user_obj.username, link_with_code)
     return Response({"msg": msg})
@@ -174,9 +174,12 @@ class UserViewset(viewsets.ModelViewSet):
                 headers = {
                     'Authorization': f'Token {token.key}'
                 }
-                data = {'username':user_data["email"],'email':create_user.email,'password':user_data["password"]}
+                data = {'username':user_data["email"],'email':user_data["email"],'password':user_data["password"]}
                 r = requests.post(url,data=data,headers=headers)
+                print(data)
                 print(f"ocr user created {r.status_code}")
+                if r.status_code != 201:
+                    raise Exception('test')
                 print("", create_user)
                 print(create_user.email)
                 activation_link = f"{request.scheme}://{request.get_host()}/registration/activateuser/{create_user.activation_code}"
@@ -222,7 +225,7 @@ def activateuser(request, act_code):
 
     return render(request, "activate_user_response.html", context={"message": message})
 
-from datetime import datetime,timezone
+
 # post for sign in
 # token=Token
 # used viewset for get method is not allowed

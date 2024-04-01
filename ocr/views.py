@@ -4,24 +4,331 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.authentication import TokenAuthentication
 from ocr.models import Document
+from ocr.serializer import DocumentSerializer
+from rest_framework.parsers import MultiPartParser,JSONParser
+from item.models.item_model import Item
+from django.contrib.postgres.search import TrigramSimilarity
+from purchase.models.Vendor_model import Vendor
+from django.db import transaction
+from item.serializers.item_serializers import GstItem,IGstItem,getstock_on_hand
+from salescustomer.models.Salescustomer_model import SalesCustomer
+from company.models import Company
 
-from rest_framework.parsers import MultiPartParser
 # Create your views here.
+class DocumentNameView(APIView):
+    authentication_classes = [TokenAuthentication]
+
+    def get(self,request,comp_id=None,name=None):
+        if comp_id and name:
+            limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+            offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+            # Build the response links for pagination
+            url = str(request.build_absolute_uri()).split("?")[0]
+            print(request.user)
+            # companies = Company.objects.filter(user=request.user).values_list('company_id', flat=True)
+            response = {
+                'next': url + f"?limit={limit}&offset={offset + limit}",
+                'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+                "count": Document.objects.filter(filename__icontains=name,created=False, company_id=comp_id).count()
+            }
+            try:
+
+                docs = Document.objects.filter(filename__icontains=name,created=False, company_id=comp_id)[offset:offset + limit]
+            except Exception:
+                return Response("Company not found.", status=404)
+
+                # Serialize the items and return the paginated response
+            response['results'] = DocumentSerializer(docs, many=True).data
+            return Response(response)
 class DocumentView(APIView):
     authentication_classes = [TokenAuthentication]
-    parser_classes = [MultiPartParser]
+    parser_classes = [MultiPartParser,JSONParser]
+
+    def get(self,request,comp_id=None):
+        limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+        offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+        # Build the response links for pagination
+        url = str(request.build_absolute_uri()).split("?")[0]
+        print(request.user)
+        # companies = Company.objects.filter(user=request.user).values_list('company_id', flat=True)
+        response = {
+            'next': url + f"?limit={limit}&offset={offset + limit}",
+            'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+            "count": Document.objects.filter(created=False,company_id=comp_id).count()
+        }
+        try:
+
+            docs = Document.objects.filter(created=False,company_id=comp_id)[offset:offset + limit]
+        except Exception:
+            return Response("Company not found.", status=404)
+
+            # Serialize the items and return the paginated response
+        response['results'] = DocumentSerializer(docs, many=True).data
+        return Response(response)
+
+    @transaction.atomic
     def post(self,request):
 
         files = request.FILES.getlist('files')
         company = request.data.get('company_id')
+        print(files)
         if company:
-
             for file in files:
                 filename = file.name
                 binary_data = file.read()
-                Document.objects.create(filename=filename,
+                obj = Document.objects.create(filename=filename,
                                         content=binary_data,
                                         company_id=company
                                        )
+                print(obj)
             return Response(status=201)
         return Response(status=400)
+
+
+
+class ResultView(APIView):
+    authentication_classes = [TokenAuthentication]
+
+    def update_gst(self,row,it):
+        inter_rate = it.inter_rate
+        intra_rate = it.intra_rate
+        tax_rate = None
+        tax_type = None
+        tax_name = intra_rate
+        i_tax_rate = None
+        i_tax_type = None
+        i_tax_name = inter_rate
+        if intra_rate:
+            filtered_items = list(filter(lambda x:x['label'] == tax_name,GstItem))
+            if filtered_items:
+                item = filtered_items[0]
+                tax_rate = item['value']
+                tax_type = item['group']
+        row['tax_name'] = tax_name
+        row['tax_rate'] = tax_rate
+        row['tax_type'] = tax_type
+        if inter_rate:
+            filtered_items = list(filter(lambda x:x['label'] == i_tax_name,IGstItem))
+            if filtered_items:
+                item = filtered_items[0]
+                i_tax_rate = item['value']
+                i_tax_type = item['group']
+        row['i_tax_name'] = i_tax_name
+        row['i_tax_rate'] = i_tax_rate
+        row['i_tax_type'] = i_tax_type
+        row['stock_quantity'] = getstock_on_hand(it.item_id)
+        row['track_inventory'] = it.track_inventory
+
+    def get_bill_data(self,result,company_id):
+        comp = Company.objects.get(company_id=company_id)
+        rows = result['rows']
+        place_supply = result.get('place_supply',comp.state)
+        bill_serial = result.get('serial','')
+        name = result.get('name','')
+        gst = result.get('gst_no','')
+        date = result.get('date')
+
+        vendor_id = None
+        vendor_name = name
+        if gst:
+            vendors = Vendor.objects.filter(gstin_number=gst)
+            if vendors:
+                vendor_id = vendors[0].vendor_id
+                vendor_name = vendors[0].vendor_name
+        if not vendor_id and name:
+            vendors = Vendor.objects.annotate(
+                distance=TrigramSimilarity('vendor_name', name)
+            ).filter(
+                distance__gte=0.5,
+                company_id=company_id
+            ).order_by('distance')
+            if vendors:
+                vendor_id = vendors[0].vendor_id
+                vendor_name = vendors[0].vendor_name
+        result['company_id'] = company_id
+        result['supply_place'] = place_supply
+        result['bill_serial'] = bill_serial
+        result['vendor_id'] = vendor_id
+        result['bill_date'] = date
+        result['vendor_name'] = vendor_name
+        for row in rows:
+            hsn = row.get('hsn',None)
+            product = row.get('product',None)
+            row['item_name'] = product
+            try:
+                row['amount'] = round(row.get('quantity',1) * row.get('rate',0),2)
+            except:
+                row['amount'] = 0
+            row['item_id'] = None
+            if hsn:
+                items = Item.objects.filter(hsn_code=int(hsn),company_id_id=company_id)
+                if items:
+                    item = items[0]
+                    row['item_id'] = item.item_id
+                    row['coa_id'] = item.purchase_account
+                    row['item_name'] = item.name
+                    self.update_gst(row,item)
+            if row['item_id'] is None:
+                if product:
+                    items = Item.objects.annotate(
+                        distance=TrigramSimilarity('name', product)
+                    ).filter(
+                        distance__gte=0.5,
+                        company_id=company_id
+                    ).order_by('distance')
+                    if items:
+                        item = items[0]
+                        row['item_id'] = item.item_id
+                        row['coa_id'] = item.purchase_account
+                        row['item_name'] = item.name
+                        self.update_gst(row, item)
+
+    def get_invoice_data(self,result,company_id):
+        comp = Company.objects.get(company_id=company_id)
+        rows = result['rows']
+        place_supply = result.get('supply_place', comp.state)
+        invoice_serial = result.get('serial', '')
+        name = result.get('name_1', '')
+        gst = result.get('gst_no_1', '')
+        print(gst)
+        date = result.get('date')
+        customer_id = None
+        customer_name = name
+        if gst:
+            customers = SalesCustomer.objects.filter(gstin_number=gst)
+            if customers:
+                customer_id = customers[0].customer_id
+                customer_name = customers[0].customer_name
+        if not customer_id and name:
+            customers = SalesCustomer.objects.annotate(
+                distance=TrigramSimilarity('customer_name', name)
+            ).filter(
+                distance__gte=0.5,
+                company_id=company_id
+            ).order_by('distance')
+            if customers:
+                customer_id = customers[0].customer_id
+                customer_name = customers[0].customer_name
+        result['company_id'] = company_id
+        result['supply_place'] = place_supply
+        result['invoice_serial'] = invoice_serial
+        result['customer_id'] = customer_id
+        result['invoice_date'] = date
+        result['customer_name'] = customer_name
+        for row in rows:
+            hsn = row.get('hsn', None)
+            product = row.get('product', None)
+            row['item_name'] = product
+            try:
+                row['amount'] = round(row.get('quantity', 1) * row.get('rate', 0), 2)
+            except:
+                row['amount'] = 0
+            row['item_id'] = None
+            if hsn:
+                items = Item.objects.filter(hsn_code=int(hsn), company_id_id=company_id)
+                if items:
+                    item = items[0]
+                    row['item_id'] = item.item_id
+                    row['coa_id'] = item.sales_account
+                    row['item_name'] = item.name
+                    self.update_gst(row, item)
+            if row['item_id'] is None:
+                if product:
+                    items = Item.objects.annotate(
+                        distance=TrigramSimilarity('name', product)
+                    ).filter(
+                        distance__gte=0.5,
+                        company_id=company_id
+                    ).order_by('distance')
+                    if items:
+                        item = items[0]
+                        row['item_id'] = item.item_id
+                        row['coa_id'] = item.sales_account
+                        row['item_name'] = item.name
+                        self.update_gst(row, item)
+            print(row)
+    def get(self,request,doc_type=None,doc_id=None):
+        if doc_type and doc_id:
+            obj = Document.objects.get(doc_id=doc_id)
+            result = obj.result
+            if result and doc_type == 'BILL':
+                self.get_bill_data(result,obj.company_id)
+            if result and doc_type == 'INVOICE':
+                self.get_invoice_data(result, obj.company_id)
+            return Response(obj.result,status=200)
+
+    @transaction.atomic
+    def put(self, request, doc_id=None):
+        if doc_id:
+            doc = Document.objects.get(doc_id=doc_id)
+            data = request.data
+            print(data)
+            created_type = data.get('created_type', None)
+            if created_type:
+                doc.created = True
+                doc.created_type = created_type
+                doc.save()
+                return Response(status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_400_BAD_REQUEST)
+ # item_name: null,
+ #        quantity: 1,
+ #        rate: null,
+ #        amount: 0,
+ #        discount:0,
+ #        cess_rate:0,
+ #        cess_amount:0,
+ #        item_id:null,
+ #        tax_name:null,
+ #        tax_rate: null,
+ #        tax_type: null,
+ #        cgst_amount: 0,
+ #        sgst_amount: 0,
+ #        igst_amount: 0,
+ #        taxamount: 0,
+ #        coa_id:null
+
+
+ # is_bill_generated: true,
+ #    bill_status: " Save and Send ",
+ #    vendor_id: null,
+ #    customer_id: null,
+ #    company_id: company_id,
+ #    branch_id: null,
+ #    payment_status: "unpaid",
+ #    bill_serial: "",
+ #    order_no: "",
+ #    bill_date: getToday(),
+ #    due_date: getToday(),
+ #    discount_type: "Transaction level",
+ #    tax_Type: "",
+ #    amount_due: 0,
+ #    supply_place: "",
+ #    sub_total: 0,
+ #    total: 0,
+ #    cgst_total:0,
+ #    sgst_total:0,
+ #    igst_total: 0,
+ #    cess:false,
+ #    cess_total: 0,
+ #    total_charges:0,
+ #    tcs_id: null,
+ #    notes: "",
+ #    tcs_amount: 0,
+ #    tcs_rate:0,
+ #    tcs_id:null,
+ #    select_tax:"TDS",
+ #    tds_amount:0,
+ #    tds_rate:0,
+ #    tds_id:null,
+ #    total_quantity: 0,
+ #    entered_discount: 0,
+ #    discount_account: null,
+ #    discount: 0,
+ #    paymentterm: null,
+ #    terms_condition: "",
+ #    term_name: "",
+ #    no_of_days: 0,
+ #    attach_file: null,
+ #    is_converted: false

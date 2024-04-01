@@ -1,5 +1,6 @@
 from django.db import models
 from salescustomer.BaseModel import BaseDateid, BaseTaxAmount
+import uuid
 from company.models import Company
 # Create your models here.
 
@@ -17,7 +18,7 @@ DOC_TYPES = (
 
 
 class Document(BaseDateid):
-
+    doc_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     company_id = models.CharField(max_length=200, blank=True, null=True)
     filename = models.CharField(max_length=200, blank=True, null=True)
     content = models.BinaryField()
@@ -32,5 +33,7 @@ class Document(BaseDateid):
     status = models.CharField(max_length=100, choices=STATUS, default='IDLE')
     result = models.JSONField(default=dict)
 
+    class Meta:
+        ordering =[ '-created_date' ]
     def __str__(self):
         return self.filename
