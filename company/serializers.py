@@ -14,7 +14,7 @@ class CompanySerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         obj = instance.subscribe_companies.all()[0]
         ret['paid'] = obj.get_plan_subscribe()
-        ret['services'] = serialize('json', obj.plan.plan_services.all())
+
         ret['plan_name'] = obj.plan.name
         ret['end_date'] = obj.end_date
         return ret
