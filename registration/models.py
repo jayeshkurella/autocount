@@ -151,6 +151,51 @@ class Plan(models.Model):
     validity = models.IntegerField(default=0)
     billing_cycle = models.CharField(max_length=200, blank=True, null=True, choices=PLAN_CHOICES)
     price = models.FloatField(default=0)
+    no_of_branches = models.PositiveIntegerField(default=0)
+    items = models.BooleanField(default=True)
+    customers = models.PositiveIntegerField(default=25)
+    estimates = models.PositiveIntegerField(default=0)
+    sales_orders = models.PositiveIntegerField(default=0)
+    delivery_challans = models.PositiveIntegerField(default=0)
+    invoices = models.PositiveIntegerField(default=500)
+    prs = models.PositiveIntegerField(default=500)
+    credit_notes = models.PositiveIntegerField(default=0)
+    vendors = models.PositiveIntegerField(default=10)
+    expenses = models.PositiveIntegerField(default=0)
+    purchase_orders = models.PositiveIntegerField(default=0)
+    bills = models.PositiveIntegerField(default=250)
+    pms = models.PositiveIntegerField(default=250)
+    debit_notes = models.PositiveIntegerField(default=0)
+    journals = models.PositiveIntegerField(default=0)
+    coas = models.BooleanField(default=False)
+    banks = models.PositiveIntegerField(default=1)
+    statements = models.PositiveIntegerField(default=1)
+    profit_loss = models.BooleanField(default=False)
+    balance_sheet = models.BooleanField(default=False)
+    invoice_details = models.BooleanField(default=True)
+    pr_details = models.BooleanField(default=True)
+    bill_details = models.BooleanField(default=True)
+    pm_details = models.BooleanField(default=True)
+    sales_gst = models.BooleanField(default=False)
+    purchase_gst = models.BooleanField(default=False)
+    gstr_3b = models.BooleanField(default=False)
+    gstr_2b = models.BooleanField(default=False)
+    gstr_2a = models.BooleanField(default=False)
+    inventory = models.BooleanField(default=True)
+    inventory_valuation = models.BooleanField(default=True)
+    day_book = models.BooleanField(default=False)
+    cash_book = models.BooleanField(default=False)
+    bank_book = models.BooleanField(default=False)
+    webapp = models.BooleanField(default=False)
+    scanner = models.PositiveIntegerField(default=10)
+    backup = models.BooleanField(default=False)
+    user_roles = models.PositiveIntegerField(default=1)
+
+
+
+
+
+
 
 
     def __str__(self):
@@ -172,14 +217,7 @@ class Plan(models.Model):
     #
     #                 )
 
-class Service(models.Model):
-    name = models.CharField(max_length=50)
-    plan = models.ForeignKey(Plan,on_delete=models.SET_NULL, null=True,blank=True,related_name='plan_services')
-    count_limit = models.PositiveIntegerField(default=0)
-    available = models.BooleanField(default=False)
 
-    def __str__(self):
-        return self.name
 
 
 # class ServiceCount(models.Model):
