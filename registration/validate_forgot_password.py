@@ -12,10 +12,10 @@ from rest_framework.decorators import action
 
 from registration.models import user
 from registration.serializers import UserLimitedSerializer
-
+from registration.views import create_hashed_password
 from registration import utils
 from django.db import transaction
-import pytz
+from django.utils.timezone import make_aware
 class UserViewSet(viewsets.ViewSet):
 
     @action(methods=['GET'], url_path=r'(?P<username>[-\w@.]+)/ValidateForgotPassword/(?P<authentication_code>[^\.]+)',
@@ -37,8 +37,10 @@ class UserViewSet(viewsets.ViewSet):
             if current_user.forgot_password_is_active is False:
                 message = 'Forgot Password is not active. Please request forgot password again.'
             else:
-                fd = current_user.forgot_pass_time.replace(tzinfo=pytz.timezone('Asia/Kolkata'))
-                if (datetime.datetime.now() - fd) > datetime.timedelta(days=1):
+                fd = current_user.forgot_pass_time
+                aware_datetime = make_aware(datetime.datetime.now())
+
+                if str(fd.date()) > str(datetime.datetime.now().date()):
                     message = 'Forgot Password link has expired'
                     current_user.forgot_password_is_active = False
                     current_user.save()
@@ -60,9 +62,9 @@ class UserViewSet(viewsets.ViewSet):
                         # Hardcoded API called by self.reset_password() function
                         data[
                             'reset_password_link'] = f"{server_address}/users/User/{username}/ResetPassword/{pass_reset_secret_key}/"
-                        return HttpResponseRedirect(
-                            f'http://localhost:3000/registration/forgotpassword?reset_password_key={pass_reset_secret_key}&email={username}')
-                        # return HttpResponseRedirect(f'https://www.auto-counts.com/registration/forgotpassword?reset_password_link={data["reset_password_link"]}')
+                        # return HttpResponseRedirect(
+                        #     f'http://localhost:3000/registration/forgotpassword?reset_password_key={pass_reset_secret_key}&email={username}')
+                        return HttpResponseRedirect(f'https://www.auto-counts.com/registration/forgotpassword?reset_password_link={data["reset_password_link"]}')
 
         return HttpResponse(message)
         # return Response({'message': message,
@@ -91,13 +93,14 @@ class UserViewSet(viewsets.ViewSet):
             new_password = request.data.get('password')
 
             if new_password:
-                cfd = current_user.forgot_password_reset_secret_time.replace(tzinfo=pytz.timezone('Asia/Kolkata'))
-                print((datetime.datetime.now() - cfd))
+                cfd = current_user.forgot_password_reset_secret_time
+                aware_time = make_aware(datetime.datetime.now() )
+
                 if current_user.forgot_password_reset_secret_key != secret_key:
                     # Match the secret key.
                     message = "Invalid Code"
 
-                elif (datetime.datetime.now() - cfd) > datetime.timedelta(minutes=5):
+                elif (aware_time - cfd) > datetime.timedelta(minutes=5):
                     message = 'Page Expired'
 
                     # Invalidate secret key when time is greater than 5 minutes and API is hit
@@ -105,7 +108,8 @@ class UserViewSet(viewsets.ViewSet):
                     current_user.forgot_password_reset_secret_time = None
                     current_user.save()
                 else:
-                    current_user.password = new_password
+
+                    current_user.password = create_hashed_password(new_password)
                     current_user.forgot_password_is_active = False
                     current_user.forgot_password_reset_secret_key = None
                     current_user.forgot_password_reset_secret_time = None

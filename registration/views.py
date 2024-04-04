@@ -95,6 +95,7 @@ def forgotpassword(request, email):
         user_obj.forgot_password_is_active = True
 
         user_obj.forgot_pass_time = datetime.now()
+
         user_obj.save()
 
         msg = " An email is sent"

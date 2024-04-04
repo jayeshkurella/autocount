@@ -148,6 +148,7 @@ PAYMENT_STATUS_CHOICES = (
 
 class Plan(models.Model):
     name = models.CharField(max_length=50,default="Free Plan")
+    user = models.ForeignKey(user,blank=True, null=True, on_delete=models.SET_NULL, related_name='user_custom_plan')
     validity = models.IntegerField(default=0)
     billing_cycle = models.CharField(max_length=200, blank=True, null=True, choices=PLAN_CHOICES)
     price = models.FloatField(default=0)
@@ -193,41 +194,15 @@ class Plan(models.Model):
 
 
 
+class RequestCall(models.Model):
+    user = models.ForeignKey(user,blank=True, null=True, on_delete=models.SET_NULL, related_name='user_requests')
+    message = models.TextField(blank=True,null=True)
+    responded = models.BooleanField(default=False)
+    created_date = models.DateTimeField(auto_now_add=True,
+                                        null=True)
 
-
-
-
-
-    def __str__(self):
-        return self.name
-
-    # def update_service_count(self,user):
-    #     for service in self.plan_services.all():
-    #         if service.count_limit > 0:
-    #             service_counts = service.service_counts.filter(user=user)
-    #             if service_counts.exists():
-    #                 service_counts = service_counts[0]
-    #                 service_counts.total_count += service.count_limit
-    #                 service_counts.save()
-    #             else:
-    #                 ServiceCount.objects.create(
-    #                     user=user,
-    #                     service=service,
-    #                     total_count=service.count_limit,
-    #
-    #                 )
-
-
-
-
-# class ServiceCount(models.Model):
-#     user = models.ForeignKey(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='user_service_counts')
-#     total_count = models.PositiveIntegerField(default=0)
-#     used_count = models.PositiveIntegerField(default=0)
-#     service = models.ForeignKey(Service,blank=True,null=True,on_delete=models.SET_NULL,related_name='service_counts')
-#
-#     def __str__(self):
-#         return f"{self.service.name} total {self.total_count} count used {self.used_count} count"
+    class Meta:
+        ordering = ['-created_date']
 
 
 class Subscribe(models.Model):
