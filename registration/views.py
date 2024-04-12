@@ -123,6 +123,15 @@ def create_hashed_password(password):
     #     print("Password didn't match")
     #     ("Invalid credentials", "warning")      
 
+class RequestCallView(APIView):
+    authentication_classes = [TokenAuthentication]
+
+    def post(self,request):
+        serializer = RequestCallSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(user=request.user)
+            return Response(status=201)
+        return Response(status=400)
 
 class UserViewset(viewsets.ModelViewSet):
     queryset = user.objects.all()
@@ -540,6 +549,6 @@ class PlanView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self,request):
-        plans = Plan.objects.filter(price__gt=0)
+        plans = Plan.objects.filter(price__gt=0,user__isnull=True)
         serializer = PlanSerializer(plans,many=True)
         return Response(serializer.data,status=200)

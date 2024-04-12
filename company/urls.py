@@ -16,7 +16,7 @@ Including another URLconf
 from django.urls import include, path, re_path
 from .import views
 from rest_framework import routers
-from company.views import  companyList, companyViewSet, branchList, branchViewSet,CompanyUpdateViewset,group_by_company,GetAllCompanyDetails,getCompanyDetailsByCompanyrName,getCompanyDetailsByCompanyType
+from company.views import  planFeatureView,companyList, companyViewSet, branchList, branchViewSet,CompanyUpdateViewset,group_by_company,GetAllCompanyDetails,getCompanyDetailsByCompanyrName,getCompanyDetailsByCompanyType
 
 router = routers.SimpleRouter()
 #This Api Is Used to create the Company means Post the Company
@@ -51,5 +51,6 @@ urlpatterns = [
     path('groupbycompanyname/<uuid:comp_id>/', group_by_company,name='groupbycompanyname') ,
     path('getCompanyDetailsByCompanyName/<str:company_name>/',getCompanyDetailsByCompanyrName),
     path('getCompanyDetailsByCompanyType/<str:company_type>/',getCompanyDetailsByCompanyType),
+    path('getFeatures/',planFeatureView)
     
 ]

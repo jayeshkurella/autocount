@@ -31,6 +31,9 @@ from django.db import transaction
 from datetime import date
 from report.models import AccountBalance
 from transaction.models import MasterTransaction
+from registration.models import  Feature
+from registration.serializers import FeatureSerializer
+
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 1
     page_size_query_param = 'page_size'
@@ -273,94 +276,7 @@ class companyViewSet(viewsets.ModelViewSet):
         else:
             return Response(serializer.errors, status=400)
   
-#region 
-# Default Coa Raw query
-   
-#     def Default_coa(self, company_id):
-#         conn = psycopg2.connect(
-#         database=config.database_name,
-#         user=config.user, 
-#         password=config.password,
-#         host=config.host,
-#         port=config.port
-#     )
-    
-#         # conn.autocommit = True
-#         cursor = conn.cursor()
 
-#         sql = f'''CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
-
-
-# INSERT INTO coa (coa_id, account_type, account_head, account_subhead, account_name, company_id_id)
-# VALUES
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Other Current Liabilities', 'Output CGST', '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Other Current Liabilities', 'Output IGST', '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Other Current Liabilities', 'TCS Payable', '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Other Current Liabilities', 'TDS Payable', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Other Current Assets', 'TCS Receivable', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Other Current Assets', 'TDS Receivable', '{company_id}'),
-
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Other Current Assets', 'Input IGST', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Other Current Assets', 'Input CGST', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Other Current Assets', 'Input SGST', '{company_id}')
-
-
-
-# INSERT INTO coa (coa_id, account_type, account_head, account_subhead, company_id_id)
-# VALUES
-
-#         (uuid_generate_v4(),'Liabilities', 'Current Liabilities', 'Short Term Borrowings', '{company_id}'),
-#         (uuid_generate_v4(),'Liabilities', 'Current Liabilities', 'Other Current Liabilities',   '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Short Term Provisions',  '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Overseas Tax Payable', '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Other Liability', '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Credit Card' ,'{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Non Current Liabilities', 'Long Term Liability',  '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Non Current Liabilities', 'Other Long Term Liability', '{company_id}'),
-#         (uuid_generate_v4(), 'LLabilities', 'Non Current Liabilities', 'Long Term Provisions', '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Non Current Liabilities', 'Long Term Borrowings - Secured', '{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Non Current Liabilities', 'Long Term Borrowings - Unsecured',  '{company_id}'),
-#         (uuid_generate_v4(), 'Equity', 'Equity', 'Equity',  '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Cash',  '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Bank', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Account Receivables', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Short Term Loans & Advances', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Stock', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Current Investments', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Current Assets', 'Other Assets','{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Non Current Assets', 'Fixed Assets - Tangible', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Non Current Assets', 'Fixed Assets - Intangible', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Non Current Assets', 'Intangible Assets under development', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Non Current Assets', 'Non current Investments','{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Non Current Assets', 'Deferred Tax Assets','{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Non Current Assets', 'Long term Loans & Advances', '{company_id}'),
-#         (uuid_generate_v4(), 'Assets', 'Non Current Assets', 'Other Non current Assets','{company_id}'),
-#         (uuid_generate_v4(), 'Income', 'Revenue from Operations', 'Sale of Products','{company_id}'),
-#         (uuid_generate_v4(), 'Income', 'Revenue from Operations', 'Sale of Services','{company_id}'),
-#         (uuid_generate_v4(), 'Income', 'Revenue from Operations', 'Other Operating Revenues','{company_id}'),
-#         (uuid_generate_v4(), 'Income', 'Revenue from Operations', 'Other Financial Services', '{company_id}'),
-#         (uuid_generate_v4(), 'Income', 'Other Income', 'Other Income','{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Cost of material consumed', 'Cost of material consumed', '{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Cost of material consumed', 'Cost of Goods Solds','{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Purchases of Stock in Trade', 'Purchases of Stock in Trade',  '{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Changes in Inventories', 'Changes in Inventories', '{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Employee Benefit expenses', 'Contribution to Provident Funds', '{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Employee Benefit expenses', 'Salaries & wages','{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Employee Benefit expenses', 'Staff welfare Expenses','{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Finance Cost', 'Interest Expenses','{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Finance Cost', 'Other Borrowing cost','{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Finance Cost', 'Gain/Loss on foreign exchange transactions', '{company_id}'),
-#         (uuid_generate_v4(), 'Expenses', 'Other Expenses', 'Other Expenses','{company_id}'),
-#         (uuid_generate_v4(), 'Liabilities', 'Current Liabilities', 'Account Payables', '{company_id}')
-        
-
-
-#      '''
-
-#         cursor.execute(sql)
-#         conn.commit()
-#         conn.close()
 #endregion Commenting by Sk comapny creation default COA
 
 #this Section Code is Class return all the company data
@@ -396,6 +312,14 @@ def AllCompanyNameDetails(request):
     serializer = CompanySerializer(company, many=True)
     return Response(serializer.data)
 
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes(( IsAuthenticated,))
+def planFeatureView(request):
+    # Get the company queryset and order it by the 'created_date' field in descending order
+
+    return Response(FeatureSerializer(Feature.objects.get(user_id=request.user.id)).data)
 #geting the company_id and this company id will be updated
 
 @api_view(['POST'])

@@ -21,6 +21,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 
 import time
+from registration.views import RequestCallView
 class FileUploadView(generics.CreateAPIView):
 
 
@@ -48,6 +49,7 @@ urlpatterns = [
     path('payment/', include('payment.urls')),
     path('statement/', include('statement.urls')),
     path('ocr/', include('ocr.urls')),
-    path('upload-test',FileUploadView.as_view())
+    path('upload-test',FileUploadView.as_view()),
+    path('request-call/',RequestCallView.as_view()),
  
 ]

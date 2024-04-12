@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from .models import Company, Branch
-from registration.models import Subscribe
+from registration.models import  Feature
+from registration.serializers import FeatureSerializer
 
 from item.serializers.item_serializers import ShortItemSerializer
 from django.core.serializers import serialize
@@ -14,7 +15,7 @@ class CompanySerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         obj = instance.subscribe_companies.all()[0]
         ret['paid'] = obj.get_plan_subscribe()
-
+        ret['features'] = FeatureSerializer(Feature.objects.get(user_id=instance.user.id)).data
         ret['plan_name'] = obj.plan.name
         ret['end_date'] = obj.end_date
         return ret
@@ -29,7 +30,7 @@ class CompanySerializerUpdate(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         obj = instance.subscribe_companies.all()[0]
         ret['paid'] = obj.get_plan_subscribe()
-
+        ret['features'] = FeatureSerializer(Feature.objects.get(user_id=instance.user.id)).data
         ret['plan_name'] = obj.plan.name
         ret['end_date'] = obj.end_date
         ret['logo_image'] = instance.get_logo_url()

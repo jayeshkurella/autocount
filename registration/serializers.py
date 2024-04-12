@@ -18,6 +18,10 @@ class UserLimitedSerializer(serializers.ModelSerializer):
         model = user
         fields = ['name', 'email', 'username']
 
+class RequestCallSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RequestCall
+        fields = ['message']
 
 class PlanSerializer(serializers.ModelSerializer):
     class Meta:
@@ -28,6 +32,12 @@ class PlanSerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
 
         return ret
+
+class FeatureSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Feature
+        fields = '__all__'
+
 
 class SubscriptionOrderSerializer(serializers.ModelSerializer):
     class Meta:
