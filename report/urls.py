@@ -50,6 +50,9 @@ urlpatterns = [
     path('getpurchasegstreport/<from_date>/<to_date>/<uuid:comp_id>/',views.getpurchase_gstreport_bycompanyid),
     path('getpurchasegst/<from_date>/<to_date>/<uuid:comp_id>/',views.getpurchase_gst_bycompanyid),
     path('get3Breportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get3Bs_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
+    path('get3Breport/<from_date>/<to_date>/<uuid:comp_id>/', views.getGSTR3bBydate),
+    path('get2Areport/<from_date>/<to_date>/<uuid:comp_id>/', views.getGSTR2aBydate),
+    path('get2Breport/<from_date>/<to_date>/<uuid:comp_id>/', views.getGSTR2bBydate),
     path('get2Areportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get2A_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
     path('get2Breportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get2B_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
     

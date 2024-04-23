@@ -56,7 +56,7 @@ class StockSerializerWithRefID(serializers.ModelSerializer):
         if obj.ref_tblname == 'DebitNote':
            return GSTReportsONLYDebitnoteSerializer( DebitNote.objects.get(dn_id=obj.ref_id)).data
         if obj.ref_tblname == 'Credit Note':
-               return GSTReportONLYCnSerializer( CreditNote.objects.get(cn_id=obj.ref_id)).data
+           return GSTReportONLYCnSerializer( CreditNote.objects.get(cn_id=obj.ref_id)).data
        
        
             

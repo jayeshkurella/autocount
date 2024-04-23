@@ -1048,7 +1048,7 @@ def getDayBookReportLbydate(self,comp_id,date):
     company = Company.objects.get(company_id=comp_id)
     form_mast = MasterTransaction.objects.filter(company_id=company,trans_date=date)
     serializer = DaybookreportSerializer(form_mast, many=True)  
-    return Response({'DayBook_report':serializer.data})
+    return Response({'data':serializer.data})
 
 
 
@@ -1096,6 +1096,34 @@ def getBankBookBydate(request, to_date, from_date, comp_id):
     objs = BankBook.objects.filter(company_id=comp_id,trans_date__range=(from_date,to_date))
     serializer = BankBookSerializer(objs,many=True)
     return Response({'data' :serializer.data})
+from django.db.models import Q
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+def getGSTR3bBydate(request, to_date, from_date, comp_id):
+    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+    objs = GSTR3B.objects.filter(company_id=comp_id,date__range=(from_date,to_date))
+    serializer = GSTR3BSerializer(objs,many=True)
+    return Response({'data' :serializer.data})
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+def getGSTR2aBydate(request, to_date, from_date, comp_id):
+    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+    objs = GSTR3B.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)),(Q(module='Bill') | Q(module='DebitNote')))
+    serializer = GSTR3BSerializer(objs,many=True)
+    return Response({'data' :serializer.data})
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+def getGSTR2bBydate(request, to_date, from_date, comp_id):
+    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+    objs = GSTR3B.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)),(Q(module='Invoice') | Q(module='CreditNote')))
+    serializer = GSTR3BSerializer(objs,many=True)
+    return Response({'data' :serializer.data})
+
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])

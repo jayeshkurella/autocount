@@ -82,7 +82,6 @@ class vendorViewset(viewsets.ModelViewSet):
                                        vendor_department=vendor_data["vendor_department"],
                                        term_name=vendor_data["term_name"],
                                        no_of_days=vendor_data["no_of_days"],
-                                       set_credit_limit=vendor_data["set_credit_limit"],
                                        gst_treatment=vendor_data["gst_treatment"],
                                        gstin_number=vendor_data["gstin_number"],
                                        tax_preference=vendor_data["tax_preference"],

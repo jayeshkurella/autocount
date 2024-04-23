@@ -43,6 +43,22 @@ class SalesGstSerializer(serializers.ModelSerializer):
         ret['total'] = round((instance.i_tax + instance.c_tax + instance.s_tax + instance.amount),2)
         return ret
 
+class GSTR3BSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GSTR3B
+        fields = '__all__'
+    # def to_representation(self, instance):
+    #     ret = super().to_representation(instance)
+    #     name = None
+    #     try:
+    #         if instance.module == 'Bill' or instance.module == 'DebitNote':
+    #             name = Vendor.objects.get(vendor_id=instance.supplier).vendor_name
+    #         else:
+    #             name = SalesCustomer.objects.get(customer_id=instance.supplier).customer_name
+    #     except Exception as e:
+    #         print(e)
+    #     ret['supplier_name'] = name
+    #     return ret
 
 class CashBookSerializer(serializers.ModelSerializer):
     class Meta:

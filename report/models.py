@@ -97,6 +97,23 @@ class SalesGst(models.Model):
         db_table = 'sales_gst'
 
 
+class GSTR3B(models.Model):
+    ref_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    date = models.DateField(blank=True,null=True)
+    serial =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    supplier =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    module = models.CharField(max_length=50, blank=True, default='null', null=True)
+    sub_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    igst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    sgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    cgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    company_id = models.CharField(max_length=100, blank=True, default='null', null=True)
+    supplier_name = models.CharField(max_length=100, blank=True, default='null', null=True)
+    class Meta:
+        managed = False
+        db_table = 'gstr_3b_report'
+
 class CashBook(models.Model):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     trans_date = models.DateField(blank=True,null=True)

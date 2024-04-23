@@ -204,6 +204,7 @@ class Feature(models.Model):
     dc_remaining = models.PositiveIntegerField(default=0)
     dn_remaining = models.PositiveIntegerField(default=0)
     doc_remaining = models.PositiveIntegerField(default=0)
+    po_remaining = models.PositiveIntegerField(default=0)
     estimates_remaining = models.PositiveIntegerField(default=0)
     expense_remaining = models.PositiveIntegerField(default=0)
     journal_remaining = models.PositiveIntegerField(default=0)
