@@ -541,7 +541,11 @@ class VerifyView(APIView):
     permission_classes=[IsAuthenticated]
 
     def get(self,request):
-        access = UserAccessSerializer(request.user.user_access).data
+        access = None
+        try:
+            access = UserAccessSerializer(request.user.user_access).data
+        except:
+            pass
         return Response({"access":access},status=status.HTTP_200_OK)
 
 
