@@ -7,5 +7,5 @@ from . models import *
 # admin.site.register(Group)
 # admin.site.register(Permissions)
 # admin.site.register(RolePermission)
-admin.site.register([user,Subscribe,Plan,Role,SubscriptionOrder,RequestCall])
+admin.site.register([user,Subscribe,Plan,Role,SubscriptionOrder,RequestCall,UserAccess])
 #admin.site.register(Role)

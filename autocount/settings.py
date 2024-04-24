@@ -143,7 +143,7 @@ else:
             },
             'ocr':{
                 'ENGINE': 'django.db.backends.postgresql_psycopg2',
-                'NAME': 'AutoCountAIDB',
+                'NAME': 'AutoDR',
                 'USER':'postgres',
                 'PASSWORD':'blessedt123',
                 'HOST':'blesseddb.chmxi54sbih1.ap-south-1.rds.amazonaws.com',

@@ -5,7 +5,7 @@ import json
 class CustomPermission(BasePermission):
     message = 'User is not owner of company'
     def has_permission(self, request, view):
-
+        # print(request.data)
         if request.path.startswith('/registration/'):
             return True
         user = request.user

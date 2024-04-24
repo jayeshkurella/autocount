@@ -80,7 +80,7 @@ class user(AbstractBaseUser,PermissionsMixin):
     company = models.CharField(max_length=250, blank=True, default='null', null=True)
     industry = models.CharField(max_length=250, blank=True, default='null', null=True)
     country = models.CharField(max_length=250, blank=True, default='null', null=True)
-    role = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True)  
+    role = models.CharField(max_length=200,default='admin')
     gender = models.CharField(max_length=250, blank=True, default='null', null=True)
     district = models.CharField(max_length=250, blank=True, default='null', null=True)
     username = models.CharField(max_length=250, blank=True, default='null', null=True)
@@ -143,6 +143,48 @@ PAYMENT_STATUS_CHOICES = (
 
 )
 
+class UserAccess(models.Model):
+    user = models.OneToOneField(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='user_access')
+    item = models.BooleanField(default=True)
+    inventory = models.BooleanField(default=True)
+    company = models.BooleanField(default=True)
+    customer = models.BooleanField(default=True)
+    estimate = models.BooleanField(default=True)
+    so = models.BooleanField(default=True)
+    dc = models.BooleanField(default=True)
+    invoice = models.BooleanField(default=True)
+    pr = models.BooleanField(default=True)
+    cn = models.BooleanField(default=True)
+    vendor = models.BooleanField(default=True)
+    expense = models.BooleanField(default=True)
+    po = models.BooleanField(default=True)
+    bill = models.BooleanField(default=True)
+    pm = models.BooleanField(default=True)
+    dn = models.BooleanField(default=True)
+    journal = models.BooleanField(default=True)
+    coa = models.BooleanField(default=True)
+    reconcilation = models.BooleanField(default=True)
+    bank = models.BooleanField(default=True)
+    ocr = models.BooleanField(default=True)
+    profit_loss = models.BooleanField(default=True)
+    balance = models.BooleanField(default=True)
+    invoice_report = models.BooleanField(default=True)
+    pr_report = models.BooleanField(default=True)
+    bill_report = models.BooleanField(default=True)
+    pm_report = models.BooleanField(default=True)
+    sales_gst_report = models.BooleanField(default=True)
+    purchase_gst_report = models.BooleanField(default=True)
+    gstr_3b_report = models.BooleanField(default=True)
+    gstr_2b_report = models.BooleanField(default=True)
+    gstr_2a_report = models.BooleanField(default=True)
+    inventory_report = models.BooleanField(default=True)
+    inventory_valuation_report = models.BooleanField(default=True)
+    day_book = models.BooleanField(default=True)
+    cash_book = models.BooleanField(default=True)
+    bank_book = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.user.username} => {self.user.role}"
 
 
 
@@ -374,14 +416,11 @@ def create_subscribe(sender, instance,created, **kwargs):
             user_id=instance
 
         )
-            # SubscriptionOrder.objects.create(
-            #     user=instance,
-            #     subscribe=sub,
-            #     start_date=start_date,
-            #     end_date=end_date,
-            #     order_id='free_plan',
-            #     total_price=0,
-            #     currency="INR",
-            #     plan=plan
-            # )
-            # plan.update_service_count(instance)
+
+@receiver(post_save, sender=user)
+def create_access(sender, instance, created, **kwargs):
+    if created:
+        if instance.role == 'admin':
+            UserAccess.objects.create(
+                user=instance
+            )

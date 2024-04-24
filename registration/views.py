@@ -311,7 +311,10 @@ class signinViewset(viewsets.ViewSet):
                     token, _ = Token.objects.get_or_create(user=Record)
                     response_data['token'] = str(token.key)
                     response_data['user_id'] = example.user
-                    
+                    try:
+                        response_data['access'] = UserAccessSerializer(Record.user_access).data
+                    except:
+                        pass
                 else:
                         # If password is not valid, then send this response
                             response_data['message'] = "Please check your password."
@@ -538,7 +541,8 @@ class VerifyView(APIView):
     permission_classes=[IsAuthenticated]
 
     def get(self,request):
-        return Response(status=status.HTTP_200_OK)
+        access = UserAccessSerializer(request.user.user_access).data
+        return Response({"access":access},status=status.HTTP_200_OK)
 
 
 

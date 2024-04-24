@@ -33,6 +33,11 @@ class PlanSerializer(serializers.ModelSerializer):
 
         return ret
 
+class UserAccessSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserAccess
+        exclude = ['id','user']
+
 class FeatureSerializer(serializers.ModelSerializer):
     class Meta:
         model = Feature
