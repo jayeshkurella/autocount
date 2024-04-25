@@ -38,6 +38,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.db import transaction
+from registration.models import Feature
 class EstimatedView(APIView):
     authentication_classes = [TokenAuthentication]
     parser_classes =[MultiPartParser]
@@ -63,6 +64,11 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).estimates_remaining
+        print(count, 'estimates')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+
         try:
             print(request.data)
             estimate_data_converte = request.data['data']

@@ -11,6 +11,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes, renderer_classes
 from rest_framework.renderers import JSONRenderer
 from django.db import transaction
+from registration.models import Feature
 #region
 class getallbanks(generics.ListAPIView):
     queryset = Banking.objects.all()
@@ -29,6 +30,10 @@ class BankingViewsets(viewsets.ModelViewSet):
     # # permission_classes=[IsAuthenticated]
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).bank_remaining
+        print(count, 'banks')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
 
         bank_data = request.data
 

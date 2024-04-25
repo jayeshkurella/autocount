@@ -13,7 +13,7 @@ from django.db import transaction
 from item.serializers.item_serializers import GstItem,IGstItem,getstock_on_hand
 from salescustomer.models.Salescustomer_model import SalesCustomer
 from company.models import Company
-
+from registration.models import Feature
 # Create your views here.
 class DocumentNameView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -70,6 +70,10 @@ class DocumentView(APIView):
 
     @transaction.atomic
     def post(self,request):
+        count = Feature.objects.get(user_id=request.user.id).dc_remaining
+        print(count, 'ocr docs')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
 
         files = request.FILES.getlist('files')
         company = request.data.get('company_id')

@@ -36,6 +36,7 @@ from salescustomer.serializers.Salescustomer_serializers import ShortCustomerSer
 from salescustomer.serializers.Salescustomer_serializers import PRCustomerSerializer,CustomerPaymentRefundSerializer,GETCreditNoteCustomerSerializer,CNStatusCustomerSerializer
 from rest_framework.parsers import MultiPartParser,JSONParser
 from django.db import transaction
+from registration.models import  Feature
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
@@ -49,50 +50,7 @@ from salescustomer.serializers.Customerob_serializers import CustomerObSerialize
 
 
 
-#sales customer view Sets to create the customer
-class customerViewSet(viewsets.ModelViewSet):
-    queryset = SalesCustomer.objects.all()
-    serializer_class = SalesCustomerSerializer
-    authentication_classes=[TokenAuthentication]
-    
-    @transaction.atomic
-    def create(self, request, *args, **kwargs):
-        print("/////",request.data)
-        customer_data_converte = request.data['data']
-        #Convert Str to Dict Code
-        customer_data = json.loads(customer_data_converte)
-        
-        customer_file_data = request.FILES.get('invoice_template')
-        print("customer_file_data", type(customer_file_data))
-        comp_id = Company.objects.get(company_id=customer_data["company_id"])
-       
-        
-        cust_serializer = NewSalesCustomerSerializer(data=customer_data)
-        if cust_serializer.is_valid():
-            customer_id = cust_serializer.save()
-            customer_id.invoice_template = customer_file_data
-            customer_id.save()
-            
-            
-        else:
-            return Response(cust_serializer.errors)  
-        
-        if customer_file_data is not None:
-            print("********************* customer_file_data ",customer_file_data)
-            file_ext = os.path.splitext(customer_file_data.name)[1]
-            new_file_path = f'media/Invoice_{customer_id.customer_id}{file_ext}'
-            print("------------------------------, new_file_path", new_file_path)
-            with open(new_file_path, 'wb+') as destination:
-                for chunk in customer_file_data.chunks():
-                    destination.write(chunk)
-            pth = os.path.join(Path(__file__).parent.parent, new_file_path)
-            print('file is here', pth)
-            customer_id.invoice_template = pth
-            customer_id.save() 
-            
-        serializer = NewSalesCustomerSerializer(customer_id)  # browser
-        print(" output serializer data",serializer.data)
-        return Response({"data":serializer.data,"status":200})
+
         
         
 
@@ -356,7 +314,11 @@ class newcustomerViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
-        print("/////",request.data)
+        count = Feature.objects.get(user_id=request.user.id).customer_remaining
+        print(count, 'customers')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+
         try:
             estimate_data_converte = request.data['data']
             customer_data = json.loads(estimate_data_converte)

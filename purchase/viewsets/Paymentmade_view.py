@@ -33,6 +33,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from purchase.models.Multiple_bill_model import Multiple_Bill_Details
 from django.db import transaction
 from purchase.serializers.Multiple_bill_serializers import Multiple_bill_Serializer
+from registration.models import Feature
 class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
     queryset = PaymentMade.objects.all()  # get the Paymentmade Model Data
     serializer_class = PaymentmadeSerializer
@@ -41,6 +42,10 @@ class PaymentmadeJournalViewsets(viewsets.ModelViewSet):
     # payment made field
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).pm_remaining
+        print(count, 'payment made')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
         paymentmade_data = request.data
         print('paymentmade_data', paymentmade_data)
         bill_id = paymentmade_data["unpaindBill"]["bill_id"]

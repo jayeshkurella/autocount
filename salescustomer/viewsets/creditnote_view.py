@@ -43,7 +43,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from salescustomer.models.So_model import SO
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
 from django.db import transaction
-
+from registration.models import Feature
 #Credit Note File Download Class Section
 class CreditnoteFileDownloadListAPIView(generics.ListAPIView):
     
@@ -307,7 +307,11 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
-        print( " GETTING REQUEST ",request.data)
+        count = Feature.objects.get(user_id=request.user.id).cn_remaining
+        print(count, 'credit notes')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+
         creditnote_data_converte = request.data['data']
 
         print("#################################################")

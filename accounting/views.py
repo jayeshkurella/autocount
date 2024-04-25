@@ -19,6 +19,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
 from django.db import transaction
+from registration.models import Feature
 #POST journal_transactions. this entry should go to the two table first is manual journal and second is journal transaction table
 class journalViewSet(viewsets.ModelViewSet):
     queryset = JournalTransaction.objects.all()
@@ -86,6 +87,10 @@ class new1journalViewSet(viewsets.ModelViewSet):
     # permission_classes=[IsAuthenticated]
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).journal_remaining
+        print(count, 'journal ')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
         journal_data = request.data
       
         #check the null fields

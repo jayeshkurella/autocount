@@ -51,9 +51,7 @@ class CustomPermission(BasePermission):
                 except:
                     pass
         else:
-            print(user)
             self.message = 'User is not Authenticated'
-            print(self.message)
             return False
 
 

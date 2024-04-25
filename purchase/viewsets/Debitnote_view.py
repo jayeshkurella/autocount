@@ -32,6 +32,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 from django.db import transaction
+from registration.models import Feature
 #Debit note File Download Section
 class DebitnoteFileDownloadListAPIView(generics.ListAPIView):
 
@@ -215,6 +216,11 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
     # here is the entry for dabit note
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).dn_remaining
+        print(count, 'debit note')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+        return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
         dn_data_converte = request.data['data']
 
       

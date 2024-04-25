@@ -102,6 +102,7 @@ class user(AbstractBaseUser,PermissionsMixin):
     
     country=models.CharField(max_length=250)
     password = models.CharField(max_length=250, blank=True,  default='null', null=True)
+    sub_users = models.ManyToManyField('self',blank=True)
   #  permissions=models.ManyToManyField(Permission)
    # role=models.ForeignKey(Role,on_delete=models.CASCADE, null=True)
     date_joined=models.DateTimeField(verbose_name="date_joined", auto_now_add=True)
@@ -279,6 +280,8 @@ class Feature(models.Model):
     class Meta:
         managed = False
         db_table = 'feature'
+
+
 
 class RequestCall(models.Model):
     user = models.ForeignKey(user,blank=True, null=True, on_delete=models.SET_NULL, related_name='user_requests')

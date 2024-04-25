@@ -37,6 +37,7 @@ router.register('vendordebitrefund',NewVendor_debitRefundModelViewSets,basename=
 router.register('vendoradvancerefund',Vendor_AdvancedRefundModelViewSets,basename='vendoradvancerefund')# add debit note
 router.register('updatebill', BillUpdate3ViewSet)
 router.register('updatedebitnote',DebitnoteUpdate3ViewSet)
+router.register('updatedebitnote',DebitnoteUpdate3ViewSet)
 
 router.register('updatepo', PurchaseOrderUpdateViewSet)
 # router.register('updatepm', UpdtPaymentMadeViewset)

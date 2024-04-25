@@ -16,7 +16,7 @@ from salescustomer.models.Invoice_model import Invoice
 from purchase.serializers.Paymentmade_serializers import PaymentmadeSerializerNew
 from purchase.models.Vendor_model import Vendor
 from django.db import transaction
-
+from registration.models import Feature
 def background_task(file, bank, id):
     parseStatement(file, bank, id)
 
@@ -62,7 +62,10 @@ class FileUploadView(APIView):
 
     @transaction.atomic
     def post(self,request):
-        print(request.data)
+        count = Feature.objects.get(user_id=request.user.id).statement_remaining
+        print(count, 'statements ')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
         bank = request.data.pop('bank')
         bank_obj = Bank.objects.get(name=bank[0])
         data = request.data

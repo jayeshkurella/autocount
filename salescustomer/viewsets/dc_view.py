@@ -36,7 +36,7 @@ from coa.models import COA
 from salescustomer.models.So_model import SO
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
 from django.db import transaction
-
+from registration.models import Feature
 class dcitemsViewSet(viewsets.ModelViewSet):
     queryset = DcItem.objects.all()
     serializer_class = DcItemSerializer
@@ -45,6 +45,10 @@ class dcitemsViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).dc_remaining
+        print(count, 'delivery challan')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
 
         dc_data_converte = request.data['data']
         print("#################################################")

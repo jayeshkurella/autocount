@@ -57,11 +57,10 @@ class vendorViewset(viewsets.ModelViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
-        # count = Feature.objects.get(user_id=request.user.id).vendor_remaining
-        # print(count,'vendors')
-        # if count <= 0:
-        #     return Response({"message":"You dont have access to this service please upgrade plan"})
-        # return Response({"message": "You dont have access to this service please upgrade plan"})
+        count = Feature.objects.get(user_id=request.user.id).vendor_remaining
+        print(count,'vendors')
+        if count <= 0:
+            return Response({"message":"You dont have access to this service please upgrade plan"},status=401)
         vendor_data_convert = request.data['data']
         print("vendor_data", vendor_data_convert)
         

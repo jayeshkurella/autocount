@@ -36,6 +36,7 @@ from coa.models import COA
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
 #Sales Order Creation Section
 from django.db import transaction
+from registration.models import Feature
 class salesorderitemsViewSet(viewsets.ModelViewSet):
     queryset = SoItem.objects.all()
     serializer_class = SoItemSerializer
@@ -43,6 +44,10 @@ class salesorderitemsViewSet(viewsets.ModelViewSet):
     
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).so_remaining
+        print(count, 'sales order')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
         so_data_converte = request.data['data']
         print("#################################################")
         print(so_data_converte)

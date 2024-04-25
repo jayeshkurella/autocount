@@ -45,7 +45,7 @@ from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSer
 ##############
 # get invoice api
 from autocount.permission import CustomPermission
-
+from registration.models import  Feature
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
@@ -299,6 +299,11 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
     # here is the entry for invoice
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).invoice_remaining
+        print(count, 'invoices')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+
         invoice_data_converte = request.data['data']
         # print(invoice_data_converte)
         user=request.user

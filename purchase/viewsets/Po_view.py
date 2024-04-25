@@ -30,6 +30,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes,authentication_classes
 
 from django.db import transaction
+from registration.models import Feature
 #Creating the Purchase 
 
 class purchaseorderitemsViewSet(viewsets.ModelViewSet):
@@ -40,6 +41,11 @@ class purchaseorderitemsViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).po_remaining
+        print(count, 'purchase orders')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+
         po_data_converte = request.data['data']
 
         print("#################################################")

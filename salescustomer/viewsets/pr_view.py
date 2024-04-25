@@ -35,6 +35,7 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from salescustomer.models.Multiple_invoice_model import Multiple_Invoice_Details
 from salescustomer.serializers.Salescustomer_serializers import SalesCustomerSerializer
 from django.db import transaction
+from registration.models import Feature
 class PRFileDownloadListAPIView(generics.ListAPIView):
     
     def get(self, request, pr_id, format=None):
@@ -249,6 +250,10 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).pr_remaining
+        print(count, 'payment received')
+        if count <= 0:
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
         pr_data_converte = request.data['data']
         # user=request.user.userid
         # print('HIIIIIIII USER DATA',user,)
