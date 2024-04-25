@@ -70,7 +70,7 @@ class DocumentView(APIView):
 
     @transaction.atomic
     def post(self,request):
-        count = Feature.objects.get(user_id=request.user.id).dc_remaining
+        count = Feature.objects.get(user_id=request.user.id).doc_remaining
         print(count, 'ocr docs')
         if count <= 0:
             return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
