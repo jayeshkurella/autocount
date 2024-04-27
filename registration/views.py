@@ -179,6 +179,7 @@ class UserViewset(viewsets.ModelViewSet):
                 )
                 create_user.save()
                 token,created  = Token.objects.get_or_create(user=create_user)
+                create_user.sub_users.add(create_user)
                 url = f"https://0km91i3366.execute-api.ap-south-1.amazonaws.com/dev/user-creation/"
                 # url = f"http://127.0.0.1:8001/user-creation/"
                 headers = {
@@ -311,6 +312,7 @@ class signinViewset(viewsets.ViewSet):
                     token, _ = Token.objects.get_or_create(user=Record)
                     response_data['token'] = str(token.key)
                     response_data['user_id'] = example.user
+                    response_data['access'] = None
                     try:
                         response_data['access'] = UserAccessSerializer(Record.user_access).data
                     except:

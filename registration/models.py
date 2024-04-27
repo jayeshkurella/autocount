@@ -102,7 +102,7 @@ class user(AbstractBaseUser,PermissionsMixin):
     
     country=models.CharField(max_length=250)
     password = models.CharField(max_length=250, blank=True,  default='null', null=True)
-    sub_users = models.ManyToManyField('self',blank=True)
+    sub_users = models.ManyToManyField('self',blank=True,symmetrical=False)
   #  permissions=models.ManyToManyField(Permission)
    # role=models.ForeignKey(Role,on_delete=models.CASCADE, null=True)
     date_joined=models.DateTimeField(verbose_name="date_joined", auto_now_add=True)
