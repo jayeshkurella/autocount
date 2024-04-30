@@ -12,6 +12,10 @@ class UsersSerializer(serializers.ModelSerializer):
         model = user
         fields = '__all__'
 
+class SubUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = user
+        fields = ['id','role','name','email','mobile_no']
 
 class UserLimitedSerializer(serializers.ModelSerializer):
     class Meta:

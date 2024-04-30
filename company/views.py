@@ -33,7 +33,7 @@ from report.models import AccountBalance
 from transaction.models import MasterTransaction
 from registration.models import  Feature
 from registration.serializers import FeatureSerializer
-
+from django.db.models import Q
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 1
     page_size_query_param = 'page_size'
@@ -307,7 +307,8 @@ def companyDetail(request, pk):
 @permission_classes(( IsAuthenticated,))
 def AllCompanyNameDetails(request):
     # Get the company queryset and order it by the 'created_date' field in descending order
-    company = Company.objects.filter(user=request.user).order_by('-created_date')
+
+    company = Company.objects.filter(Q(user=request.user) |Q(user=request.user.sub_users.all()[0])).order_by('-created_date')
 
     serializer = CompanySerializer(company, many=True)
     return Response(serializer.data)

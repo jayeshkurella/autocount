@@ -14,7 +14,7 @@ from datetime import timedelta,datetime,timezone
 from rest_framework.response import Response
 from rest_framework import viewsets, generics
 from rest_framework.decorators import api_view
-from rest_framework.authtoken.models import Token
+
 from rest_framework.views import APIView
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
@@ -180,19 +180,7 @@ class UserViewset(viewsets.ModelViewSet):
                 create_user.save()
                 token,created  = Token.objects.get_or_create(user=create_user)
                 create_user.sub_users.add(create_user)
-                url = f"https://0km91i3366.execute-api.ap-south-1.amazonaws.com/dev/user-creation/"
-                # url = f"http://127.0.0.1:8001/user-creation/"
-                headers = {
-                    'Authorization': f'Token {token.key}'
-                }
-                data = {'username':user_data["email"],'email':user_data["email"],'password':user_data["password"]}
-                r = requests.post(url,data=data,headers=headers)
-                print(data)
-                print(f"ocr user created {r.status_code}")
-                if r.status_code != 201:
-                    raise Exception('test')
-                print("", create_user)
-                print(create_user.email)
+
                 activation_link = f"{request.scheme}://{request.get_host()}/registration/activateuser/{create_user.activation_code}"
                 Activation_Email.send_activation_email(create_user.name, create_user.email, activation_link)
                 print(create_user.email)
@@ -313,8 +301,9 @@ class signinViewset(viewsets.ViewSet):
                     response_data['token'] = str(token.key)
                     response_data['user_id'] = example.user
                     response_data['access'] = None
+                    response_data['role'] = Record.role
                     try:
-                        response_data['access'] = UserAccessSerializer(Record.user_access).data
+                        response_data['access'] = UserAccessSerializer(Record.user_access.all()[0]).data
                     except:
                         pass
                 else:
@@ -545,10 +534,10 @@ class VerifyView(APIView):
     def get(self,request):
         access = None
         try:
-            access = UserAccessSerializer(request.user.user_access).data
+            access = UserAccessSerializer(request.user.user_access.all()[0]).data
         except:
             pass
-        return Response({"access":access},status=status.HTTP_200_OK)
+        return Response({"access":access,"role":request.user.role},status=status.HTTP_200_OK)
 
 
 

@@ -102,7 +102,7 @@ class user(AbstractBaseUser,PermissionsMixin):
     
     country=models.CharField(max_length=250)
     password = models.CharField(max_length=250, blank=True,  default='null', null=True)
-    sub_users = models.ManyToManyField('self',blank=True,symmetrical=False)
+    sub_users = models.ManyToManyField('self',blank=True)
   #  permissions=models.ManyToManyField(Permission)
    # role=models.ForeignKey(Role,on_delete=models.CASCADE, null=True)
     date_joined=models.DateTimeField(verbose_name="date_joined", auto_now_add=True)
@@ -145,7 +145,7 @@ PAYMENT_STATUS_CHOICES = (
 )
 
 class UserAccess(models.Model):
-    user = models.OneToOneField(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='user_access')
+    user = models.ForeignKey(user,blank=True,null=True,on_delete=models.SET_NULL,related_name='user_access')
     item = models.BooleanField(default=True)
     inventory = models.BooleanField(default=True)
     company = models.BooleanField(default=True)
@@ -255,6 +255,7 @@ class Feature(models.Model):
     pr_remaining = models.PositiveIntegerField(default=0)
     so_remaining = models.PositiveIntegerField(default=0)
     statement_remaining = models.PositiveIntegerField(default=0)
+    user_remaining = models.PositiveIntegerField(default=0)
     items = models.BooleanField(default=False)
     coas = models.BooleanField(default=False)
     profit_loss = models.BooleanField(default=False)

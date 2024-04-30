@@ -51,5 +51,6 @@ urlpatterns = [
     path('ocr/', include('ocr.urls')),
     path('upload-test',FileUploadView.as_view()),
     path('request-call/',RequestCallView.as_view()),
+    path('subuser/',include('subuser.urls')),
  
 ]

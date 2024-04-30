@@ -6,10 +6,21 @@ class CustomPermission(BasePermission):
     message = 'User is not owner of company'
     def has_permission(self, request, view):
         # print(request.data)
-        if request.path.startswith('/registration/'):
+        if request.path.startswith('/registration/') :
             return True
         user = request.user
-
+        if user.role == 'admin' and request.path.startswith('/subuser/'):
+            return True
+        if user.role != 'admin' and request.path.startswith('/subuser/'):
+            return False
+        if user.role != 'admin':
+            access = user.user_access.all()
+            if access:
+                access = access[0]
+            else:
+                self.message = "No Access Found"
+                return False
+            user = user.sub_users.all()[0]
         if user and user.is_authenticated:
             if not user.subscribe.get_plan_subscribe():
                 self.message = 'User Payment is not paid'
