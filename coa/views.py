@@ -360,7 +360,8 @@ class Opening_BalanceViewSet(viewsets.ViewSet):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
-        
+        if request.user.role != 'admin':
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
         transactions = request.data['ob_data']
         company_id = request.data['company_id']
         # Remove Opening Balance Adjus as its beign caluclated here
