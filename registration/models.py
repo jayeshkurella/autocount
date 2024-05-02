@@ -409,7 +409,7 @@ class Company_Users(models.Model):
 
 @receiver(post_save, sender=user)
 def create_subscribe(sender, instance,created, **kwargs):
-    if created:
+    if created and instance.role=='admin':
         plan = Plan.objects.get(name='Free Plan')
         start_date = date.today()
         end_date = start_date + timedelta(days=plan.validity)

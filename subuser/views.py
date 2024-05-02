@@ -9,11 +9,16 @@ from registration.views import create_hashed_password,create_random_code
 from rest_framework.authtoken.models import Token
 from registration.serializers import SubUserSerializer
 from registration.models import Feature
-
+from django.shortcuts import get_object_or_404
+from .serializer import SubUserAccessSerializer
 class SubUserView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self,request):
+    def get(self,request,pk=None):
+        if pk:
+            instance = get_object_or_404(user,id=pk)
+            serializer = SubUserAccessSerializer(instance)
+            return Response(serializer.data,status=200)
         if request.user.role == 'admin':
             users = request.user.sub_users.exclude(id=request.user.id)
             print(users)
@@ -72,6 +77,49 @@ class SubUserView(APIView):
                         print(role)
                         subuser = UserAccess.objects.create(**role_detail)
                         subuser.user=create_user
+                        subuser.save()
+                        return Response(status=201)
+        return Response({"message":"user is not admin"},status=400)
+
+    @transaction.atomic
+    def put(self,request,pk=None):
+        user_data = request.data
+        print(request.user.role)
+        if request.user.role == 'admin':
+            role = user_data.get('role',None)
+            role_detail = user_data.get('role_details',None)
+            usr_obj = user.objects.get(email=user_data["email"])
+
+            if role != 'admin' and role is not None:
+                try:
+                    usr = user.objects.get(mobile_no=user_data["mobile_no"])
+                    if usr.id != usr_obj.id:
+                        print("##########", user)
+                        msg = "Mobile no is already exist"
+                        print("KKKKKKK", msg)
+                        return Response({"message": msg}, status=status.HTTP_403_FORBIDDEN)
+                    else:
+                        usr_obj.name = user_data["name"]
+                        usr_obj.mobile_no = user_data['mobile_no']
+                        usr_obj.email = user_data["email"]
+                        # usr_obj.password=create_hashed_password(user_data["password"])
+                        usr_obj.role = role
+                        usr_obj.save()
+                        subuser = UserAccess.objects.get(user=usr_obj)
+                        for key, value in role_detail.items():
+                            setattr(subuser, key, value)
+                        subuser.save()
+                        return Response(status=201)
+                except user.DoesNotExist:
+                        usr_obj.name=user_data["name"]
+                        usr_obj.mobile_no=user_data['mobile_no']
+                        usr_obj.email=user_data["email"]
+                        # usr_obj.password=create_hashed_password(user_data["password"])
+                        usr_obj.role=role
+                        usr_obj.save()
+                        subuser = UserAccess.objects.get(user=usr_obj)
+                        for key,value in role_detail.items():
+                            setattr(subuser,key,value)
                         subuser.save()
                         return Response(status=201)
         return Response({"message":"user is not admin"},status=400)
