@@ -70,7 +70,7 @@ class AutomatedEmail:
             print(self.user_email, self.password)
             server.login(self.user_email, self.password)
             server.sendmail(self.user_email, [self.sent_to], self.message.as_string())
-
+            print("email sent")
 
 class HTMLPage:
 

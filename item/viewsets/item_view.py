@@ -19,6 +19,7 @@ from rest_framework.decorators import api_view, renderer_classes
 from rest_framework import status
 from django.db import transaction
 from autocount.permission import CustomPermission
+from autocount.constant import check_access
 # creating the item to added item table values
 class itemViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
@@ -142,6 +143,9 @@ class itemList(generics.ListAPIView):
 
 @renderer_classes([JSONRenderer])
 def getitemshortpaginationbycompanyid(request, comp_id):
+    print(request.user)
+    if not check_access(request.user,'item'):
+        return Response({"message":"You dont have access to this service"},status=400)
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
