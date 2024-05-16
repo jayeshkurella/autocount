@@ -262,7 +262,7 @@ class EstimateDownloadPdf(View):
 
 # api for get bill by company id and bill id
 @api_view(['GET'])
-# @authentication_classes([TokenAuthentication])
+@authentication_classes([TokenAuthentication])
 # 
 def download_est_data(request, comp_id,est_id):
 

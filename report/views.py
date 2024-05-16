@@ -747,7 +747,6 @@ n_data=None
 #     return Response(all_response)
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-
 def getJRNLbyFormID(request,form_id):
     form_mast = MasterTransaction.objects.filter(L1detail_id=form_id)
     df = pd.DataFrame(form_mast.values('to_acc_type', 'to_acc_head', 'to_acc_subhead', 'to_acc_name',

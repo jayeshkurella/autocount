@@ -13,7 +13,7 @@ class ExpenseRecordSerializer(serializers.ModelSerializer):
         representation = super().to_representation(instance)
 
         # representation['expense_date'] = instance.expense_date.date()
-        # representation['paid_through'] = COA.objects.get(coa_id=instance.paid_through).account_name
+        representation['paid_through'] = COA.objects.get(coa_id=instance.paid_through).account_name
         return representation
         
 class ershortbycompanySerializer(serializers.ModelSerializer):

@@ -563,13 +563,11 @@ def download_customer_advanced_data(request, comp_id,ca_id):
         company_id=comp_id,ca_id=ca_id).order_by('customer_advance_date')
     
     serializers =CustomerAdvancedSerializer(carecieved, many=True)
-    print("```````````````````````````````````````````````33333333",serializers.data)
-    output_pdf = f"PR_{datetime.datetime.now().timestamp()}.pdf"
-    html = generate_customer_advance_pdf(data=serializers.data,output_path=os.path.join("media", output_pdf))
+
+
+    html = generate_customer_advance_pdf(data=serializers.data)
     
     return html
-#return Response(response)
-    return Response(response)
 
 def download_ca(request, file_name):
     file_path = f"media/{file_name}"

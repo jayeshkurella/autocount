@@ -6,8 +6,9 @@ class CustomPermission(BasePermission):
     message = 'User is not owner of company'
     def has_permission(self, request, view):
         # print(request.data)
-        if request.path.startswith('/registration/') :
+        if request.path.startswith('/registration/'):
             return True
+        print(request.user)
         user = request.user
         if user.role == 'admin' and request.path.startswith('/subuser/'):
             return True

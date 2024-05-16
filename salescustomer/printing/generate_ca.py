@@ -820,7 +820,7 @@ if __name__ == '__main__':
     #print(a)
 
 
-def generate_customer_advance_pdf(data,output_path):
+def generate_customer_advance_pdf(data):
     # first dict data give in y object
   #  y=invoice_data(data)
     # second dict data give in x object
