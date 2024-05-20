@@ -20,12 +20,16 @@ from rest_framework import status
 from django.db import transaction
 from autocount.permission import CustomPermission
 from autocount.constant import check_access
+from rest_framework.views import APIView
+from rest_framework import status
+from rest_framework.response import Response
 # creating the item to added item table values
 class itemViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated,CustomPermission]
+
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         item_data = request.data
@@ -123,7 +127,21 @@ class itemViewSet(viewsets.ModelViewSet):
         
         # serializer = ItemSerializer(item_id) #browser
         return Response(data)
-#End Item       
+
+
+class ItemUpdateView(APIView):
+    authentication_classes = [TokenAuthentication]
+    @transaction.atomic
+    def put(self, request, pk=None):
+        item = Item.objects.get(item_id=pk)
+        serialzier = ItemSerializer_v1(item,data=request.data)
+        if serialzier.is_valid():
+            serialzier.save()
+            return Response(serialzier.errors, status=status.HTTP_200_OK)
+        else:
+            print(serialzier.errors)
+            return Response(serialzier.errors, status=status.HTTP_400_BAD_REQUEST)
+#End Item
 class itemList(generics.ListAPIView):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer

@@ -28,6 +28,7 @@ router.register('addajustment', AdjustmentViewSet)
 urlpatterns = [
 
     path('', include(router.urls)),
+    path('edit-item/<uuid:pk>/', ItemUpdateView.as_view()),
     # get the all item in item tabel
     path('getitem', itemList.as_view()),
     #path('getitem', views.itemCreation, name='item'),
