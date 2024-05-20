@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
-
+from rest_framework.views import APIView
 
 
 #provision to add data from API by providing HTML form also we can see posted data
@@ -18,15 +18,13 @@ class tcsViewSet(
     authentication_classes=[TokenAuthentication]
     
 
-class tcsList(generics.ListAPIView):
-    queryset = TCS.objects.all()
-    serializer_class = tcsSerializer
+class tcsList(APIView):
+
     authentication_classes=[TokenAuthentication]
-    
-    # @api_view Allow to define function that match http methods
-    @api_view(['GET'])
-    def tcsCreation(request,comp_id=None):
+
+    def get(self,request,comp_id=None):
         tcs = TCS.objects.filter(company_id=comp_id)
+
         serializer = tcsSerializer(tcs, many=True)
         return Response(serializer.data)
 
