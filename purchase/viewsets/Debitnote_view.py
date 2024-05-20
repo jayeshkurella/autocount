@@ -220,7 +220,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
         print(count, 'debit note')
         if count <= 0:
             return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
-        return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+
         dn_data_converte = request.data['data']
 
       
