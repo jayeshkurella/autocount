@@ -97,12 +97,12 @@ def send_activation_email(user, user_email, activation_link):
     # Harcoded login details
     # user_email = "varsha.deshmukh@coderize.in"
     sent_from = "support@auto-counts.in"
-    sent_from_password = "?XP#zM[z2ORO"
+    sent_from_password = "ql@o4_9uRiK"
     sent_to = user_email
 
     email = AutomatedEmail(sent_from, sent_to)
     email.set_smtp_ssl(ssl_host="smtp.hostinger.com", ssl_port=465)
-    email.add_subject("AutoCount Activation_link")
+    email.add_subject("AutoCount Activation Link")
     email.set_login_details(user_email=sent_from, password=sent_from_password)
 
     link = activation_link

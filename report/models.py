@@ -47,6 +47,7 @@ class AccountReport(models.Model):
         db_table = 'account_report'
 
 class AccountBalance(models.Model):
+
     coa_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     company_id = models.CharField(max_length=100, blank=True, default='null', null=True)
     account_name = models.CharField(max_length=100, blank=True, default='null', null=True)
@@ -56,10 +57,12 @@ class AccountBalance(models.Model):
     balance = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     label = models.CharField(max_length=100, blank=True, default='null', null=True)
     value = models.CharField(max_length=100, blank=True, default='null', null=True)
+    created_date = models.DateTimeField(blank=True,null=True)
 
     class Meta:
         managed = False
         db_table = 'account_balance'
+        ordering = ['-created_date']
 
 
 class PurchaseGst(models.Model):

@@ -55,7 +55,7 @@ class COA(BaseDateid):
     class Meta:
         db_table = "coa"
         verbose_name_plural = 'Chart Of Account'
-        ordering = ['-modified_date']
+        ordering = ['-created_date']
 
     def __str__(self):
         if self.account_name:
