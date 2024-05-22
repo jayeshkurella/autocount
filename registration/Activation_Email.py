@@ -97,7 +97,7 @@ def send_activation_email(user, user_email, activation_link):
     # Harcoded login details
     # user_email = "varsha.deshmukh@coderize.in"
     sent_from = "support@auto-counts.in"
-    sent_from_password = "ql@o4_9uRiK"
+    sent_from_password = "?XP#zM[z2ORO"
     sent_to = user_email
 
     email = AutomatedEmail(sent_from, sent_to)
