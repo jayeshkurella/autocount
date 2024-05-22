@@ -47,6 +47,7 @@ class Company(BaseDateid):
     is_copied_coa = models.BooleanField(default=False, null=True)
     financial_year=models.CharField(max_length=50, blank=True, default=False, null=True)
     invoice_sequence = models.BigIntegerField(default=1)
+    country = models.CharField(max_length=50,default="India")
     currency_symbol = models.CharField(max_length=10,default="₹")
     currency = models.CharField(max_length=20,default="inr")
     # latest = models.BooleanField(default=False)
