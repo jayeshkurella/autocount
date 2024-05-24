@@ -143,7 +143,7 @@ class SalesCustomerAdvanceViewsets(viewsets.ModelViewSet):
         #Bank Chnarges Section
         if ca_data['bank_charges'] is not None and float(ca_data['bank_charges']) >0:
             # transaction_list.append(["Bank Fees and Charges","bank_charges"]) 
-            TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Receivables") 
+            TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Receivables",isdefault=True)
             From_Bank = COA.objects.get(company_id=company_id,account_name="Bank Fees and Charges")
             print('QQQ',From_Bank)
             cabmast=MasterTransaction.objects.create(
@@ -185,7 +185,7 @@ class SalesCustomerAdvanceViewsets(viewsets.ModelViewSet):
             with_tax=ca_data['amount_received']
         
         From_COA= COA.objects.get(company_id=company_id,coa_id=ca_data['deposit_to']) 
-        TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Receivables")
+        TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Receivables",isdefault=True)
         camast=MasterTransaction.objects.create(
         L1detail_id=caed_id.ca_id,
         L1detailstbl_name='Customer Advance',
@@ -478,7 +478,7 @@ class SalesCNRefundModelViewSets(viewsets.ModelViewSet):
         
 #region Master Transaction Section
 
-        TO_COA =COA.objects.get(company_id=company_id,account_name="Account Receivables")
+        TO_COA =COA.objects.get(company_id=company_id,account_name="Account Receivables",isdefault=True)
         From_COA=COA.objects.get(company_id=company_id,coa_id=Cnrefund_data["coa_id"])
         print('""""""""""""',TO_COA)  
         CNRmast=MasterTransaction.objects.create(

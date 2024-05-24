@@ -427,7 +427,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
 
 
         account_receivable = COA.objects.get(
-            company_id=comp_id, account_subhead="Account Receivables")
+            company_id=comp_id, account_subhead="Account Receivables",isdefault=True)
         #Credit note Item Data Store in Credit Note Items Table
         for item in creditnote_data["credit_note_items"]:
             new_credit_note_items = CreditItem.objects.create(cn_id=creditnote_id,
@@ -689,7 +689,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
 
         #credit note Transaction Discount is Valid to excute this Code
         if creditnote_data['discount']!=0:  
-            TO_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables")
+            TO_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables",isdefault=True)
             account_receivable = COA.objects.get(company_id=comp_id, account_name="Discount")
             cnmast = MasterTransaction.objects.create(
                 L1detail_id=creditnote_id.cn_id,
@@ -793,7 +793,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
         Stock.objects.filter(ref_id=creditnote.cn_id).delete()
         # raise Exception("check status")
         account_receivable = COA.objects.get(
-            company_id=comp_id, account_subhead="Account Receivables")
+            company_id=comp_id, account_subhead="Account Receivables",isdefault=True)
 
         for item in creditnote_data["credit_note_items"]:
             new_credit_note_items = CreditItem.objects.create(cn_id=creditnote_id,
@@ -994,7 +994,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
 
         # credit note Transaction Discount is Valid to excute this Code
         if creditnote_data['discount'] != 0:
-            TO_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables")
+            TO_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables",isdefault=True)
             account_receivable = COA.objects.get(company_id=comp_id, account_name="Discount")
             cnmast = MasterTransaction.objects.create(
                 L1detail_id=creditnote_id.cn_id,

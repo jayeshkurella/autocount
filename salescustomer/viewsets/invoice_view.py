@@ -1064,7 +1064,7 @@ class UpdateInvoiceView(APIView):
             IGST_0 = None
 
         transaction_list = []  # This Empty List added the append
-        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",account_name="Account Receivables")
+        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",isdefault=True)
         if float(invoice_data['tcs_amount']) > 0:
             transaction_list.append(["TCS Payable", "tcs_amount"])
         if float(invoice_data['shipping_charges']) > 0:
@@ -1271,7 +1271,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
         
         #account receivable varibale are declaret the chart of account of to side from item and taxation Section 
         #and Discount time this chartof Account is From Side
-        account_receivable = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables")
+        account_receivable = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables",isdefault=True)
         # Invoice Item Looping
         invoice_item_list=[]
         for invoice_item_data in invoice_data['invoice_items']:
@@ -1615,7 +1615,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
                         #Menas New transaction Are Created in Master Transaction Section
                             
                         TO_COA = COA.objects.get(company_id=comp_id,account_name=transaction[0])
-                        account_receivable = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables")
+                        account_receivable = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables",isdefault=True)
                         invomast = MasterTransaction.objects.create(
                             L1detail_id=invoice_id.invoice_id,
                             L1detailstbl_name='Invoice',
@@ -1670,7 +1670,7 @@ class InvoiceUpdate4ViewSet(viewsets.ModelViewSet):
             if float(invoice_data['discount'])>0:
                 acc_to_list.append('Discount') 
                 print('ohhhhh Discount Code excuted') 
-                TO_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables")
+                TO_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Receivables",isdefault=True)
                 account_receivable = COA.objects.get(company_id=comp_id, account_name="Discount")
                 invomast = MasterTransaction.objects.create(
                     L1detail_id=invoice_id.invoice_id,

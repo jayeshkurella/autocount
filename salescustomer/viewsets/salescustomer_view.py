@@ -354,7 +354,7 @@ class newcustomerViewSet(viewsets.ModelViewSet):
                 print("*************************",opening_balance_credit) 
                 customer_id.opening_balance = opening_balance_credit
                 customer_id.save()
-                account_rec = COA.objects.get(company_id=customer_data['company_id'], account_subhead="Account Receivables",account_name="Account Receivables")
+                account_rec = COA.objects.get(company_id=customer_data['company_id'], account_subhead="Account Receivables",isdefault=True)
                 print("",account_rec)
                 opening_balance_object = CustomerOB.objects.create(
                         coa_id_id=account_rec.coa_id,
@@ -409,7 +409,7 @@ class newcustomerViewSet(viewsets.ModelViewSet):
            
                 customer_id.opening_balance = opening_balance_debit
                 customer_id.save()
-                account_rec = COA.objects.get(company_id=customer_data['company_id'], account_subhead="Account Receivables",account_name="Account Receivables")
+                account_rec = COA.objects.get(company_id=customer_data['company_id'], account_subhead="Account Receivables",isdefault=True)
                 print("",account_rec)
                 opening_balance_object = CustomerOB.objects.create(
                         coa_id_id=account_rec.coa_id,
