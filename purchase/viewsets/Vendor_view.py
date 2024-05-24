@@ -137,7 +137,7 @@ class vendorViewset(viewsets.ModelViewSet):
                 print("*************************",opening_balance_credit) 
                 vendor.opening_balance = opening_balance_credit
                 vendor.save()
-                account_rec = COA.objects.get(company_id=vendor_data['company_id'], account_subhead="Account Payables")
+                account_rec = COA.objects.get(company_id=vendor_data['company_id'], account_subhead="Account Payables",isdefault=True)
                 print("",account_rec)
                 opening_balance_object = VendorOB.objects.create(
                         coa_id_id=account_rec.coa_id,
@@ -189,7 +189,7 @@ class vendorViewset(viewsets.ModelViewSet):
            
                 vendor.opening_balance = opening_balance_debit
                 vendor.save()
-                account_rec = COA.objects.get(company_id=vendor_data['company_id'], account_subhead="Account Payables")
+                account_rec = COA.objects.get(company_id=vendor_data['company_id'], account_subhead="Account Payables",isdefault=True)
                 print("",account_rec)
                 opening_balance_object = VendorOB.objects.create(
                         coa_id_id=account_rec.coa_id,

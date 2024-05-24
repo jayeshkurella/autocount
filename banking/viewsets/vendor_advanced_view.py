@@ -125,7 +125,7 @@ class Vendor_AdvancedModelViewSets(viewsets.ModelViewSet):
 
     #region Master Transaction Section
 
-            TO_COA= COA.objects.get(company_id=company_id,account_name="Account Payables")     
+            TO_COA= COA.objects.get(company_id=company_id,account_name="Account Payables",isdefault=True)
             print('""""""""""""',TO_COA)  
             vamast=MasterTransaction.objects.create(
             L1detail_id=va_id.va_id,
@@ -256,7 +256,7 @@ class Vendor_AdvancedRefund_newViewSets(viewsets.ModelViewSet):
         
 #region Master Transaction Section
 
-        TO_COA= COA.objects.get(company_id=company_id,account_name="Account Payables")     
+        TO_COA= COA.objects.get(company_id=company_id,account_name="Account Payables",isdefault=True)
         print('""""""""""""',TO_COA)  
         vamast=MasterTransaction.objects.create(
         L1detail_id=va_id.va_id,

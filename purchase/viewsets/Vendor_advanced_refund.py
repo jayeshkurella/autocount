@@ -130,7 +130,7 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
 
        
 
-        TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Payables")   
+        TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Payables",isdefault=True)
         From_COA=COA.objects.get(company_id=company_id,coa_id=vendor_advanced_data["paid_through"])     
         print('TTTTTT',TO_COA)
         print('TTTTT',From_COA)  
@@ -204,7 +204,7 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
             FORM_COA = COA.objects.get(company_id=company_id,account_name=transaction[0])
             print('@@@@@@@@@',From_COA)
             #Transaction Time to you TO_COA will account Subhead
-            TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Payables")   
+            TO_COA= COA.objects.get(company_id=company_id,account_subhead="Account Payables",isdefault=True)
             print('""""""""""""',TO_COA)  
             vamast=MasterTransaction.objects.create(
             L1detail_id=va_id.va_id,

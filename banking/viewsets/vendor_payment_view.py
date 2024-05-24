@@ -125,7 +125,7 @@ class VendorPaymentModelViewSets(viewsets.ModelViewSet):
 
 
             vendor_id=Vendor.objects.get(vendor_id=vp_data["vendor_id"]),        
-            TO_COA =COA.objects.get(company_id=company_id,account_name='Account Payables')     
+            TO_COA =COA.objects.get(company_id=company_id,account_name='Account Payables',isdefault=True)
             print('""""""""""""',TO_COA)  
             vpmast=MasterTransaction.objects.create(
             L1detail_id=vped_id.pm_id,

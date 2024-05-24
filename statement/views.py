@@ -179,7 +179,7 @@ class MultiPaymentView(APIView):
             payment_id = []
             for ser in serializers.data:
                 From_Bank = COA.objects.get(coa_id=ser["coa_id"])
-                account_receivable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Receivables",account_name="Account Receivables")
+                account_receivable = COA.objects.get(company_id=ser['company_id'], account_subhead="Account Receivables",isdefault=True)
                 customer_id = SalesCustomer.objects.get(customer_id=ser['customer_id'])
                 company_id = Company.objects.get(company_id=ser['company_id'])
                 payment_id.append(ser['pr_id'])

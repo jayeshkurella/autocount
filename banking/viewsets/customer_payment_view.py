@@ -140,7 +140,7 @@ class CustomerPaymentViewsets(viewsets.ModelViewSet):
 
             # Get The COA Table  Account Name is Account Receivables and Pass The coa_id id Customer Payment Transaction Table 
 
-            FROM_COA =COA.objects.get(company_id=company_id,account_name="Account Receivables")
+            FROM_COA =COA.objects.get(company_id=company_id,account_name="Account Receivables",isdefault=True)
             invoice=Invoice.objects.get(invoice_id=cp_data["invoice_id"])
 
 #Commenting  By Shubham
@@ -158,7 +158,7 @@ class CustomerPaymentViewsets(viewsets.ModelViewSet):
 
 #region Master Transaction Section 
 
-            TO_COA= COA.objects.get(company_id=company_id,account_name="Account Receivables")  
+            TO_COA= COA.objects.get(company_id=company_id,account_name="Account Receivables",isdefault=True)
             camast=MasterTransaction.objects.create(
             L1detail_id=cped_id.pr_id,
             L1detailstbl_name='salescustomer_pr',

@@ -132,7 +132,7 @@ class CustomerAdvanceViewsets(viewsets.ModelViewSet):
 
 
 #region MasterTransaction Section
-        TO_COA= COA.objects.get(company_id=company_id,account_name="Account Receivables") 
+        TO_COA= COA.objects.get(company_id=company_id,account_name="Account Receivables",isdefault=True)
         print('""""""""""""',TO_COA)  
         camast=MasterTransaction.objects.create(
         L1detail_id=caed_id.ca_id,
