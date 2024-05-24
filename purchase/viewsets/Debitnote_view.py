@@ -502,7 +502,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Input SGST", "sgst_total"])
         if float(debitnote_data['igst_total'])>0 or IGST_0:
             transaction_list.append(["Input IGST", "igst_total"],)
-        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables')
+        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables',isdefault=True)
         for transaction in transaction_list:
             FROM_COA = COA.objects.get(company_id=comp_id,account_name=transaction[0])
 
@@ -583,7 +583,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
         if float(debitnote_data['discount']) > 0:
             discount_account=debitnote_data['discount_account']
             #TO_COA =COA.objects.get(company_id=comp_id, coa_id=discount_account)
-            FROM_COA=COA.objects.get(company_id=comp_id, account_subhead="Account Payables")
+            FROM_COA=COA.objects.get(company_id=comp_id, account_subhead="Account Payables",isdefault=True)
             TO_COA =COA.objects.get(coa_id=discount_account)
             dnmast = MasterTransaction.objects.create(
                 L1detail_id=debitnote_id.dn_id,
@@ -879,7 +879,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Input SGST", "sgst_total"])
         if float(debitnote_data['igst_total']) > 0:
             transaction_list.append(["Input IGST", "igst_total"], )
-        account_payable = COA.objects.get(company_id=comp_id, account_subhead="Account Payables")
+        account_payable = COA.objects.get(company_id=comp_id, account_subhead="Account Payables",isdefault=True)
         for transaction in transaction_list:
             FROM_COA = COA.objects.get(company_id=comp_id, account_name=transaction[0])
             # transaction list of index is 0
@@ -946,7 +946,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
         if float(debitnote_data['discount']) > 0:
             discount_account=debitnote_data['discount_account']
             #TO_COA =COA.objects.get(company_id=comp_id, coa_id=discount_account)
-            FROM_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Payables")
+            FROM_COA = COA.objects.get(company_id=comp_id, account_subhead="Account Payables",isdefault=True)
             TO_COA = COA.objects.get(coa_id=discount_account)
             dnmast = MasterTransaction.objects.create(
                 L1detail_id=debitnote_id.dn_id,

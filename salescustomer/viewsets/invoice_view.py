@@ -485,7 +485,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                     return Response("This CN Already Converted")
             
 
-        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
+        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",account_name="Account Receivables")
 
         for item in all_invoice_items:
             print('item is here$$$$$$$',item["coa_id"])
@@ -781,7 +781,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             
         #Invoice Transaction Discount is Valid to excute this Code
         if invoice_data['discount']!=0:  
-            # TO_COA = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
+            # TO_COA = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",account_name="Account Receivables")
             account_payable = COA.objects.get(company_id=company_id, account_name="Discount")
             invomast = MasterTransaction.objects.create(
                 L1detail_id=invoice_id.invoice_id,
@@ -1064,7 +1064,7 @@ class UpdateInvoiceView(APIView):
             IGST_0 = None
 
         transaction_list = []  # This Empty List added the append
-        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
+        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",account_name="Account Receivables")
         if float(invoice_data['tcs_amount']) > 0:
             transaction_list.append(["TCS Payable", "tcs_amount"])
         if float(invoice_data['shipping_charges']) > 0:

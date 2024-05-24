@@ -65,7 +65,7 @@ class COA(BaseDateid):
     @classmethod
     def get_account_paybles(cls, comp_id):
         account_payable = cls.objects.get(
-            company_id=comp_id, account_subhead='Account Payables')
+            company_id=comp_id, account_subhead='Account Payables',isdefault=True)
         return account_payable
     @classmethod
     def get_inventory_assets(cls, comp_id):
@@ -74,7 +74,7 @@ class COA(BaseDateid):
     @classmethod
     def get_account_recievables(cls, comp_id):
         account_recievables = cls.objects.get(
-            company_id=comp_id, account_subhead='Account Receivables')
+            company_id=comp_id, account_subhead='Account Receivables',isdefault=True)
         return account_recievables
 
 

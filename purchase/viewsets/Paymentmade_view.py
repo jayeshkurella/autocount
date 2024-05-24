@@ -261,7 +261,7 @@ class UpdtPaymentMadeViewset(APIView):
             return Response(serializer.errors, status=400)
 
         account_list=MasterTransaction.objects.get(Q(L1detail_id=pm.pm_id) & ~Q(to_acc_name='Bank Fees and Charges'))
-        account_list.updateBalance(pm_data['amount_payable'], pm_data['amount_payable'])
+        # account_list.updateBalance(pm_data['amount_payable'], pm_data['amount_payable'])
         account_list.credit=float(pm_data['amount_payable'])
         account_list.debit=float(pm_data['amount_payable'])
 

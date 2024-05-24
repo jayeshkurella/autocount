@@ -327,7 +327,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                     po.save()
                 else:
                     return Response("This Estimate Already Converted")
-        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables')
+        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables',isdefault=True)
         for items in bill_data["bill_items"]:
             item_obj = Item.objects.get(item_id=items["item_id"])
             billed_items = Bill_Item.objects.create(bill_id=bill_id,
@@ -682,7 +682,7 @@ class BillUpdateView(APIView):
                     print(chg)
                     bill_id.charges.add(chg)
                     bill_id.save()
-        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables')
+        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables',isdefault=True)
         for items in bill_items:
             item_obj = Item.objects.get(item_id=items["item_id"])
             billed_items = Bill_Item.objects.create(bill_id=bill_id,
@@ -995,7 +995,7 @@ class BillUpdate3ViewSet(viewsets.ModelViewSet):
         
         stock_item_list=[]
         stock_transactiom_item_list=[]
-        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables')
+        account_payable = COA.objects.get(company_id=comp_id, account_subhead='Account Payables',isdefault=True)
 
         for bill_item_stock in bill_data['bill_items']:
             print('For Loop Is Excuted')

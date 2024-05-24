@@ -307,7 +307,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
         pr_id.save()
 
 
-        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")    
+        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",account_name='Account Receivables')
         # transaction_list = []
         if pr_data['bank_charges'] is not None and float(pr_data['bank_charges']) >0:
             # transaction_list.append(["Bank Fees and Charges","bank_charges"]) 
@@ -462,7 +462,7 @@ class paymentreceivenew_fromViewSet(viewsets.ModelViewSet):
 
 
             
-        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")    
+        account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",account_name="Account Receivables")
         # transaction_list = []
         if pr_data['bank_charges'] is not None and float(pr_data['bank_charges']) >0:
             # transaction_list.append(["Bank Fees and Charges","bank_charges"]) 
@@ -606,7 +606,7 @@ class UpdtPaymentRCvViewset(viewsets.ModelViewSet):
             if pr_data['bank_charges'] is not None and float(pr_data['bank_charges']) > 0:
                 # transaction_list.append(["Bank Fees and Charges","bank_charges"])
                 From_Bank = COA.objects.get(company_id=company_id, account_name="Bank Fees and Charges")
-                account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables")
+                account_receivable = COA.objects.get(company_id=company_id, account_subhead="Account Receivables",account_name='Account Receivables')
                 MasterTransaction.objects.create(
                     L1detail_id=pr.pr_id,
                     L1detailstbl_name='PR',
