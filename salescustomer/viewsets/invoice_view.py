@@ -1836,3 +1836,10 @@ def getInvoiceshortbyCustomer_name(request,customer_name,company_id):
     
     response['results'] = instance.data
     return Response(response)
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+def getCurrentInvoiceId(request,comp_id):
+    company  = Company.objects.get(company_id=comp_id)
+    return Response({"invoice_serial":company.invoice_sequence},status=200)

@@ -264,4 +264,5 @@ urlpatterns = [
     path('getPRshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getPRshortbyCustomer_name),
     path('getPRAdvshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getPRAdvshortbyCustomer_name),
     path('getCAhortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getCAhortbyCustomer_name),
+    path('getInvoiceSerial/<uuid:comp_id>',getCurrentInvoiceId)
     ]

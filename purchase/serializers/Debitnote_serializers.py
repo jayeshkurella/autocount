@@ -10,6 +10,7 @@ class DebitnoteSerializer(serializers.ModelSerializer):
         
         
 class ShortDebitNoteSerializer(serializers.ModelSerializer):
+    dn_date = serializers.DateTimeField(read_only=True, format="%Y-%m-%d")
     class Meta:
         model = DebitNote
         fields = ['dn_id','total','order_no','dn_date','dn_ref_no','dn_serial',

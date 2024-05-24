@@ -51,6 +51,7 @@ urlpatterns = [
     path('groupbycompanyname/<uuid:comp_id>/', group_by_company,name='groupbycompanyname') ,
     path('getCompanyDetailsByCompanyName/<str:company_name>/',getCompanyDetailsByCompanyrName),
     path('getCompanyDetailsByCompanyType/<str:company_type>/',getCompanyDetailsByCompanyType),
-    path('getFeatures/',planFeatureView)
+    path('getFeatures/',planFeatureView),
+
     
 ]
