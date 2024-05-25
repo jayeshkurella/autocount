@@ -307,7 +307,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
         invoice_data_converte = request.data['data']
         # print(invoice_data_converte)
         user=request.user
-        print('HIIIIIIII USER DATA',user,)
+        print('HIIIIIIII USER DATA',invoice_data_converte,)
         
         """_summary_
 

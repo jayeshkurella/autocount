@@ -121,6 +121,7 @@ urlpatterns = [
 
 
     #Sales Order 
+    #Sales Order
     path('getsalesorder', SoItemGenericAPIView.as_view()),#so Item get api url
     path('getsalesorderbyid/<uuid:pk>/', SoItemGenericAPIView.as_view()),
     path('getsalesordershort', ShortSalesOrderDetails, name='getsalesordershort'),

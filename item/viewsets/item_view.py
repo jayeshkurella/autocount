@@ -86,7 +86,7 @@ class itemViewSet(viewsets.ModelViewSet):
                     company_id=comp_id,
                     ref_tblname='Item',
                     ref_id=item.item_id,
-                    
+                    stock_in=item.opening_stock,
                     quantity=item.opening_stock,
                     module='Inventory',
                     formname='Opening Stock',

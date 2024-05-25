@@ -137,8 +137,8 @@ class dcitemsViewSet(viewsets.ModelViewSet):
                 est.To_is_converted=deliverychallan_id.From_is_converted
                 est.To_convt_type=deliverychallan_id.From_convt_type
                 est.save()
-            else:
-                return Response("This Estimate Already Converted")
+            # else:
+            #     return Response({"message":"This Estimate Already Converted"},status=400)
 
         print("so_items", dc_items, type(dc_items))
 

@@ -39,7 +39,7 @@ class InvoiceItem(BaseDateid):
     coa_id = models.ForeignKey("coa.COA", on_delete=models.SET_NULL, null=True)
     class Meta:
         verbose_name_plural = 'invoice item'
-
+        ordering = ['-created_date']
     def __str__(self):
         return self.item_name
 

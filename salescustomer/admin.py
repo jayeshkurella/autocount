@@ -13,5 +13,6 @@ from salescustomer.models.Dc_model import DC
 from salescustomer.models.So_model import SO
 from salescustomer.models.Creditnote_model import CreditNote
 from banking.models.customer_advance_model import CustomerAdvance
+from salescustomer.models.Dc_item_model import DcItem
 admin.site.register([Estimate,EstimatedItem,RI,Invoice,PR,PaymentTerms,CustomerAdvance,
-                     PaymentMode,InvoiceItem,SalesCustomer,Employee,DC,SO,CreditNote])
+                     PaymentMode,InvoiceItem,SalesCustomer,Employee,DC,SO,CreditNote,DcItem])

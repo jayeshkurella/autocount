@@ -75,4 +75,6 @@ class Estimate(BaseTaxTotal, BaseDateid):
         ordering=['-created_date']
 
     def __str__(self):
-        return self.company_id.company_name
+        if self.company_id:
+            return self.company_id.company_name
+        return  "No Name"
