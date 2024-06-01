@@ -131,6 +131,17 @@ def customername(request):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes(( IsAuthenticated,))
+def customernameallshortbycompanyid(request, comp_id,customer_name):
+    comapny = Company.objects.get(company_id=comp_id)
+
+    customer = SalesCustomer.objects.filter(company_id=comapny,customer_name__icontains=customer_name)[:10]
+
+    serializer = WholeCustomerSerializer(customer, many=True)
+    return Response(serializer.data)
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes(( IsAuthenticated,))
 def customershortbycompanyid(request, comp_id):
     comapny = Company.objects.get(company_id=comp_id)
     customer = SalesCustomer.objects.filter(company_id=comapny)

@@ -349,13 +349,13 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             invoice_id.customer_id = cust_id
             invoice_id.save()
 
-            if not invoice_id.invoice_serial:
-                sequence = invoice_id.company_id.invoice_sequence
-                invoice_no = sequence
-                invoice_id.invoice_serial = invoice_no
-                invoice_id.save()
-                invoice_id.company_id.invoice_sequence = sequence + 1
-                invoice_id.company_id.save()
+            comp = Company.objects.select_for_update().get(company_id=invoice_data["company_id"])
+            sequence = comp.invoice_sequence
+            invoice_no = sequence
+            invoice_id.invoice_serial = invoice_no
+            invoice_id.save()
+            comp.invoice_sequence = sequence + 1
+            comp.save()
         else:
             return Response(invoice_serializer.errors)
         print(invoice_serializer.data['tcs_id'])
@@ -699,6 +699,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             transaction_list.append(["Output CESS", "cess_total"], )
         if float(invoice_data.get('total_charges',0)) > 0:
             transaction_list.append(["Output Charges", "total_charges"], )
+        print(transaction_list,"**************")
         for transaction in transaction_list:
             
             #List Of index added 0 is get Account_name

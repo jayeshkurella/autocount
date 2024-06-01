@@ -42,11 +42,21 @@ class SalesGstSerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         ret['total'] = round((instance.i_tax + instance.c_tax + instance.s_tax + instance.amount),2)
         return ret
+class GSTR2ASerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GSTR2A
+        fields = '__all__'
 
+class GSTR2BSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GSTR2B
+        fields = '__all__'
 class GSTR3BSerializer(serializers.ModelSerializer):
     class Meta:
         model = GSTR3B
         fields = '__all__'
+
+
     # def to_representation(self, instance):
     #     ret = super().to_representation(instance)
     #     name = None

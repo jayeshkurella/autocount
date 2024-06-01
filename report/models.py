@@ -130,6 +130,39 @@ class CashBook(models.Model):
         managed = False
         db_table = 'cash_book'
 
+class GSTR2A(models.Model):
+    ref_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    date = models.DateField(blank=True,null=True)
+    serial =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    vendor_name =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    module = models.CharField(max_length=50, blank=True, default='null', null=True)
+    sub_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    igst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    sgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    cgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+
+    company_id = models.CharField(max_length=100, blank=True, default='null', null=True)
+    total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    class Meta:
+        managed = False
+        db_table = 'gstr_2a_report'
+
+class GSTR2B(models.Model):
+    ref_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    date = models.DateField(blank=True,null=True)
+    serial =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    customer_name =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    module = models.CharField(max_length=50, blank=True, default='null', null=True)
+    sub_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    igst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    sgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    cgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+
+    company_id = models.CharField(max_length=100, blank=True, default='null', null=True)
+    total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    class Meta:
+        managed = False
+        db_table = 'gstr_2b_report'
 
 class BankBook(models.Model):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)

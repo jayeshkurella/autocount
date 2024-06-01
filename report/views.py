@@ -1110,8 +1110,8 @@ def getGSTR3bBydate(request, to_date, from_date, comp_id):
 def getGSTR2aBydate(request, to_date, from_date, comp_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = GSTR3B.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)),(Q(module='Bill') | Q(module='DebitNote')))
-    serializer = GSTR3BSerializer(objs,many=True)
+    objs = GSTR2A.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)))
+    serializer = GSTR2ASerializer(objs,many=True)
     return Response({'data' :serializer.data})
 
 @api_view(['GET'])
@@ -1119,8 +1119,8 @@ def getGSTR2aBydate(request, to_date, from_date, comp_id):
 def getGSTR2bBydate(request, to_date, from_date, comp_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = GSTR3B.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)),(Q(module='Invoice') | Q(module='CreditNote')))
-    serializer = GSTR3BSerializer(objs,many=True)
+    objs = GSTR2B.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)))
+    serializer = GSTR2BSerializer(objs,many=True)
     return Response({'data' :serializer.data})
 
 
@@ -1204,15 +1204,16 @@ from .models import AccountReport
 class ProfitLossReportView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self,request,from_date,to_date,comp_id):
+    def get(self, request, from_date, to_date, comp_id):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
         objs = AccountReport.objects.filter(
-            account_type__in=['Expenses','Income'],
-            company_id=comp_id, trans_date__range=(from_date,to_date))
+            account_type__in=['Expenses', 'Income'],
+            company_id=comp_id, trans_date__range=(from_date, to_date))
 
-        objects = objs.values('account', 'account_head','account_subhead','account_type', 'account_name').annotate(total=Sum('total'))
+        objects = objs.values('account', 'account_head', 'account_subhead', 'account_type', 'account_name').annotate(
+            total=Sum('total'))
         ttl = objs.values('account_type').annotate(type_total=Sum('total')).exclude(total=0)
         if not ttl:
             return Response({"message": "No Data Found for given range"}, status=200)
@@ -1221,37 +1222,40 @@ class ProfitLossReportView(APIView):
         result = {}
         result['data'] = serializer.data
         for each in ttl:
-            print(each)
             result[each['account_type']] = each['type_total']
-        difference = result['Income'] - result['Expenses']
+        difference = result.get('Income', 0) - result.get('Expenses', 0)
         result['loss_profit'] = difference
         end = time.time()
-        print(f"query time {end-start}")
-        return Response(result,status=200)
+        print(f"query time {end - start}")
+        return Response(result, status=200)
 
 
 class BalanceSheetReportView(APIView):
     authentication_classes = [TokenAuthentication]
-    def get(self,request,from_date,to_date,comp_id):
+
+    def get(self, request, from_date, to_date, comp_id):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
 
         objs = AccountReport.objects.filter(
-            account_type__in=['Liabilities','Assets'],
-            company_id=comp_id, trans_date__range=(from_date,to_date))
+            account_type__in=['Liabilities', 'Assets'],
+            company_id=comp_id, trans_date__range=(from_date, to_date))
 
-        objects = objs.values('account', 'account_head','account_subhead','account_type', 'account_name').annotate(total=Sum('total')).exclude(
+        objects = objs.values('account', 'account_head', 'account_subhead', 'account_type', 'account_name').annotate(
+            total=Sum('total')).exclude(
             total=0
         )
-        print(objects)
+
         dt = {}
         for each in objects:
+
             account_head = each['account_head']
-            account_name = {'name':each['account_name'],'total':each['total']}
+            print(each)
+            account_name = {'name': each['account_name'], 'total': each['total']}
             account_subhead = each['account_subhead']
             if not account_head in dt:
-                dt[account_head] = {account_subhead:[account_name],'type':each['account_type']}
+                dt[account_head] = {account_subhead: [account_name], 'type': each['account_type']}
 
             else:
                 account_subhead = each['account_subhead']
@@ -1259,11 +1263,11 @@ class BalanceSheetReportView(APIView):
                     dt[account_head][account_subhead].append(account_name)
                 else:
                     dt[account_head][account_subhead] = [account_name]
-
+        print(dt)
         ttl = objs.values('account_type').annotate(type_total=Sum('total'))
 
         if not ttl:
-            return Response({"message":"No Data Found for given range"},status=200)
+            return Response({"message": "No Data Found for given range"}, status=200)
         # serializer = AccountReportSerializer(objects, many=True)
         result = {}
         result['data'] = dt
@@ -1271,7 +1275,7 @@ class BalanceSheetReportView(APIView):
         for each in ttl:
             print(each)
             result[each['account_type']] = each['type_total']
-            #p&L
+            # p&L
         objs = AccountReport.objects.filter(
             account_type__in=['Expenses', 'Income'],
             company_id=comp_id, trans_date__range=(from_date, to_date))
@@ -1283,12 +1287,12 @@ class BalanceSheetReportView(APIView):
         if not ttl:
             difference = 0
         else:
-            difference = res['Income'] - res['Expenses']
+            difference = res.get('Income', 0) - res.get('Expenses', 0)
         result['earnings'] = difference
-        result['Liabilities'] = result['Liabilities'] + difference
+        result['Liabilities'] = result.get('Liabilities', 0) + difference
         end = time.time()
-        print(f"query time {end-start}")
-        return Response(result,status=200)
+        print(f"query time {end - start}")
+        return Response(result, status=200)
 
 class DashboardReportView(APIView):
     authentication_classes = [TokenAuthentication]

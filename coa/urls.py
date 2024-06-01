@@ -30,7 +30,8 @@ router.register('addmultiplecoaopeningbalance', Opening_BalanceViewSet, basename
 
 urlpatterns = [
     path('', include(router.urls)),
-    path('addcoa/', coaList.as_view()), #post url for coa  
+    path('addcoa/', coaList.as_view()), #post url for coa
+    path('addCoaSubhead/',CoaSubheadView.as_view()),
     path('getcoa', coaList.as_view()), #get url coa 
     #get the Coa By Company Id Coa Will be Created base Featch Data in 
     #company creation Time and company creted and then company id added in Coa table

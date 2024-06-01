@@ -20,14 +20,29 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 from rest_framework.renderers import JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
 from django.db import transaction
-
+from rest_framework.views import APIView
 from report.models import AccountBalance
 # this Class Used the Featching the all records in coa Table
+
+
+
 class coaViewSet(viewsets.ModelViewSet):
     queryset = COA.objects.all()
     serializer_class = COASerializer
     authentication_classes=[TokenAuthentication]
 
+class CoaSubheadView(APIView):
+    authentication_classes = [TokenAuthentication]
+
+    @transaction.atomic
+    def post(self,request):
+        data = request.data
+        serializer = COASerializer(data=data)
+        valid = serializer.is_valid()
+        if valid:
+            serializer.save()
+            return Response({"message":"Successfully Created Subhead"},status=201)
+        return Response({"message":"Not Valid"},status=400)
 
 #this class is used multiples method is used but our used in only get method
 class coaList(generics.ListAPIView):
@@ -102,7 +117,7 @@ def accountname(request):
 def accountnameshortbycompanyid(request, comp_id):
     try:
 
-        coas = AccountBalance.objects.filter(company_id=comp_id)
+        coas = AccountBalance.objects.filter(company_id=comp_id,account_head='')
         serializer = accountnameSerializer(coas, many=True)
         return Response(serializer.data)
     except Company.DoesNotExist:

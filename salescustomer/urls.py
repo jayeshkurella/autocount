@@ -79,6 +79,7 @@ urlpatterns = [
     path('getcustomershortbycompanyid/<uuid:comp_id>/', customershortbycompanyid, name='customer'),
     path('getcustomershortpaginationbycompanyid/<uuid:comp_id>/', customershortbypaginationcompanyid, name='customer'),
     path('getallcustomershortbycompanyid/<uuid:comp_id>/', customerallshortbycompanyid, name='customer'),
+    path('getallcustomershortbycompanyid/<uuid:comp_id>/<str:customer_name>/', customernameallshortbycompanyid, name='customer'),
     #Customer by name   
     path('getcustomerbyname/', customername, name='customer'), 
 

@@ -52,7 +52,7 @@ class MasterTransaction(BaseDateid):
         ordering = ['-created_date']
 
     def __str__(self):
-        return f'{self.from_acc_name}=>{self.to_acc_name}'
+        return f'{self.from_acc_name}=>{self.to_acc_name} => {self.trans_date}'
 
     def updateBalance(self,new_debit,new_credit):
         pass
