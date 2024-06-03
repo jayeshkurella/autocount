@@ -4,7 +4,7 @@ from traceback import print_tb
 from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework import viewsets, generics, mixins
-from .models import COA, OpeningBalance, AccountHead
+from .models import COA, OpeningBalance, AccountHead,TransactionDetail
 from .serializers import *
 from rest_framework import serializers
 from django.core import serializers
@@ -310,6 +310,12 @@ class COATransactionsGenericAPIView(generics.GenericAPIView, mixins.ListModelMix
 #Char of Trasaction data which respective chart off account through added in master trasaction
 #check the one by one coa to which categories through added in coa
 
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+def getJRNLTransbyCoaId(self,from_to_id):
+    objs = TransactionDetail.objects.filter(account=from_to_id)
+    serializer = TransactionDetailSerializer(objs,many=True)
+    return Response(serializer.data,status=200)
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 

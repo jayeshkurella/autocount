@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import COA, AccountHead, OpeningBalance
+from .models import COA, AccountHead, OpeningBalance,TransactionDetail
 #import * indicates that is importing model from respective app
 from accounting.models import JournalTransaction
 from salescustomer.models import *#CreditNoteTransaction, InvoiceJournalTransaction, PaymentTransaction
@@ -72,7 +72,10 @@ class accountnameSerializer(serializers.ModelSerializer):
         fields ='__all__'
 
 
-
+class TransactionDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TransactionDetail
+        fields = '__all__'
 
 class COAopbalanceSerializer(serializers.ModelSerializer):
     class Meta:

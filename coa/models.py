@@ -119,7 +119,22 @@ class OpeningBalance(BaseDateid):
     def __str__(self):
         return str(self.coa_id.account_name)
 
+class TransactionDetail(models.Model):
+    L1detail_id = models.CharField(max_length=100, blank=True, default='null', null=True)
+    company_id = models.CharField(max_length=100, primary_key=True)
+    account = models.CharField(max_length=100, blank=True, default='null', null=True)
+    account_type = models.CharField(max_length=100, blank=True, default='null', null=True)
+    account_head = models.CharField(max_length=100, blank=True, default='null', null=True)
+    account_subhead = models.CharField(max_length=100, blank=True, default='null', null=True)
+    account_name = models.CharField(max_length=100, blank=True, default='null', null=True)
+    trans_date = models.DateField(blank=True,null=True)
+    trans_status = models.CharField(max_length=100, blank=True, default='null', null=True)
+    amount = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    amount_type = models.CharField(max_length=100, blank=True, default='null', null=True)
 
+    class Meta:
+        managed = False
+        db_table = 'transaction_detail'
 
 # Create your models here.
 class BaseCOA(BaseDateid):
