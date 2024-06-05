@@ -16,6 +16,7 @@ Including another URLconf
 from django.urls import include, path
 from rest_framework import routers
 from item.viewsets import *
+from .views import *
 router = routers.SimpleRouter()
 # Cretaing the Item 
 router.register('additem', itemViewSet)
@@ -28,6 +29,7 @@ router.register('addajustment', AdjustmentViewSet)
 urlpatterns = [
 
     path('', include(router.urls)),
+    path('test-item/<uuid:item_id>/,',TestUpdateView.as_view(),name='update_item'),
     path('edit-item/<uuid:pk>/', ItemUpdateView.as_view()),
     # get the all item in item tabel
     path('getitem', itemList.as_view()),

@@ -13,7 +13,7 @@ class SalesCustomer(BaseDateid):
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
     company_yearid = models.ForeignKey(Company_Year, on_delete=models.SET_NULL, null=True)
     branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
-    # user_id = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    tcs_id = models.ForeignKey("salescustomer.TCS", on_delete=models.SET_NULL, null=True)
     # role_id = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True)
     salutation = models.CharField(max_length=50, blank=True, default='null', null=True)
     customer_name = models.CharField(max_length=100, blank=True, default='null', null=True)
