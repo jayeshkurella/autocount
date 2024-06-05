@@ -19,6 +19,7 @@ class TDS(BaseDateid):
     tax_name = models.CharField(max_length=50, blank=True, default='null', null=True)
     tds_payable_account = models.CharField(max_length=50, blank=True, default='null', null=True)
     tds_receivable_account = models.CharField(max_length=50, blank=True, default='null', null=True)
+    limit = models.PositiveIntegerField(default=0)
 
     class Meta:
         verbose_name_plural = 'TDS'

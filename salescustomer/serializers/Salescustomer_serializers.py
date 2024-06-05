@@ -1,7 +1,7 @@
 
 from rest_framework import serializers
 
-from salescustomer.models.Salescustomer_model import SalesCustomer
+from salescustomer.models.Salescustomer_model import SalesCustomer,CustomerTcs
 from salescustomer.models.Invoice_model import Invoice
 from .Invoice_serializers import CustomerInvoiceSerializer
 from .Customerob_serializers import CustomerObSerializer
@@ -27,7 +27,7 @@ class NewSalesCustomerSerializer(serializers.ModelSerializer):
     'ship_address2' ,'ship_address_city' ,'ship_address_state', 'ship_address_postal_code',
     'ship_address_country' ,'ship_contact_number','ship_fax_number', 'supply_place' ,'contact_salutation' ,
     'contact_name' ,'contact_phone','contact_mobile','contact_email','contact_designation' ,
-    'remarks' ,'no_of_days' ,'is_verified'
+    'remarks' ,'no_of_days' ,'is_verified','tcs_id'
     ]
 class SalesCustomerSerializer(serializers.ModelSerializer):
     class Meta:
@@ -48,13 +48,15 @@ class JoinCustomerSerializer(serializers.ModelSerializer):
         
 class WholeCustomerSerializer(serializers.ModelSerializer):
     class Meta:
-        model = SalesCustomer
+        model = CustomerTcs
         fields = []
     def to_representation(self, instance):
         # Customize the representation of the serialized data
         representation = super().to_representation(instance)
         representation['label'] = instance.customer_name
         representation['value'] = instance.customer_id
+        representation['is_valid'] = instance.is_valid
+        representation['tcs_id'] = instance.tcs_id
         return representation
         
 class ShortCustomerSerializer(serializers.ModelSerializer):

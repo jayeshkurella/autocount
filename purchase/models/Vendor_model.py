@@ -15,7 +15,7 @@ class Vendor(BaseDateid):
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True, related_name='company_vendor')
     branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
     company_yearid = models.ForeignKey(Company_Year, on_delete=models.SET_NULL, null=True)
-    # vendorRefListId = models.CharField(max_length=50, blank=True, default='null', null=True)
+    tds_id = models.ForeignKey("purchase.TDS", on_delete=models.SET_NULL, null=True)
     # VendorRefFullName= models.CharField(max_length=50, blank=True, default='null', null=True)
     # VendorTaxIdent= models.CharField(max_length=50, blank=True, default='null', null=True)
     salutation = models.CharField(max_length=50, blank=True, default='null', null=True)

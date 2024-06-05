@@ -12,7 +12,7 @@ from .Tds_model import TDS
 class Bill(BaseDateid,BaseTaxTotal,BaseTaxAmount):
     bill_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     vendor_id = models.ForeignKey(Vendor, on_delete=models.SET_NULL, null=True, related_name='vendor_bills')
-    # customer_id = models.ForeignKey("salescustomer.SalesCustomer", on_delete=models.SET_NULL, null=True)
+
     is_bill_generate = models.BooleanField(default=False)
     bill_status = models.CharField(max_length=50, blank=True, default='null', null=True)
     payment_status = models.CharField(max_length=50, blank=True, default='null', null=True)

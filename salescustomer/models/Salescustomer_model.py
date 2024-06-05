@@ -86,3 +86,14 @@ class SalesCustomer(BaseDateid):
     def __str__(self):
         return self.customer_name
 
+class CustomerTcs(models.Model):
+    customer_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    customer_name =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    tcs_id =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    company_id = models.CharField(max_length=50, blank=True, default='null', null=True)
+    total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    is_valid = models.BooleanField(default=False)
+
+    class Meta:
+        managed = False
+        db_table = 'customer_tcs'

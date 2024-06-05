@@ -30,7 +30,7 @@ import pandas as pd
 import json
 from transaction.serializers import MasterTransactionSerializer
 from transaction.models import MasterTransaction
-from salescustomer.models.Salescustomer_model import SalesCustomer
+from salescustomer.models.Salescustomer_model import SalesCustomer,CustomerTcs
 from salescustomer.serializers.Salescustomer_serializers import WholeCustomerSerializer,NewSalesCustomerSerializer, SalesCustomerSerializer,PaginationcustomershortbycompanySerializer,SalesCustomerSerializerUpdate
 from salescustomer.serializers.Salescustomer_serializers import ShortCustomerSerializer,customernameSerializer,customershortbycompanySerializer,JoinCustomerSerializer
 from salescustomer.serializers.Salescustomer_serializers import PRCustomerSerializer,CustomerPaymentRefundSerializer,GETCreditNoteCustomerSerializer,CNStatusCustomerSerializer
@@ -132,9 +132,9 @@ def customername(request):
 @authentication_classes([TokenAuthentication])
 @permission_classes(( IsAuthenticated,))
 def customernameallshortbycompanyid(request, comp_id,customer_name):
-    comapny = Company.objects.get(company_id=comp_id)
 
-    customer = SalesCustomer.objects.filter(company_id=comapny,customer_name__icontains=customer_name)[:10]
+
+    customer = CustomerTcs.objects.filter(company_id=comp_id,customer_name__icontains=customer_name)[:10]
 
     serializer = WholeCustomerSerializer(customer, many=True)
     return Response(serializer.data)
@@ -152,8 +152,8 @@ def customershortbycompanyid(request, comp_id):
 @authentication_classes([TokenAuthentication])
 @permission_classes(( IsAuthenticated,))
 def customerallshortbycompanyid(request, comp_id):
-    comapny = Company.objects.get(company_id=comp_id)
-    customer = SalesCustomer.objects.filter(company_id=comapny)
+
+    customer = CustomerTcs.objects.filter(company_id=comp_id)
     serializer = WholeCustomerSerializer(customer, many=True)
     return Response(serializer.data)
 
