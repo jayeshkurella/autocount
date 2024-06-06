@@ -84,3 +84,15 @@ class Vendor(BaseDateid):
 
     def __str__(self):
         return self.vendor_name
+
+class VendorTds(models.Model):
+    vendor_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    vendor_name =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    tds_id =  models.CharField(max_length=50, blank=True, default='null', null=True)
+    company_id = models.CharField(max_length=50, blank=True, default='null', null=True)
+    total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
+    is_valid = models.BooleanField(default=False)
+
+    class Meta:
+        managed = False
+        db_table = 'vendor_tds'

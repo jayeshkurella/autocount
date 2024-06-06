@@ -57,6 +57,7 @@ urlpatterns = [
     path('getvendorshortbycompanyid/<uuid:comp_id>/', vendorshortbycompanyid, name='vendorbycompany'),  #get vendor by company id    
     path('getvendorshortpaginationbycompanyid/<uuid:comp_id>/', getvendorshortpaginationbycompanyid, name='vendorbycompany'),
     path('getallvendorshortbycompanyid/<uuid:comp_id>/',vendorallshortbycompanyid),
+    path('getallvendorshortbycompanyid/<uuid:comp_id>/<str:vendor_name>/',vendornameallshortbycompanyid),
     path('UpdateById/<int:pk>/', vendorUpdate, name='UpdateById'),
 
 

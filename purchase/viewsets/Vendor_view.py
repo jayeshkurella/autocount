@@ -13,12 +13,13 @@ from utility import save_attach_file
 from rest_framework.response import Response
 from rest_framework import viewsets, generics, mixins
 from rest_framework.decorators import api_view
-from purchase.models.Vendor_model import Vendor 
+from purchase.models.Vendor_model import Vendor,VendorTds
 from company.serializers import CompanySerializer
 from purchase.serializers .Vendor_contact_serializers import VendorContactSerializer
 from purchase.serializers .Vendor_serializers import  VendorSerializer,allcontactofvendorSerializer,vendornameSerializer,BillbyVendorSerializer,vendorshortbycompanySerializer,VendorExAmountSerializer,VendorpaymenttrefSerializer
 from company.models import Company
 from purchase.models.Vendor_contact_model import VendorContact
+from purchase.models.Tds_model import TDS
 from purchase.serializers.Vendor_serializers import WholeVendorSerializer, VendorDebitNoteRefSerializer,ForPaginationvendorshortbycompanySerializer,VendorSerializerUpdate
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
@@ -72,7 +73,7 @@ class vendorViewset(viewsets.ModelViewSet):
       #  print("vendor_file_data", type(vendor_file_data))
         contact_person = vendor_data.get("contact_person")
         company_id = Company.objects.get(company_id=vendor_data["company_id"])
-        # Vendor fields
+        tds = TDS.objects.get(tds_id=vendor_data['tds_id'])
         #comp_id = Company.objects.get(company_id=vendor_data["company_id"])
         vendor = Vendor.objects.create(salutation=vendor_data["salutation"],
                                        vendor_name=vendor_data["vendor_name"],
@@ -112,7 +113,7 @@ class vendorViewset(viewsets.ModelViewSet):
                                        ship_fax_number=vendor_data["ship_fax_number"],
                                        remarks=vendor_data["remarks"],
                                        bill_template=vendor_file_data,
-                                       
+                                       tds_id=tds,
                                        company_id=Company.objects.get(company_id=vendor_data["company_id"]))
         vendor.save()
 
@@ -287,9 +288,20 @@ def vendorshortbycompanyid(request, comp_id):
 @authentication_classes([TokenAuthentication])
 
 def vendorallshortbycompanyid(request, comp_id):
-    company = Company.objects.get(company_id=comp_id)
-    vendor = Vendor.objects.filter(company_id=company)
+
+    vendor = VendorTds.objects.filter(company_id=comp_id)
     serializer = WholeVendorSerializer(vendor, many=True)
+    return Response(serializer.data)
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+
+def vendornameallshortbycompanyid(request, comp_id,vendor_name):
+
+
+    customer = VendorTds.objects.filter(company_id=comp_id,vendor_name__icontains=vendor_name)[:10]
+
+    serializer = WholeVendorSerializer(customer, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])

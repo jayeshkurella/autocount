@@ -2,7 +2,7 @@
 import imp
 from rest_framework import serializers
 from coa.models import COA
-from purchase.models.Vendor_model import Vendor
+from purchase.models.Vendor_model import Vendor,VendorTds
 from purchase.models.Bill_model import Bill
 from company.models import Company
 from .Bill_serializers import VendorBillSerializer
@@ -26,13 +26,15 @@ class VendorSerializerUpdate(serializers.ModelSerializer):
 
 class WholeVendorSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Vendor
+        model = VendorTds
         fields = []
     def to_representation(self, instance):
         # Customize the representation of the serialized data
         representation = super().to_representation(instance)
         representation['label'] = instance.vendor_name
         representation['value'] = instance.vendor_id
+        representation['is_valid'] = instance.is_valid
+        representation['tds_id'] = instance.tds_id
         return representation
 
 #vendorshortbycompanyid
