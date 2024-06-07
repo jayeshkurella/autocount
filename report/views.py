@@ -1101,27 +1101,90 @@ from django.db.models import Q
 def getGSTR3bBydate(request, to_date, from_date, comp_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = GSTR3B.objects.filter(company_id=comp_id,date__range=(from_date,to_date))
+
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    objs = GSTR3B.objects.filter(company_id=comp_id, date__range=(from_date, to_date))
+
+    i_total = objs.aggregate(igst_total=Sum('igst_total'))['igst_total']
+    s_total =  objs.aggregate(sgst_total=Sum('sgst_total'))['sgst_total']
+    objs = objs[offset:offset + limit]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": GSTR3B.objects.filter(company_id=comp_id, date__range=(from_date, to_date)).count(),
+        "igst_total":i_total,
+        "sgst_total":s_total,
+        "cgst_total":s_total
+    }
+
     serializer = GSTR3BSerializer(objs,many=True)
-    return Response({'data' :serializer.data})
+    response['results'] = serializer.data
+    return Response(response)
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 def getGSTR2aBydate(request, to_date, from_date, comp_id):
+
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = GSTR2A.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)))
+
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    objs = GSTR2A.objects.filter(company_id=comp_id, date__range=(from_date, to_date))
+
+    i_total = objs.aggregate(igst_total=Sum('igst_total'))['igst_total']
+    s_total = objs.aggregate(sgst_total=Sum('sgst_total'))['sgst_total']
+    objs = objs[offset:offset + limit]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": GSTR2A.objects.filter(company_id=comp_id, date__range=(from_date, to_date)).count(),
+        "igst_total": i_total,
+        "sgst_total": s_total,
+        "cgst_total": s_total
+    }
+
+
     serializer = GSTR2ASerializer(objs,many=True)
-    return Response({'data' :serializer.data})
+    response['results'] = serializer.data
+    return Response(response)
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 def getGSTR2bBydate(request, to_date, from_date, comp_id):
-    from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
+    om_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = GSTR2B.objects.filter(Q(company_id=comp_id),Q(date__range=(from_date,to_date)))
-    serializer = GSTR2BSerializer(objs,many=True)
-    return Response({'data' :serializer.data})
+
+    limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+    offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+    # Build the response links for pagination
+    url = str(request.build_absolute_uri()).split("?")[0]
+    objs = GSTR2B.objects.filter(company_id=comp_id, date__range=(from_date, to_date))
+
+    i_total = objs.aggregate(igst_total=Sum('igst_total'))['igst_total']
+    s_total = objs.aggregate(sgst_total=Sum('sgst_total'))['sgst_total']
+    objs = objs[offset:offset + limit]
+    response = {
+        'next': url + f"?limit={limit}&offset={offset + limit}",
+        'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+        "count": GSTR2B.objects.filter(company_id=comp_id, date__range=(from_date, to_date)).count(),
+        "igst_total": i_total,
+        "sgst_total": s_total,
+        "cgst_total": s_total
+    }
+
+    serializer = GSTR2BSerializer(objs, many=True)
+    response['results'] = serializer.data
+    return Response(response)
+
 
 
 @api_view(['GET'])
@@ -1248,10 +1311,10 @@ class BalanceSheetReportView(APIView):
         )
 
         dt = {}
-        for each in objects:
 
+        for each in objects:
             account_head = each['account_head']
-            print(each)
+
             account_name = {'name': each['account_name'], 'total': each['total']}
             account_subhead = each['account_subhead']
             if not account_head in dt:
@@ -1273,7 +1336,7 @@ class BalanceSheetReportView(APIView):
         result['data'] = dt
 
         for each in ttl:
-            print(each)
+
             result[each['account_type']] = each['type_total']
             # p&L
         objs = AccountReport.objects.filter(

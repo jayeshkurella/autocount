@@ -58,7 +58,7 @@ class AccountBalance(models.Model):
     label = models.CharField(max_length=100, blank=True, default='null', null=True)
     value = models.CharField(max_length=100, blank=True, default='null', null=True)
     created_date = models.DateTimeField(blank=True,null=True)
-
+    isdefault = models.BooleanField(blank=True,null=True)
     class Meta:
         managed = False
         db_table = 'account_balance'

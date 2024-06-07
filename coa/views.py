@@ -31,8 +31,58 @@ class coaViewSet(viewsets.ModelViewSet):
     serializer_class = COASerializer
     authentication_classes=[TokenAuthentication]
 
+class CoaSubheadSearchView(APIView):
+    authentication_classes = [TokenAuthentication]
+    def get(self,request,comp_id,acc_name=None,acc_type=None):
+        if acc_name:
+            objs =  COA.objects.filter(company_id_id=comp_id,isdefault=True,account_name__isnull=False,
+                                       account_name__icontains=acc_name)
+        if acc_type:
+            objs = COA.objects.filter(company_id_id=comp_id, isdefault=True, account_name__isnull=False,
+                                      account_type__icontains=acc_type)
+        limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+        offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+        # Build the response links for pagination
+        url = str(request.build_absolute_uri()).split("?")[0]
+        response = {
+            'next': url + f"?limit={limit}&offset={offset + limit}",
+            'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+            "count": objs.count()
+        }
+        objs = objs[offset:offset + limit]
+        serializer = COASerializerShortbyCompany(objs, many=True)
+        response['results'] = serializer.data
+        return Response(response)
+
+class CoaWholeView(APIView):
+    authentication_classes = [TokenAuthentication]
+
+    def get(self, request, comp_id):
+        objs = COA.objects.filter(company_id_id=comp_id, isdefault=True, account_name__isnull=False)
+        serializer = COASerializerShortbyCompany(objs, many=True)
+        return Response(serializer.data)
+
 class CoaSubheadView(APIView):
     authentication_classes = [TokenAuthentication]
+
+
+    def get(self,request,comp_id):
+        objs = COA.objects.filter(company_id_id=comp_id,isdefault=True,account_name__isnull=False)
+        limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
+        offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
+
+        # Build the response links for pagination
+        url = str(request.build_absolute_uri()).split("?")[0]
+        response = {
+            'next': url + f"?limit={limit}&offset={offset + limit}",
+            'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
+            "count": objs.count()
+        }
+        objs = objs[offset:offset + limit]
+        serializer = COASerializerShortbyCompany(objs,many=True)
+        response['results'] = serializer.data
+        return Response(response)
 
     @transaction.atomic
     def post(self,request):
@@ -79,12 +129,12 @@ def getcoashortpaginationbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": AccountBalance.objects.filter(company_id=comp_id).count()
+        "count": AccountBalance.objects.filter(company_id=comp_id,account_name__isnull=False,isdefault=False).count()
     }
     # Get the company object by comp_id and apply pagination
     try:
 
-        coa = AccountBalance.objects.filter(company_id=comp_id, account_name__isnull=False )[offset:offset + limit]
+        coa = AccountBalance.objects.filter(company_id=comp_id, account_name__isnull=False,isdefault=False)[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company Does Not Exist")
     
@@ -117,7 +167,8 @@ def accountname(request):
 def accountnameshortbycompanyid(request, comp_id):
     try:
 
-        coas = AccountBalance.objects.filter(company_id=comp_id,account_head='')
+        coas = AccountBalance.objects.filter(company_id=comp_id,isdefault=True,account_name__isnull=False
+                                             )
         serializer = accountnameSerializer(coas, many=True)
         return Response(serializer.data)
     except Company.DoesNotExist:
@@ -238,7 +289,7 @@ class COAGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
 
 def obshortbycompanyid(request, comp_id):
 
-    ob = COA.objects.filter(company_id=comp_id,account_name__isnull=False)
+    ob = COA.objects.filter(company_id=comp_id,account_name__isnull=False,isdefault=False)
     serializer = JoinCOASerializer(ob, many=True)
     return Response(serializer.data)
 
@@ -523,7 +574,8 @@ def getCOADetailsByaccount_name(request, company_id,name):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    coas = AccountBalance.objects.filter(company_id=company_id,account_name__icontains=name, account_name__isnull=False)
+    coas = AccountBalance.objects.filter(company_id=company_id,account_name__icontains=name, account_name__isnull=False,
+                                         isdefault=False)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
@@ -545,7 +597,9 @@ def getCOADetailsByaccount_type(request, company_id,account_type):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    coas = AccountBalance.objects.filter(company_id=company_id,account_type__icontains=account_type, account_name__isnull=False)
+    coas = AccountBalance.objects.filter(company_id=company_id,account_type__icontains=account_type, account_name__isnull=False,
+                                         isdefault=False
+                                         )
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {

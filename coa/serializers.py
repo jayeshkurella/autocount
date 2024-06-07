@@ -109,7 +109,7 @@ class JoinCOASerializer(serializers.ModelSerializer):
     class Meta:
         model = COA
         # fields = '__all__'
-        fields = ['account_type','account_name','account_subhead','coa_id','balance','opbalance','isdefault']
+        fields = ['account_type','account_name','account_subhead','coa_id','balance','opbalance','isdefault','created_date']
 
     def to_representation(self,instance):
         ret = super().to_representation(instance)

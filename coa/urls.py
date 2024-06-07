@@ -32,9 +32,13 @@ urlpatterns = [
     path('', include(router.urls)),
     path('addcoa/', coaList.as_view()), #post url for coa
     path('addCoaSubhead/',CoaSubheadView.as_view()),
+    path('getCoaSubHead/<uuid:comp_id>/',CoaSubheadView.as_view()),
+    path('getCoaSubHeadByAccountName/<uuid:comp_id>/<str:acc_name>/',CoaSubheadSearchView.as_view()),
+    path('getCoaSubHeadByAccountType/<uuid:comp_id>/<str:acc_type>/',CoaSubheadSearchView.as_view()),
+    path('getCoaWholeData/<uuid:comp_id>/',CoaWholeView.as_view()),
     path('getcoa', coaList.as_view()), #get url coa 
     #get the Coa By Company Id Coa Will be Created base Featch Data in 
-    #company creation Time and company creted and then company id added in Coa table
+    #company creation Time and company creted and then company id added in getCOADetailsByaccount_nameCoa table
     path('getcoashortpaginationbycompanyid/<uuid:comp_id>/',views.getcoashortpaginationbycompanyid,name='CoaCompany'),
     path('getcoashortbycompanyid/<uuid:comp_id>/',views.getcoashortbycompanyid),
     #Featch the Account name in Coa Table in account name wise
