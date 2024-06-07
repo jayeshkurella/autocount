@@ -73,7 +73,11 @@ class vendorViewset(viewsets.ModelViewSet):
       #  print("vendor_file_data", type(vendor_file_data))
         contact_person = vendor_data.get("contact_person")
         company_id = Company.objects.get(company_id=vendor_data["company_id"])
-        tds = TDS.objects.get(tds_id=vendor_data['tds_id'])
+        tds = None
+        try:
+            tds = TDS.objects.get(tds_id=vendor_data['tds_id'])
+        except:
+            pass
         #comp_id = Company.objects.get(company_id=vendor_data["company_id"])
         vendor = Vendor.objects.create(salutation=vendor_data["salutation"],
                                        vendor_name=vendor_data["vendor_name"],

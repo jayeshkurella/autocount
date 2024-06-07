@@ -102,8 +102,6 @@ class FinancialYear(BaseDateid):
     class Meta:
         verbose_name_plural = 'Financial Year'
 
-    def __str__(self):
-        return self.fy_id
 
 
 class Company_Year(BaseDateid):
