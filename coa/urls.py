@@ -45,6 +45,7 @@ urlpatterns = [
     path('getcoabyaccountname/', views.accountname, name='account'),
     #featch the data company id wise account name
     path('getcoabyaccountnamecompanyid/<uuid:comp_id>/', views.accountnameshortbycompanyid, name='account'),
+    path('getallcoas/<uuid:comp_id>/',views.accountnamesdefaulthortbycompanyid),
     #path('getcoatransactionsbyid/<uuid:pk>', COATransactionsGenericAPIView.as_view()), #get all transactionwise chart of account by coa_id
     
     #Get the data Journal Transaction data in Coa id wise

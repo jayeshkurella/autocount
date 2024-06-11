@@ -176,6 +176,20 @@ def accountnameshortbycompanyid(request, comp_id):
     except Exception as e:
         return Response(str(e), status=Http404)
 
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+
+def accountnamesdefaulthortbycompanyid(request, comp_id):
+    try:
+
+        coas = AccountBalance.objects.filter(company_id=comp_id,isdefault=False,account_name__isnull=False
+                                             )
+        serializer = accountnameSerializer(coas, many=True)
+        return Response(serializer.data)
+    except Company.DoesNotExist:
+        return Response("Account Name Does Not Exist")
+    except Exception as e:
+        return Response(str(e), status=Http404)
 
 # get coa by company id
 @api_view(['GET'])
