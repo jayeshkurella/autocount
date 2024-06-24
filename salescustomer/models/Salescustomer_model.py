@@ -91,6 +91,7 @@ class CustomerTcs(models.Model):
     customer_name =  models.CharField(max_length=50, blank=True, default='null', null=True)
     tcs_id =  models.CharField(max_length=50, blank=True, default='null', null=True)
     company_id = models.CharField(max_length=50, blank=True, default='null', null=True)
+    branch_id = models.CharField(max_length=100, blank=True, default='null', null=True)
     total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     is_valid = models.BooleanField(default=False)
 

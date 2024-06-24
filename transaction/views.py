@@ -15,8 +15,8 @@ from rest_framework.decorators import api_view, permission_classes,authenticatio
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getChargesBycompany(request,company_id):
-    chgs = Charges.objects.filter(company_id=company_id)
+def getChargesBycompany(request,company_id,branch_id):
+    chgs = Charges.objects.filter(company_id=company_id,branch_id=branch_id)
     serializer = ChargesSerializer(chgs,many=True)
     return Response(serializer.data,status=200)
 
@@ -71,7 +71,7 @@ def getJRNLBankTransbyCOAID(self,from_to_id):
         elif to_acc is not None:
             df_accounts = to_acc
         else:
-            return Response("Data not found", status=404)
+            return Response("Data not found", status=200)
         from_response = json.loads(df_accounts.to_json(orient='records',date_format='iso'))
         #chnages the responce beacuse ui date sorting issue 19 jan 2023
         change_from_responce=[]

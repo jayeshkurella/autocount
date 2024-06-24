@@ -824,10 +824,12 @@ def getsales_gstreport_bycompanyid(request,to_date, from_date, comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getsales_gst_bycompanyid(request, to_date, from_date, comp_id):
+def getsales_gst_bycompanyid(request, to_date, from_date, comp_id,branch_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = SalesGst.objects.filter(company_id=comp_id,date__range=(from_date,to_date))
+    objs = SalesGst.objects.filter(company_id=comp_id,
+                                   branch_id=branch_id,
+                                   date__range=(from_date,to_date))
     serializer = SalesGstSerializer(objs,many=True)
     return Response({'data' :serializer.data})
     
@@ -855,10 +857,12 @@ def getpurchase_gstreport_bycompanyid(request,to_date, from_date, comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getpurchase_gst_bycompanyid(request, to_date, from_date, comp_id):
+def getpurchase_gst_bycompanyid(request, to_date, from_date, comp_id,branch_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = PurchaseGst.objects.filter(company_id=comp_id,date__range=(from_date,to_date))
+    objs = PurchaseGst.objects.filter(company_id=comp_id,
+                                      branch_id=branch_id,
+                                      date__range=(from_date,to_date))
     serializer = PurchasegstSerializer(objs,many=True)
     return Response({'data' :serializer.data})
 
@@ -931,7 +935,7 @@ import time
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def InvoiceExcelReport(request,comp_id,from_date,to_date):
+def InvoiceExcelReport(request,comp_id,from_date,to_date,branch_id):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -939,7 +943,9 @@ def InvoiceExcelReport(request,comp_id,from_date,to_date):
     if to_date < from_date:
             return Response(f"From date {from_date} is less than to date {to_date}", status=400)
     start = time.time()
-    invoice = Invoice.objects.filter(company_id=comp_id,invoice_date__range=(from_date, to_date))
+    invoice = Invoice.objects.filter(company_id=comp_id,
+                                     branch_id=branch_id,
+                                     invoice_date__range=(from_date, to_date))
     serializer = invoiceshortbycompanySerializer(invoice, many=True)
     output_excel=f"inv_{datetime.datetime.now().timestamp()}.xlsx"
     end = time.time()
@@ -956,13 +962,13 @@ def download_Inv_Report_Excel(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def PMRecieveExcelReport(request,comp_id,from_date,to_date):
+def PMRecieveExcelReport(request,comp_id,from_date,to_date,branch_id):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
     #Filter date and Company id wise
 
-    paymentreceive = PR.objects.filter(company_id=comp_id,payment_date__range=(from_date, to_date))
+    paymentreceive = PR.objects.filter(company_id=comp_id,branch_id=branch_id,payment_date__range=(from_date, to_date))
 
     serializer1=PrExlReportSerializer(paymentreceive,many=True)
 
@@ -979,13 +985,13 @@ def download_PR_Report_Excel(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def BillExcelReport(request,comp_id,from_date,to_date):
+def BillExcelReport(request,comp_id,from_date,to_date,branch_id):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
 
-    company = Company.objects.get(company_id=comp_id)
-    billed = Bill.objects.filter(company_id=company,bill_date__range=(from_date, to_date))
+
+    billed = Bill.objects.filter(company_id=comp_id,branch_id=branch_id,bill_date__range=(from_date, to_date))
     serializer = billshortbycompanySerializer(billed, many=True)
 
     return Response({'data':serializer.data,'status':200})
@@ -1002,12 +1008,14 @@ def download_Bill_Report_Excel(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def PMExcelReport(request,comp_id,from_date,to_date):
+def PMExcelReport(request,comp_id,from_date,to_date,branch_id):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
 
-    pm = PaymentMade.objects.filter(company_id=comp_id,payment_date__range=(from_date, to_date))
+    pm = PaymentMade.objects.filter(company_id=comp_id,
+                                    branch_id=branch_id,
+                                    payment_date__range=(from_date, to_date))
     serializer = paymadeshortbycompanySerializer(pm, many=True)
 
 
@@ -1043,9 +1051,11 @@ def download_PM_Report_Excel(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getDayBookReportLbydate(self,comp_id,date):
-    company = Company.objects.get(company_id=comp_id)
-    form_mast = MasterTransaction.objects.filter(company_id=company,trans_date=date)
+def getDayBookReportLbydate(self,comp_id,date,branch_id):
+
+    form_mast = MasterTransaction.objects.filter(company_id=comp_id,
+                                                 branch_id=branch_id,
+                                                 trans_date=date)
     serializer = DaybookreportSerializer(form_mast, many=True)  
     return Response({'data':serializer.data})
 
@@ -1078,10 +1088,12 @@ def getCashBookReportLbydate(self,comp_id,from_date,to_date):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getCashBookBydate(request, to_date, from_date, comp_id):
+def getCashBookBydate(request, to_date, from_date, comp_id,branch_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = CashBook.objects.filter(company_id=comp_id,trans_date__range=(from_date,to_date))
+    objs = CashBook.objects.filter(company_id=comp_id,
+                                   branch_id=branch_id,
+                                   trans_date__range=(from_date,to_date))
     serializer = CashBookSerializer(objs,many=True)
     return Response({'data' :serializer.data})
 
@@ -1089,25 +1101,29 @@ def getCashBookBydate(request, to_date, from_date, comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getBankBookBydate(request, to_date, from_date, comp_id):
+def getBankBookBydate(request, to_date, from_date, comp_id,branch_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-    objs = BankBook.objects.filter(company_id=comp_id,trans_date__range=(from_date,to_date))
+    objs = BankBook.objects.filter(company_id=comp_id,
+                                   branch_id=branch_id,
+                                   trans_date__range=(from_date,to_date))
     serializer = BankBookSerializer(objs,many=True)
     return Response({'data' :serializer.data})
 from django.db.models import Q
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-def getGSTR3bBydate(request, to_date, from_date, comp_id):
+def getGSTR3bBydate(request, to_date, from_date, comp_id,branch_id):
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
 
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-
+    getGSTR3bBydate
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
-    objs = GSTR3B.objects.filter(company_id=comp_id, date__range=(from_date, to_date))
+    objs = GSTR3B.objects.filter(company_id=comp_id,
+                                 branch_id=branch_id,
+                                 date__range=(from_date, to_date))
 
     i_total = objs.aggregate(igst_total=Sum('igst_total'))['igst_total']
     s_total =  objs.aggregate(sgst_total=Sum('sgst_total'))['sgst_total']
@@ -1127,7 +1143,7 @@ def getGSTR3bBydate(request, to_date, from_date, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-def getGSTR2aBydate(request, to_date, from_date, comp_id):
+def getGSTR2aBydate(request, to_date, from_date, comp_id,branch_id):
 
     from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
@@ -1137,7 +1153,9 @@ def getGSTR2aBydate(request, to_date, from_date, comp_id):
 
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
-    objs = GSTR2A.objects.filter(company_id=comp_id, date__range=(from_date, to_date))
+    objs = GSTR2A.objects.filter(company_id=comp_id,
+                                 branch_id=branch_id,
+                                 date__range=(from_date, to_date))
 
     i_total = objs.aggregate(igst_total=Sum('igst_total'))['igst_total']
     s_total = objs.aggregate(sgst_total=Sum('sgst_total'))['sgst_total']
@@ -1158,7 +1176,7 @@ def getGSTR2aBydate(request, to_date, from_date, comp_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-def getGSTR2bBydate(request, to_date, from_date, comp_id):
+def getGSTR2bBydate(request, to_date, from_date, comp_id,branch_id):
     om_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
     to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
 
@@ -1167,7 +1185,9 @@ def getGSTR2bBydate(request, to_date, from_date, comp_id):
 
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
-    objs = GSTR2B.objects.filter(company_id=comp_id, date__range=(from_date, to_date))
+    objs = GSTR2B.objects.filter(company_id=comp_id,
+                                 branch_id=branch_id,
+                                 date__range=(from_date, to_date))
 
     i_total = objs.aggregate(igst_total=Sum('igst_total'))['igst_total']
     s_total = objs.aggregate(sgst_total=Sum('sgst_total'))['sgst_total']
@@ -1267,12 +1287,13 @@ from .models import AccountReport
 class ProfitLossReportView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self, request, from_date, to_date, comp_id):
+    def get(self, request, from_date, to_date, comp_id,branch_id):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
         objs = AccountReport.objects.filter(
             account_type__in=['Expenses', 'Income'],
+            branch_id=branch_id,
             company_id=comp_id, trans_date__range=(from_date, to_date))
 
         objects = objs.values('account', 'account_head', 'account_subhead', 'account_type', 'account_name').annotate(
@@ -1296,13 +1317,14 @@ class ProfitLossReportView(APIView):
 class BalanceSheetReportView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self, request, from_date, to_date, comp_id):
+    def get(self, request, from_date, to_date, comp_id,branch_id):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
 
         objs = AccountReport.objects.filter(
             account_type__in=['Liabilities', 'Assets'],
+            branch_id=branch_id,
             company_id=comp_id, trans_date__range=(from_date, to_date))
 
         objects = objs.values('account', 'account_head', 'account_subhead', 'account_type', 'account_name').annotate(
@@ -1341,6 +1363,7 @@ class BalanceSheetReportView(APIView):
             # p&L
         objs = AccountReport.objects.filter(
             account_type__in=['Expenses', 'Income'],
+            branch_id=branch_id,
             company_id=comp_id, trans_date__range=(from_date, to_date))
         ttl = objs.values('account_type').annotate(type_total=Sum('total'))
         res = {}

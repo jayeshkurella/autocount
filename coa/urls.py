@@ -26,7 +26,7 @@ router.register('addaccounthead', accountheadViewSet)
 #Chart of account Opening balance  Apigetcoaob
 router.register('addopeningbalance', openingbalanceViewSet)
 #Multiple Char of Account Opening Balance Coa 
-router.register('addmultiplecoaopeningbalance', Opening_BalanceViewSet, basename='addmultiplecoaopeningbalance')
+# router.register('addmultiplecoaopeningbalance', Opening_BalanceViewSet, basename='addmultiplecoaopeningbalance')
 
 urlpatterns = [
     path('', include(router.urls)),
@@ -51,6 +51,7 @@ urlpatterns = [
     #Get the data Journal Transaction data in Coa id wise
     path('getcoatransactionsbyid/<uuid:from_to_id>',views.getJRNLTransbyCOAID,name='CoaMast Transaction'),
     path('getcoatransactionsbycoa_id/<uuid:from_to_id>',views.getJRNLTransbyCoaId,name='CoaMast Transaction'),
+    path('getcoatransactionsby_id/<uuid:from_to_id>',views.getJRNLTransbyId,name='CoaMast Transaction'),
     #path('getCOA', views.coaCreation, name='coa'),
     
     #Geting the Chart of Account in coa id wise return in coa table 

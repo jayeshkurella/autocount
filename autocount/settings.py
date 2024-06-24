@@ -135,7 +135,7 @@ else:
     DATABASES = {
             'default': {
                 'ENGINE': 'django.db.backends.postgresql_psycopg2',
-                'NAME': 'AutoDB',
+                'NAME': 'AutoDBLocal',
                 'USER':'postgres',
                 'PASSWORD':'blessedt123',
                 'HOST':'blesseddb.chmxi54sbih1.ap-south-1.rds.amazonaws.com',

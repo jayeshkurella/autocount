@@ -64,8 +64,7 @@ class purchaseorderitemsViewSet(viewsets.ModelViewSet):
         #     cust_id=SalesCustomer.objects.get(customer_id=cust_id)
 
         Branch_id = po_data["branch_id"]
-        if Branch_id is not None:
-            Branch_id = Branch.objects.get(branch_id=Branch_id)
+        branch_id = Branch.objects.get(branch_id=Branch_id)
 
         vn_id = po_data["vendor_id"]
         if vn_id is not None:
@@ -261,7 +260,7 @@ class poList(generics.ListAPIView):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def getpurchaseordershortbycompanyid(request, comp_id):
+def getpurchaseordershortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -272,13 +271,13 @@ def getpurchaseordershortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": PO.objects.count()
+        "count": PO.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = PO.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        items = PO.objects.filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -287,12 +286,6 @@ def getpurchaseordershortbycompanyid(request, comp_id):
     return Response(response)
     
     
-    
-    company = Company.objects.get(company_id=comp_id)
-    # here if we use wrong object(company) then it will shows null values for all fields
-    po = PO.objects.filter(company_id=company)
-    serializer = purchaseordershortbycompanySerializer(po, many=True) # 
-    return Response(serializer.data)
 
 
 # api for get bill by company id and bill id
@@ -438,6 +431,7 @@ class PurchaseOrderUpdateViewSet(viewsets.ModelViewSet):
         print("DELETED ITEMS",del_item)
         #this Section Is Invoice Data Update Serializer Through
         serializer = UpdatePOSerializer(po, data=po_data)
+        serializer = UpdatePOSerializer(po, data=po_data)
 
         if serializer.is_valid():
             so_id=serializer.save()
@@ -457,11 +451,13 @@ class PurchaseOrderUpdateViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPODetailsByPo_serial(request, po_serial,company_id):
+def getPODetailsByPo_serial(request, po_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    pos = PO.objects.filter(company_id=company_id,po_serial__icontains=po_serial)
+    pos = PO.objects.filter(company_id=company_id,
+                            branch_id=branch_id,
+                            po_serial__icontains=po_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -477,10 +473,12 @@ def getPODetailsByPo_serial(request, po_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPODetailsByvendor_name(request,  company_id,vendor_name):
+def getPODetailsByvendor_name(request,  company_id,vendor_name,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    pos = PO.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    pos = PO.objects.filter(company_id=company_id,
+                            branch_id=branch_id,
+                            vendor_id__vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

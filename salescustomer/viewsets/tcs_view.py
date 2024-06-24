@@ -22,8 +22,8 @@ class tcsList(APIView):
 
     authentication_classes=[TokenAuthentication]
 
-    def get(self,request,comp_id=None):
-        tcs = TCS.objects.filter(company_id=comp_id)
+    def get(self,request,comp_id,branch_id):
+        tcs = TCS.objects.filter(company_id=comp_id,branch_id=branch_id)
 
         serializer = tcsSerializer(tcs, many=True)
         return Response(serializer.data)

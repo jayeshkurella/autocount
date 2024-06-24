@@ -147,7 +147,7 @@ class InvoiceItemGenericAPIView(generics.GenericAPIView, mixins.ListModelMixin, 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def invoiceshortbycompanyid(request, comp_id):
+def invoiceshortbycompanyid(request, comp_id,branch_id):
     # invoice = Invoice.objects.all().order_by('created_date')
     
     # Get the 'limit' and 'offset' parameters from the query string
@@ -159,13 +159,13 @@ def invoiceshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Invoice.objects.filter(company_id=comp_id).count()
+        "count": Invoice.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
 
-        invoice = Invoice.objects.filter(company_id=comp_id).order_by('-created_date')[offset:offset + limit]
+        invoice = Invoice.objects.filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     print( invoiceshortbycompanySerializer(invoice, many=True).data)
@@ -322,6 +322,8 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
 
         all_invoice_items = invoice_data["invoice_items"]
         company_id = Company.objects.get(company_id=invoice_data["company_id"])
+        print(invoice_data['branch_id'])
+        branch_id = Branch.objects.get(branch_id=invoice_data["branch_id"])
 
         print(f"company ID is HERE ",company_id)
         try:
@@ -345,6 +347,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
             invoice_id.tcs_id = tcs_id
             invoice_id.attach_file = invoice_file_data
             invoice_id.company_id = company_id
+            invoice_id.branch_id = branch_id
             invoice_id.emp_id = employee_id
             invoice_id.customer_id = cust_id
             invoice_id.save()
@@ -580,6 +583,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                             formname='Invoice',
                             stage='Add Stages',
                             date=invoice_data["invoice_date"],
+                                branch_id=branch_id,
                             company_id=company_id)
                             current_assets_last_stock.amount = current_assets_last_stock.amount - remaining_unsold_items * stock_in_item.rate
                             current_stock = current_stock - remaining_unsold_items
@@ -601,6 +605,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                             formname='Invoice',
                             stage='Add Stages',
                             date=invoice_data["invoice_date"],
+                                branch_id=branch_id,
                             company_id=company_id)
 
                             item_to_sell = 0
@@ -648,6 +653,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                             from_acc_subhead=FROM_COA.account_subhead,
                             from_acc_name=FROM_COA.account_name,
                             company_id=company_id,
+                            branch_id=branch_id,
                             customer_id=cust_id)
                         stkmast.save()
                         
@@ -728,6 +734,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=TO_COA.account_subhead,
                 from_acc_name=TO_COA.account_name,
                 company_id=company_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             invomast.save()
             
@@ -777,6 +784,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=TO_COA.account_subhead,
                 from_acc_name=TO_COA.account_name,
                 company_id=company_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             invomast.save()
             
@@ -808,6 +816,7 @@ class new3invoiceitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=company_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             invomast.save()
         serializer = InvoiceSerializer(invoice_id)
@@ -831,6 +840,7 @@ class UpdateInvoiceView(APIView):
             invoice_data = request.data
         invoice = Invoice.objects.get(invoice_id=pk)
         comp_id = Company.objects.get(company_id=invoice_data["company_id"])
+        branch_id = Branch.objects.get(branch_id=invoice_data["branch_id"])
         employee_id = None
         employee_id = invoice_data["emp_id"]
         if employee_id is not None:
@@ -975,6 +985,7 @@ class UpdateInvoiceView(APIView):
                             formname='Invoice',
                             stage='Add Stages',
                             date=invoice_data["invoice_date"],
+                            branch_id=branch_id,
                             company_id=company_id)
                         current_assets_last_stock.amount = current_assets_last_stock.amount - remaining_unsold_items * stock_in_item.rate
                         current_stock = current_stock - remaining_unsold_items
@@ -996,6 +1007,7 @@ class UpdateInvoiceView(APIView):
                             formname='Invoice',
                             stage='Add Stages',
                             date=invoice_data["invoice_date"],
+                            branch_id=branch_id,
                             company_id=company_id)
 
                         item_to_sell = 0
@@ -1041,6 +1053,7 @@ class UpdateInvoiceView(APIView):
                             from_acc_subhead=FROM_COA.account_subhead,
                             from_acc_name=FROM_COA.account_name,
                             company_id=company_id,
+                            branch_id=branch_id,
                             customer_id=cust_id)
                         stkmast.save()
         Zero_tax = invoice_data.get('invoice_items')
@@ -1107,6 +1120,7 @@ class UpdateInvoiceView(APIView):
                 from_acc_subhead=TO_COA.account_subhead,
                 from_acc_name=TO_COA.account_name,
                 company_id=company_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
         coa_amount_dict = {}
 
@@ -1141,6 +1155,7 @@ class UpdateInvoiceView(APIView):
                     from_acc_subhead=TO_COA.account_subhead,
                     from_acc_name=TO_COA.account_name,
                     company_id=company_id,
+                branch_id=branch_id,
                     customer_id=cust_id)
         if invoice_data['discount'] != 0:
 
@@ -1169,6 +1184,7 @@ class UpdateInvoiceView(APIView):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=company_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
         return Response(serializer.data)
 @api_view(['GET'])
@@ -1797,11 +1813,11 @@ def updateinvoice(request, invoice_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def getInvoiceDetailsByInvoice_Serial(request, invoice_serial,company_id):
+def getInvoiceDetailsByInvoice_Serial(request, invoice_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    invs = Invoice.objects.filter(company_id=company_id,invoice_serial__icontains=invoice_serial)
+    invs = Invoice.objects.filter(company_id=company_id,branch_id=branch_id,invoice_serial__icontains=invoice_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -1820,11 +1836,11 @@ def getInvoiceDetailsByInvoice_Serial(request, invoice_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getInvoiceshortbyCustomer_name(request,customer_name,company_id):
+def getInvoiceshortbyCustomer_name(request,customer_name,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    invs = Invoice.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
+    invs = Invoice.objects.filter(company_id=company_id,branch_id=branch_id,customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -1841,6 +1857,6 @@ def getInvoiceshortbyCustomer_name(request,customer_name,company_id):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-def getCurrentInvoiceId(request,comp_id):
+def getCurrentInvoiceId(request,comp_id,branch_id):
     company  = Company.objects.get(company_id=comp_id)
     return Response({"invoice_serial":company.invoice_sequence},status=200)

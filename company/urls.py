@@ -17,18 +17,20 @@ from django.urls import include, path, re_path
 from .import views
 from rest_framework import routers
 from company.views import  planFeatureView,companyList, companyViewSet, branchList, branchViewSet,CompanyUpdateViewset,group_by_company,GetAllCompanyDetails,getCompanyDetailsByCompanyrName,getCompanyDetailsByCompanyType
-
+from coa.views import Opening_BalanceViewSet
 router = routers.SimpleRouter()
 #This Api Is Used to create the Company means Post the Company
 router.register('addcompany', companyViewSet)
 #This APi Is Can't Use its api is creating the Branch
-router.register('addbranch', branchViewSet)
+
 #This Api Is used to Update the Company in Existing Our Company Model
 router.register('companyupdate', CompanyUpdateViewset)
-
+router.register('addmultiplecoaopeningbalance', Opening_BalanceViewSet, basename='addmultiplecoaopeningbalance')
 urlpatterns = [
     #Company    
     path('', include(router.urls)),
+    path('addBranch/',branchViewSet.as_view()),
+    path('updateBranch/<uuid:pk>/',branchViewSet.as_view()),
     # Api Is Used Comapy All data Return
     #Both are same working but ui dependancy so cannot be deleted
     path('company/', companyList.as_view()),    
@@ -45,7 +47,7 @@ urlpatterns = [
     # UI And Client Side Functinality Not Working 
     #In Feature Brance section excuted to Same As well company 
     path('branch/', branchList.as_view()),
-    path('getbranch/', branchList.as_view()), 
+    path('getbranch/<uuid:comp_id>', branchList.as_view()),
     path('getbranchbyid/<uuid:pk>/', views.branchDetail, name='getbranchbyid'),   
     path('getbranchshort', views.ShortBranchDetails, name='branch'),   
     path('groupbycompanyname/<uuid:comp_id>/', group_by_company,name='groupbycompanyname') ,

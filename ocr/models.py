@@ -20,6 +20,7 @@ DOC_TYPES = (
 class Document(BaseDateid):
     doc_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     company_id = models.CharField(max_length=200, blank=True, null=True)
+    branch_id = models.CharField(max_length=200, blank=True, null=True)
     filename = models.CharField(max_length=200, blank=True, null=True)
     content = models.BinaryField()
     error = models.BooleanField(default=False)

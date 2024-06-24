@@ -179,7 +179,7 @@ def prDetail(request, pk):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def prshortbycompanyid(request, comp_id):
+def prshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -190,13 +190,13 @@ def prshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": PR.objects.filter(company_id=comp_id).count()
+        "count": PR.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = PR.objects.filter(company_id=company,invoice_id__retail_invoice=False).order_by('-created_date')[offset:offset + limit]
+
+        items = PR.objects.filter(company_id=comp_id,branch_id=branch_id,invoice_id__retail_invoice=False).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -265,9 +265,8 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
         pr_file_data = request.FILES.get('attach_file')
         
         company_id=pr_data["company_id"]
-        if company_id is not None:
-            company_id=Company.objects.get(company_id=company_id)
-
+        company_id=Company.objects.get(company_id=company_id)
+        branch_id = Branch.objects.get(branch_id=pr_data["branch_id"])
         
         customer_id=pr_data["customer_id"]
         if customer_id is not None:
@@ -301,6 +300,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
             attach_file=pr_file_data,
             customer_id=customer_id,
             invoice_id=invoice_id,
+            branch_id=branch_id,
             company_id=company_id)
 
         # coa_id = COA.objects.get(coa_id=pr_data["coa_id"]))
@@ -338,6 +338,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 customer_id=customer_id,
+                branch_id=branch_id,
                 company_id=company_id)
             prmast.save()
             
@@ -369,6 +370,7 @@ class new1paymentreceiveViewSet(viewsets.ModelViewSet):
             from_acc_subhead=account_receivable.account_subhead,
             from_acc_name=account_receivable.account_name,
             customer_id=customer_id,
+            branch_id=branch_id,
             company_id=company_id)
         prmast.save()
 
@@ -579,6 +581,7 @@ class UpdtPaymentRCvViewset(viewsets.ModelViewSet):
         print(pr_file_data is None)
         print(pr_file_data)
         company_id = pr.company_id
+        branch_id = pr.branch_id
         if serializer.is_valid():
             if pr_file_data is not None:
                 pr.attach_file  = pr_file_data
@@ -633,6 +636,7 @@ class UpdtPaymentRCvViewset(viewsets.ModelViewSet):
                     from_acc_subhead=account_receivable.account_subhead,
                     from_acc_name=account_receivable.account_name,
                     customer_id=pr.customer_id,
+                    branch_id=branch_id,
                     company_id=company_id)
 
         balance_amount = float(pr_data["balance_amount"])
@@ -780,11 +784,13 @@ class MultipleInvoice_Paid_At_onetime(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPRDetailsByPR_number(request, payment_serial,company_id):
+def getPRDetailsByPR_number(request, payment_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    prs = PR.objects.filter(company_id=company_id,payment_serial__icontains=payment_serial)
+    prs = PR.objects.filter(company_id=company_id,
+                            branch_id=branch_id,
+                            payment_serial__icontains=payment_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -802,11 +808,13 @@ def getPRDetailsByPR_number(request, payment_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPRshortbyCustomer_name(request,customer_name,company_id):
+def getPRshortbyCustomer_name(request,customer_name,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    prs = PR.objects.filter(company_id=company_id, customer_id__customer_name__icontains=customer_name)
+    prs = PR.objects.filter(company_id=company_id,
+                            branch_id=branch_id,
+                            customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

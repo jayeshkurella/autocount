@@ -14,7 +14,7 @@ from salescustomer.models.Creditnote_model import CreditNote
 class NewSalesCustomerSerializer(serializers.ModelSerializer):
     class Meta:
         model = SalesCustomer
-        fields = [ 'customer_id','company_id','customer_name','company_name','exemption_reason',
+        fields = [ 'customer_id','company_id','branch_id','customer_name','company_name','exemption_reason',
                   'company_number','opening_balance','customer_designation','customer_department',
     'customer_mobile','customer_display_name' ,'print_as_check_as', 'customer_contact',
     'customer_email','customer_type','salutation','contact_department','b_attention','bill_address_city',

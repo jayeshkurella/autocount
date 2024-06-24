@@ -95,7 +95,7 @@ class expenserecordList(generics.GenericAPIView, mixins.ListModelMixin, mixins.R
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def ershortbycompanyid(request, comp_id):
+def ershortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -106,13 +106,13 @@ def ershortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": ExpenseRecord.objects.filter(company_id=comp_id).count()
+        "count": ExpenseRecord.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
 
-        items = ExpenseRecord.objects.filter(company_id=comp_id)[offset:offset + limit]
+        items = ExpenseRecord.objects.filter(company_id=comp_id,branch_id=branch_id)[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -154,6 +154,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
 
 
         comp_id = Company.objects.get(company_id=er_data["company_id"])
+        branch_id = Branch.objects.get(branch_id=er_data["branch_id"])
         # Expense Record fields
         er_id = ExpenseRecord.objects.create(
             expense_date=er_data["expense_date"],
@@ -185,6 +186,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
             vendor_id=vn_id,
             attach_file=er_file_data,
             customer_id=cust_id,
+            branch_id=branch_id,
             company_id=comp_id)
         er_id.save()
 
@@ -248,6 +250,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
             from_acc_subhead=FROM_COA.account_subhead,
             from_acc_name=FROM_COA.account_name,
             customer_id=cust_id,
+                branch_id=branch_id,
             company_id=comp_id,
             vendor_id=vn_id)
             expmast.save()
@@ -280,6 +283,7 @@ class new3expenserecordViewSet(viewsets.ModelViewSet):
         from_acc_subhead=FROM_COA.account_subhead,
         from_acc_name=FROM_COA.account_name,
         customer_id=cust_id,
+            branch_id=branch_id,
         company_id=comp_id,
         vendor_id=vn_id)
         expmast.save()
@@ -486,6 +490,7 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
 
 
         serializer = UpdTExpenseRecordSerializer(exp_id, data=exps_data)
+
         MasterTransaction.objects.filter(L1detail_id=pk).delete()
         if serializer.is_valid():
             serializer.save()
@@ -495,6 +500,7 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
             # msg="Details Updated Successfully"
             # return Response({"message":msg,"data":serializer.data,"status":200})
         else:
+            print(serializer.errors)
             return Response(serializer.errors, status=400)
 
         er_data = exps_data
@@ -563,6 +569,7 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
                 customer_id=cust_id,
+                branch_id=exp_id.branch_id,
                 company_id=exp_id.company_id,
                 vendor_id=vn_id)
             expmast.save()
@@ -595,21 +602,24 @@ class ExpenseUpdateViewset(viewsets.ModelViewSet):
             from_acc_subhead=FROM_COA.account_subhead,
             from_acc_name=FROM_COA.account_name,
             customer_id=cust_id,
+            branch_id=exp_id.branch_id,
             company_id=exp_id.company_id,
             vendor_id=vn_id)
         expmast.save()
-        serializer = ExpenseRecordSerializer(serializer)  # browser
-        return Response(serializer.data)
+        # serializer = ExpenseRecordSerializer(serializer)  # browser
+        return Response(status=201)
 
 # Get search details by expense_serial
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getExpenseRecordDetailsByexpense_serial(request, expense_serial,company_id):
+def getExpenseRecordDetailsByexpense_serial(request, expense_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    exps = ExpenseRecord.objects.filter(company_id=company_id,expense_serial__icontains=expense_serial)
+    exps = ExpenseRecord.objects.filter(company_id=company_id,
+                                        branch_id=branch_id,
+                                        expense_serial__icontains=expense_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -625,10 +635,12 @@ def getExpenseRecordDetailsByexpense_serial(request, expense_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getExpenseRecordDetailsByvendor_name(request, vendor_name, company_id):
+def getExpenseRecordDetailsByvendor_name(request, vendor_name, company_id,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    exps = ExpenseRecord.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    exps = ExpenseRecord.objects.filter(company_id=company_id,
+                                        branch_id=branch_id,
+                                        vendor_id__vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

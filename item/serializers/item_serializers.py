@@ -7,7 +7,7 @@ class ItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
         exclude = ['qr_code']
-        depth=1
+        # depth=1
 
 class ItemSerializer_v1(serializers.ModelSerializer):
     class Meta:

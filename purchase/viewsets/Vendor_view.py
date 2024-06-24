@@ -17,7 +17,7 @@ from purchase.models.Vendor_model import Vendor,VendorTds
 from company.serializers import CompanySerializer
 from purchase.serializers .Vendor_contact_serializers import VendorContactSerializer
 from purchase.serializers .Vendor_serializers import  VendorSerializer,allcontactofvendorSerializer,vendornameSerializer,BillbyVendorSerializer,vendorshortbycompanySerializer,VendorExAmountSerializer,VendorpaymenttrefSerializer
-from company.models import Company
+from company.models import Company,Branch
 from purchase.models.Vendor_contact_model import VendorContact
 from purchase.models.Tds_model import TDS
 from purchase.serializers.Vendor_serializers import WholeVendorSerializer, VendorDebitNoteRefSerializer,ForPaginationvendorshortbycompanySerializer,VendorSerializerUpdate
@@ -73,6 +73,7 @@ class vendorViewset(viewsets.ModelViewSet):
       #  print("vendor_file_data", type(vendor_file_data))
         contact_person = vendor_data.get("contact_person")
         company_id = Company.objects.get(company_id=vendor_data["company_id"])
+        branch_id = Branch.objects.get(branch_id=vendor_data["branch_id"])
         tds = None
         try:
             tds = TDS.objects.get(tds_id=vendor_data['tds_id'])
@@ -118,7 +119,8 @@ class vendorViewset(viewsets.ModelViewSet):
                                        remarks=vendor_data["remarks"],
                                        bill_template=vendor_file_data,
                                        tds_id=tds,
-                                       company_id=Company.objects.get(company_id=vendor_data["company_id"]))
+                                       branch_id=branch_id,
+                                       company_id=company_id)
         vendor.save()
 
         contact_person = VendorContact.objects.create(vendor_id=vendor,
@@ -165,6 +167,7 @@ class vendorViewset(viewsets.ModelViewSet):
                     
                     #trans_date=customer_data['ob_date'],
                     trans_status="Manually Added",
+                    branch_id=branch_id,
                     company_id_id=company_id.company_id,
             
                   ##  coa_instance = COA.objects.get(coa_id=customer_data['coa_id']),
@@ -217,6 +220,7 @@ class vendorViewset(viewsets.ModelViewSet):
                     
                     #trans_date=customer_data['ob_date'],
                     trans_status="Manually Added",
+                    branch_id=branch_id,
                     company_id_id=company_id.company_id,
             
                   ##  coa_instance = COA.objects.get(coa_id=customer_data['coa_id']),
@@ -291,19 +295,21 @@ def vendorshortbycompanyid(request, comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def vendorallshortbycompanyid(request, comp_id):
+def vendorallshortbycompanyid(request, comp_id,branch_id):
 
-    vendor = VendorTds.objects.filter(company_id=comp_id)
+    vendor = VendorTds.objects.filter(company_id=comp_id,branch_id=branch_id)
     serializer = WholeVendorSerializer(vendor, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def vendornameallshortbycompanyid(request, comp_id,vendor_name):
+def vendornameallshortbycompanyid(request, comp_id,vendor_name,branch_id):
 
 
-    customer = VendorTds.objects.filter(company_id=comp_id,vendor_name__icontains=vendor_name)[:10]
+    customer = VendorTds.objects.filter(company_id=comp_id,
+                                        branch_id=branch_id,
+                                        vendor_name__icontains=vendor_name)[:10]
 
     serializer = WholeVendorSerializer(customer, many=True)
     return Response(serializer.data)
@@ -311,7 +317,7 @@ def vendornameallshortbycompanyid(request, comp_id,vendor_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 # 
-def getvendorshortpaginationbycompanyid(request, comp_id):
+def getvendorshortpaginationbycompanyid(request, comp_id,branch_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
@@ -321,13 +327,13 @@ def getvendorshortpaginationbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Vendor.objects.count()
+        "count": Vendor.objects.filter(branch_id=branch_id,company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = Vendor.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        items = Vendor.objects.filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -508,11 +514,11 @@ def getJRNLTransbyVENDORID(request,from_to_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getVendorDetailsByVendorName(request, vendor_name,company_id):
+def getVendorDetailsByVendorName(request, vendor_name,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    vendors = Vendor.objects.filter(company_id=company_id,vendor_name__icontains=vendor_name)
+    vendors = Vendor.objects.filter(company_id=company_id,branch_id=branch_id,vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -529,11 +535,13 @@ def getVendorDetailsByVendorName(request, vendor_name,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getVendorDetailsByVendorContact(request, vendor_mobile,company_id):
+def getVendorDetailsByVendorContact(request, vendor_mobile,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    vendors = Vendor.objects.filter(company_id=company_id,vendor_mobile__icontains=vendor_mobile)
+    vendors = Vendor.objects.filter(company_id=company_id,
+                                    branch_id=branch_id,
+                                    vendor_mobile__icontains=vendor_mobile)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

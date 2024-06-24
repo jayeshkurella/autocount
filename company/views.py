@@ -34,6 +34,7 @@ from transaction.models import MasterTransaction
 from registration.models import  Feature
 from registration.serializers import FeatureSerializer
 from django.db.models import Q
+from rest_framework.views import APIView
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 1
     page_size_query_param = 'page_size'
@@ -337,19 +338,42 @@ def companyUpdate(request, pk):
 #client say to active to use this code
 #region
 #Branch
-class branchViewSet(viewsets.ModelViewSet):
-    queryset = Branch.objects.all()
-    serializer_class = BranchSerializer
+class branchViewSet(APIView):
+
+    authentication_classes=[TokenAuthentication]
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        count = Feature.objects.get(user_id=request.user.id).branch_remaining
+
+        if count <= 0 and request.user.role == "admin":
+            return Response({"message": "You dont have access to this service please upgrade plan"}, status=401)
+        serializer = BranchSerializer(data=request.data)
+        if serializer.is_valid():
+            obj = serializer.save()
+            obj.company_name = obj.company_id.company_name
+            obj.save()
+            access = request.user.user_access.all()[0]
+            access.branches.add(obj)
+            return Response(status=201)
+        return Response(serializer.errors,status=400)
+
+    def put(self,request,pk=None):
+        branch = Branch.objects.get(branch_id=pk)
+        serializer = BranchSerializer(branch,data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(status=201)
+        return Response(serializer.errors, status=400)
+
+class branchList(APIView):
+
     authentication_classes=[TokenAuthentication]
     
-class branchList(generics.ListAPIView):
-    queryset = Branch.objects.all()
-    serializer_class = BranchSerializer
-    authentication_classes=[TokenAuthentication]
-    
-    @api_view(['GET'])
-    def branchCreation(request):
-        branch = Branch.objects.all()   
+
+    def get(self,request,comp_id=None):
+        branch = Branch.objects.filter(company_id_id=comp_id).order_by('created_date')
+
         serializer = BranchSerializer(branch, many=True)
         return Response(serializer.data)
 
@@ -397,6 +421,7 @@ class CompanyUpdateViewset(viewsets.ModelViewSet):
         file_data = request.FILES.get('logo_image')
 
         company= Company.objects.get(company_id=pk)
+
         print(file_data)
         cust_serializers = CompanySerializerUpdate(company, data=company_data)
 

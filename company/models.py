@@ -1,5 +1,7 @@
 import uuid
 from salescustomer.BaseModel import *
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 # Create your models here.
 class Company(BaseDateid):
@@ -70,7 +72,7 @@ class Company(BaseDateid):
 class Branch(BaseDateid):
     branch_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     company_name = models.CharField(max_length=50, blank=True, null=True)
-    company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
+    company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True,related_name='company_branches')
     branch_name = models.CharField(max_length=50, blank=True, null=True)
     address = models.CharField(max_length=200, blank=True, default='null', null=True)
     city = models.CharField(max_length=50, blank=True, default='null', null=True)
@@ -85,8 +87,10 @@ class Branch(BaseDateid):
 
     class Meta:
         verbose_name_plural = 'branch'
+        ordering = ['-created_date']
 
-    
+    def __str__(self):
+        return f"{self.company_name} => {self.branch_name}"
 
 
 class FinancialYear(BaseDateid):
@@ -104,13 +108,35 @@ class FinancialYear(BaseDateid):
 
 
 
+
 class Company_Year(BaseDateid):
     comp_yearid = models.UUIDField(primary_key=True, default=uuid.uuid4)
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
     branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
 
+@receiver(post_save, sender=Branch)
+def update_company_name(sender, instance, created, **kwargs):
+    if created:
+        instance.company_name = instance.company_id.company_name
 
-from django.db.models.signals import post_save
-from django.dispatch import receiver
-
-
+@receiver(post_save, sender=Company)
+def create_main_branch(sender, instance, created, **kwargs):
+    if created:
+        branch = Branch.objects.create(
+            company_name=instance.company_name,
+            company_id=instance,
+            branch_name='Main Branch',
+            address=instance.address,
+            city=instance.city,
+            email=instance.primary_email,
+            phone=instance.primary_phone_number,
+            pincode=instance.pincode,
+            primary_contact=instance.primary_mobile_number,
+            state=instance.state,
+            website=instance.website,
+            gstin=instance.gstin
+        )
+        user = instance.user
+        if user:
+            access = user.user_access.all()[0]
+            access.branches.add(branch)

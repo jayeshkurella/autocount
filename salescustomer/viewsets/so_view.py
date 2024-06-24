@@ -319,7 +319,7 @@ class soList(generics.ListAPIView):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getsalesordershortbycompanyid(request, comp_id):
+def getsalesordershortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -330,13 +330,13 @@ def getsalesordershortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": SO.objects.filter(company_id=comp_id).count()
+        "count": SO.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
 
-        salesorder = SO.objects.filter(company_id=comp_id).order_by('-created_date')[offset:offset + limit]
+        salesorder = SO.objects.filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     
@@ -509,11 +509,11 @@ class SalesOrderUpdateViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getSODetailsBySoNumber(request, so_serial,company_id):
+def getSODetailsBySoNumber(request, so_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    sos = SO.objects.filter(company_id=company_id,so_serial__icontains=so_serial)
+    sos = SO.objects.filter(company_id=company_id,so_serial__icontains=so_serial,branch_id=branch_id)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -531,11 +531,12 @@ def getSODetailsBySoNumber(request, so_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getSOshortbyCustomer_name(request,customer_name,company_id):
+def getSOshortbyCustomer_name(request,customer_name,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    sos = SO.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
+    sos = SO.objects.filter(company_id=company_id,
+                            customer_id__customer_name__icontains=customer_name,branch_id=branch_id)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

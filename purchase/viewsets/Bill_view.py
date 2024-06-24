@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework import viewsets, generics, mixins
 from rest_framework.decorators import api_view
 from purchase.models.Bill_model import Bill
-from company.models import Company,Company_Year
+from company.models import Company,Company_Year,Branch
 from company.serializers import CompanySerializer
 from purchase.serializers.Bill_serializers import BillItemSerializer,BillSerializer,JoinBillAndBillItemSerializer,billbyvendorSerializer,ForPaginationJoinBillAndBillItemSerializer
 
@@ -131,7 +131,7 @@ import time
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def billshortbycompanyid(request, comp_id):
+def billshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -140,7 +140,7 @@ def billshortbycompanyid(request, comp_id):
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     start = time.time()
-    objs = Bill.objects.select_related('vendor_id').prefetch_related('bill_items').filter(company_id=comp_id).order_by('-created_date')
+    objs = Bill.objects.select_related('vendor_id').prefetch_related('bill_items').filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -271,7 +271,8 @@ class BillitemsViewSet(viewsets.ModelViewSet):
         if ven_id is not None:
             ven_id = Vendor.objects.get(vendor_id=ven_id)
       
-        # Branch_id=invoice_data["branch_id"]
+        Branch_id= bill_data["branch_id"]
+        branch_id = Branch.objects.get(branch_id=Branch_id)
         # if Branch_id is not None:
         #     Branch_id=Branch.objects.get(branch_id=Branch_id)
 
@@ -383,7 +384,8 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                     module='Purchase',
                     formname='Bill',
                     stage='Add Stages',
-                    date=bill_data["bill_date"],               
+                    date=bill_data["bill_date"],
+                    branch_id=branch_id,
                     company_id=comp_id)
                 TO_COA = COA.objects.get(coa_id=coa)
                 print('item rate',stock_items.rate)
@@ -414,6 +416,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                     from_acc_subhead=account_payable.account_subhead,
                     from_acc_name=account_payable.account_name,
                     company_id=comp_id,
+                    branch_id=branch_id,
                     vendor_id=ven_id)
                 stkmast.save()
 
@@ -447,6 +450,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                     from_acc_subhead=account_payable.account_subhead,
                     from_acc_name=account_payable.account_name,
                     vendor_id=ven_id,
+                    branch_id=branch_id,
                     company_id=comp_id)
                 billmast.save() 
                 
@@ -523,6 +527,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_payable.account_subhead,
                 from_acc_name=account_payable.account_name,
                 vendor_id=ven_id,
+                branch_id=branch_id,
                 company_id=comp_id)
             billmast.save()
 
@@ -560,6 +565,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=TO_COA.account_subhead,
                 from_acc_name=TO_COA.account_name,
                 vendor_id=ven_id,
+                branch_id=branch_id,
                 company_id=comp_id)
             billmast.save()
 
@@ -618,6 +624,7 @@ class BillitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=disc_acc.account_subhead,
                 from_acc_name=disc_acc.account_name,
                 vendor_id=ven_id,
+                branch_id=branch_id,
                 company_id=comp_id)
             billmast.save()
         serializer = BillSerializer(bill_id)  # browser
@@ -640,6 +647,7 @@ class BillUpdateView(APIView):
             bill_data = request.data
         bill = Bill.objects.get(bill_id=pk)
         comp_id = bill_data["company_id"]
+        branch_id = Branch.objects.get(branch_id=bill_data["branch_id"])
         if comp_id is not None:
             comp_id = Company.objects.get(company_id=comp_id)
         ven_id = bill_data["vendor_id"]
@@ -729,6 +737,7 @@ class BillUpdateView(APIView):
                     formname='Bill',
                     stage='Add Stages',
                     date=bill_data["bill_date"],
+                    branch_id=branch_id,
                     company_id=comp_id)
                 TO_COA = COA.objects.get(coa_id=item_obj.inventory_account)
                 MasterTransaction.objects.create(
@@ -756,6 +765,7 @@ class BillUpdateView(APIView):
                     from_acc_head=account_payable.account_head,
                     from_acc_subhead=account_payable.account_subhead,
                     from_acc_name=account_payable.account_name,
+                    branch_id=branch_id,
                     company_id=comp_id,
                     vendor_id=ven_id)
             else:
@@ -787,6 +797,7 @@ class BillUpdateView(APIView):
                     from_acc_subhead=account_payable.account_subhead,
                     from_acc_name=account_payable.account_name,
                     vendor_id=ven_id,
+                    branch_id=branch_id,
                     company_id=comp_id)
         Both_Tax = None
         IGST_0 = None
@@ -829,6 +840,7 @@ class BillUpdateView(APIView):
                 from_acc_subhead=account_payable.account_subhead,
                 from_acc_name=account_payable.account_name,
                 vendor_id=ven_id,
+                branch_id=branch_id,
                 company_id=comp_id)
         transaction_list_tds = []
         if float(bill_data['tds_amount'])>0:
@@ -862,6 +874,7 @@ class BillUpdateView(APIView):
                 from_acc_subhead=TO_COA.account_subhead,
                 from_acc_name=TO_COA.account_name,
                 vendor_id=ven_id,
+                branch_id=branch_id,
                 company_id=comp_id)
         if float(bill_data['discount']) > 0:
             discount_account = bill_data['discount_account']
@@ -893,6 +906,7 @@ class BillUpdateView(APIView):
                 from_acc_subhead=disc_acc.account_subhead,
                 from_acc_name=disc_acc.account_name,
                 vendor_id=ven_id,
+                branch_id=branch_id,
                 company_id=comp_id)
         return Response(bill_serializer.data,status=201)
 #Bill updation Section
@@ -1385,11 +1399,11 @@ def getbillitembybillid(request, bill_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getBillDetailsBybill_serial(request, bill_serial,company_id):
+def getBillDetailsBybill_serial(request, bill_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    bills = Bill.objects.filter(company_id=company_id,bill_serial__icontains=bill_serial)
+    bills = Bill.objects.filter(company_id=company_id,branch_id=branch_id,bill_serial__icontains=bill_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -1405,10 +1419,12 @@ def getBillDetailsBybill_serial(request, bill_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getBillDetailsByvendor_name(request, company_id,vendor_name):
+def getBillDetailsByvendor_name(request, company_id,vendor_name,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    bills = Bill.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    bills = Bill.objects.filter(company_id=company_id,
+                                branch_id=branch_id,
+                                vendor_id__vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

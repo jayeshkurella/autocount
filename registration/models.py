@@ -6,7 +6,7 @@ from django.contrib.auth.models import AbstractBaseUser , BaseUserManager,GroupM
 from django.contrib.auth.models import PermissionsMixin
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import Permission
-from company.models import Company
+from company.models import Company,Branch
 #from httplib2 import Response
 from datetime import date,timedelta
 from django.db.models.signals import post_save
@@ -183,9 +183,11 @@ class UserAccess(models.Model):
     day_book = models.BooleanField(default=True)
     cash_book = models.BooleanField(default=True)
     bank_book = models.BooleanField(default=True)
+    branches = models.ManyToManyField(Branch,blank=True)
 
     def __str__(self):
-        return f"{self.user.username} => {self.user.role}"
+        if self.user:
+            return f"{self.user.username} => {self.user.role}"
 
 
 
@@ -234,6 +236,7 @@ class Plan(models.Model):
     scanner = models.PositiveIntegerField(default=10)
     backup = models.BooleanField(default=False)
     user_roles = models.PositiveIntegerField(default=1)
+    company_branches = models.PositiveIntegerField(default=1)
 
 class Feature(models.Model):
     user_id = models.PositiveIntegerField(primary_key=True, default=uuid.uuid4)
@@ -276,7 +279,7 @@ class Feature(models.Model):
     bank_book = models.BooleanField(default=False)
     webapp = models.BooleanField(default=False)
     backup = models.BooleanField(default=False)
-
+    branch_remaining = models.PositiveIntegerField(default=0)
 
     class Meta:
         managed = False

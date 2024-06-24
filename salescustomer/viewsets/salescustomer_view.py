@@ -131,10 +131,12 @@ def customername(request):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes(( IsAuthenticated,))
-def customernameallshortbycompanyid(request, comp_id,customer_name):
+def customernameallshortbycompanyid(request, comp_id,customer_name,branch_id):
 
 
-    customer = CustomerTcs.objects.filter(company_id=comp_id,customer_name__icontains=customer_name)[:10]
+    customer = CustomerTcs.objects.filter(company_id=comp_id,
+                                          branch_id=branch_id,
+                                          customer_name__icontains=customer_name)[:10]
 
     serializer = WholeCustomerSerializer(customer, many=True)
     return Response(serializer.data)
@@ -151,19 +153,19 @@ def customershortbycompanyid(request, comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes(( IsAuthenticated,))
-def customerallshortbycompanyid(request, comp_id):
+def customerallshortbycompanyid(request, comp_id,branch_id):
 
-    customer = CustomerTcs.objects.filter(company_id=comp_id)
+    customer = CustomerTcs.objects.filter(company_id=comp_id,branch_id=branch_id)
     serializer = WholeCustomerSerializer(customer, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 @permission_classes(( IsAuthenticated,))
-def customershortbypaginationcompanyid(request, comp_id):
+def customershortbypaginationcompanyid(request, comp_id,branch_id):
     all = request.GET.get('all',False)
     if all:
-        customers = SalesCustomer.objects.filter(company_id=comp_id)
+        customers = SalesCustomer.objects.filter(company_id=comp_id,branch_id=branch_id)
 
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -174,13 +176,13 @@ def customershortbypaginationcompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": SalesCustomer.objects.filter(company_id=comp_id).count()
+        "count": SalesCustomer.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
         company = Company.objects.get(company_id=comp_id)
-        items = SalesCustomer.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+        items = SalesCustomer.objects.filter(company_id=company,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -344,7 +346,7 @@ class newcustomerViewSet(viewsets.ModelViewSet):
 
         print("customer_file_data", type(customer_file_data))
         comp_id = Company.objects.get(company_id=customer_data["company_id"])
-        
+        branch =  Branch.objects.get(branch_id=customer_data["branch_id"])
       
         cust_serializer = NewSalesCustomerSerializer(data=customer_data)
         if cust_serializer.is_valid():
@@ -392,6 +394,7 @@ class newcustomerViewSet(viewsets.ModelViewSet):
                     #trans_date=customer_data['ob_date'],
                     trans_status="Manually Added",
                     company_id_id=comp_id.company_id,
+                    branch_id=branch,
             
                   ##  coa_instance = COA.objects.get(coa_id=customer_data['coa_id']),
 
@@ -448,7 +451,7 @@ class newcustomerViewSet(viewsets.ModelViewSet):
                     #trans_date=customer_data['ob_date'],
                     trans_status="Manually Added",
                     company_id_id=comp_id.company_id,
-            
+                    branch_id=branch,
                   ##  coa_instance = COA.objects.get(coa_id=customer_data['coa_id']),
 
             #  Add either debit or credit values to master transaction
@@ -610,7 +613,7 @@ def getJRNLbyFormID(request, form_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getCustomerDetailsByCustomerName(request, customer_name,company_id):
+def getCustomerDetailsByCustomerName(request, customer_name,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -618,9 +621,9 @@ def getCustomerDetailsByCustomerName(request, customer_name,company_id):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.filter(company_id=company_id,customer_name__icontains=customer_name).count()}
+                "count": SalesCustomer.objects.filter(company_id=company_id,customer_name__icontains=customer_name,branch_id=branch_id).count()}
     
-    instance = SalesCustomer.objects.filter(company_id=company_id,customer_name__icontains=customer_name)[offset:offset + limit]
+    instance = SalesCustomer.objects.filter(company_id=company_id,customer_name__icontains=customer_name,branch_id=branch_id)[offset:offset + limit]
     print(instance)
     serializer = customernameSerializer(instance, many=True)
     
@@ -633,7 +636,7 @@ def getCustomerDetailsByCustomerName(request, customer_name,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def getCustomerDetailsByCustomerMobileNo(request, customer_mobile,company_id):
+def getCustomerDetailsByCustomerMobileNo(request, customer_mobile,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -641,9 +644,13 @@ def getCustomerDetailsByCustomerMobileNo(request, customer_mobile,company_id):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.filter(company_id=company_id,customer_mobile__icontains=customer_mobile).count()}
+                "count": SalesCustomer.objects.filter(company_id=company_id,
+                                                      branch_id=branch_id,
+                                                      customer_mobile__icontains=customer_mobile).count()}
     
-    instance = SalesCustomer.objects.filter(company_id=company_id,customer_mobile__icontains=customer_mobile)[offset:offset + limit]
+    instance = SalesCustomer.objects.filter(company_id=company_id,
+                                            branch_id=branch_id,
+                                            customer_mobile__icontains=customer_mobile)[offset:offset + limit]
     serializer = customernameSerializer(instance, many=True)
     
     response['results'] = ShortCustomerSerializer(instance, many=True).data

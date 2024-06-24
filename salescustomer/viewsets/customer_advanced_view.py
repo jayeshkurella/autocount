@@ -580,10 +580,12 @@ def download_ca(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPRAdvDetailsByPR_number(request, payment_serial, company_id):
+def getPRAdvDetailsByPR_number(request, payment_serial, company_id,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    cas = CustomerAdvance.objects.filter(company_id=company_id, payment_serial__icontains=payment_serial)
+    cas = CustomerAdvance.objects.filter(company_id=company_id,
+                                         branch_id=branch_id,
+                                         payment_serial__icontains=payment_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -599,10 +601,12 @@ def getPRAdvDetailsByPR_number(request, payment_serial, company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPRAdvshortbyCustomer_name(request, customer_name, company_id):
+def getPRAdvshortbyCustomer_name(request, customer_name, company_id,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    cas = CustomerAdvance.objects.filter(company_id=company_id, customer_id__customer_name__icontains=customer_name)
+    cas = CustomerAdvance.objects.filter(company_id=company_id,
+                                         branch_id=branch_id,
+                                         customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -618,7 +622,7 @@ def getPRAdvshortbyCustomer_name(request, customer_name, company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def carefundshortbycompanyid(request, comp_id):
+def carefundshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -629,13 +633,13 @@ def carefundshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": CustomerAdvance.objects.filter(company_id=comp_id).count()
+        "count": CustomerAdvance.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
         company = Company.objects.get(company_id=comp_id)
-        items = CustomerAdvance.objects.filter(company_id=company)[offset:offset + limit]
+        items = CustomerAdvance.objects.filter(company_id=company,branch_id=branch_id)[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 

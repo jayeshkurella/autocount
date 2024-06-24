@@ -72,7 +72,7 @@ class dcitemsViewSet(viewsets.ModelViewSet):
             tcs_id=None
         dc_items = dc_data["dc_items"]
         comp_id = Company.objects.get(company_id=dc_data["company_id"])
-        # branch_id = Branch.objects.get(branch_id=estimate_data["branch_id"])
+        branch_id = Branch.objects.get(branch_id=dc_data["branch_id"])
         cust_id = SalesCustomer.objects.get(customer_id=dc_data["customer_id"])
 
         # Delivery Challan fields
@@ -103,6 +103,7 @@ class dcitemsViewSet(viewsets.ModelViewSet):
                                                # payment_id = pay_id,
                                                # emp_id = employee_id,
                                                company_id=comp_id,
+                                               branch_id=branch_id,
                                                attach_file=dc_file_data,
                                                is_converted=dc_data['is_converted'],
                                                customer_id=cust_id)
@@ -280,7 +281,7 @@ def ShortDeliveryChallanDetails(request):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def dcshortbycompanyid(request, comp_id):
+def dcshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -291,13 +292,13 @@ def dcshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": DC.objects.count()
+        "count": DC.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        dc = DC.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        dc = DC.objects.filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -474,11 +475,11 @@ def getShortPeginatedDeliveryChallanDetails(request):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getDCDetailsByDC_Serial(request, dc_serial,company_id):
+def getDCDetailsByDC_Serial(request, dc_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    dcs = DC.objects.filter(company_id=company_id,dc_serial__icontains=dc_serial)
+    dcs = DC.objects.filter(company_id=company_id,dc_serial__icontains=dc_serial,branch_id=branch_id)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -496,11 +497,11 @@ def getDCDetailsByDC_Serial(request, dc_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def getDCshortbyCustomer_name(request,customer_name,company_id):
+def getDCshortbyCustomer_name(request,customer_name,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    dcs =  DC.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
+    dcs =  DC.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name,branch_id=branch_id)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

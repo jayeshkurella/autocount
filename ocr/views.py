@@ -18,7 +18,7 @@ from registration.models import Feature
 class DocumentNameView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self,request,comp_id=None,name=None):
+    def get(self,request,comp_id=None,name=None,branch_id=None):
         if comp_id and name:
             limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
             offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
@@ -30,11 +30,15 @@ class DocumentNameView(APIView):
             response = {
                 'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": Document.objects.filter(filename__icontains=name,created=False, company_id=comp_id).count()
+                "count": Document.objects.filter(filename__icontains=name,
+                                                 branch_id=branch_id,
+                                                 created=False, company_id=comp_id).count()
             }
             try:
 
-                docs = Document.objects.filter(filename__icontains=name,created=False, company_id=comp_id)[offset:offset + limit]
+                docs = Document.objects.filter(filename__icontains=name,created=False,
+                                               branch_id=branch_id,
+                                               company_id=comp_id)[offset:offset + limit]
             except Exception:
                 return Response("Company not found.", status=404)
 
@@ -45,7 +49,7 @@ class DocumentView(APIView):
     authentication_classes = [TokenAuthentication]
     parser_classes = [MultiPartParser,JSONParser]
 
-    def get(self,request,comp_id=None):
+    def get(self,request,comp_id,branch_id):
         limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
         offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
 
@@ -56,11 +60,13 @@ class DocumentView(APIView):
         response = {
             'next': url + f"?limit={limit}&offset={offset + limit}",
             'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-            "count": Document.objects.filter(created=False,company_id=comp_id).count()
+            "count": Document.objects.filter(created=False,
+                                             branch_id=branch_id,
+                                             company_id=comp_id).count()
         }
         try:
 
-            docs = Document.objects.filter(created=False,company_id=comp_id)[offset:offset + limit]
+            docs = Document.objects.filter(created=False,company_id=comp_id, branch_id=branch_id)[offset:offset + limit]
         except Exception:
             return Response("Company not found.", status=404)
 
@@ -77,6 +83,7 @@ class DocumentView(APIView):
 
         files = request.FILES.getlist('files')
         company = request.data.get('company_id')
+        branch_id = request.data.get('branch_id')
         print(files)
         if company:
             for file in files:
@@ -84,7 +91,8 @@ class DocumentView(APIView):
                 binary_data = file.read()
                 obj = Document.objects.create(filename=filename,
                                         content=binary_data,
-                                        company_id=company
+                                        company_id=company,
+                                        branch_id = branch_id
                                        )
                 print(obj)
             return Response(status=201)

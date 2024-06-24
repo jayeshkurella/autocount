@@ -21,7 +21,7 @@ router = routers.SimpleRouter()
 
 urlpatterns = [
     path('', include(router.urls)),
-    path("getChargesBycompany/<uuid:company_id>/",getChargesBycompany),
+    path("getChargesBycompany/<uuid:company_id>/<uuid:branch_id>/",getChargesBycompany),
     path("addCharges/",postChargesBycompany),
 
 ]

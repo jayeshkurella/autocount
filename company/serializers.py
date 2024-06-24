@@ -5,7 +5,18 @@ from registration.serializers import FeatureSerializer
 
 from item.serializers.item_serializers import ShortItemSerializer
 from django.core.serializers import serialize
-#This Serializers Are Used All the Company Details 
+#This Serializers Are Used All the Company Details
+
+class BranchSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Branch
+        fields = '__all__'
+    def to_representation(self,instance):
+        ret = super().to_representation(instance)
+        ret['label'] = instance.branch_name
+        ret['value'] = instance.branch_id
+        return ret
+
 class CompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
@@ -18,6 +29,13 @@ class CompanySerializer(serializers.ModelSerializer):
         ret['features'] = FeatureSerializer(Feature.objects.get(user_id=instance.user.id)).data
         ret['plan_name'] = obj.plan.name
         ret['end_date'] = obj.end_date
+        ret['branches'] = []
+        user = instance.user
+        if user:
+            access = user.user_access.all()[0]
+            if access:
+                branches = access.branches.order_by('created_date')
+                ret['branches'] = BranchSerializer(branches,many=True).data
         return ret
 
 class CompanySerializerUpdate(serializers.ModelSerializer):
@@ -41,10 +59,7 @@ class AllCompanyNameSerializer(serializers.ModelSerializer):
         model = Company
         fields = ['company_id', 'company_name','state','financial_year','user','logo_image']
 
-class BranchSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Branch
-        fields = '__all__'
+
         #depth=1
 
 class ShortBranchSerializer(serializers.ModelSerializer):

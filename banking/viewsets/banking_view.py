@@ -101,23 +101,23 @@ class BankingViewsets(viewsets.ModelViewSet):
 @renderer_classes([JSONRenderer])
 #@permission_classes([IsAuthenticated])
 @authentication_classes([TokenAuthentication])
-def getbankshortbycompanyid(request, comp_id):
+def getbankshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-
+    objs = Banking.objects.filter(company_id=comp_id,branch_id=branch_id)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Banking.objects.count()
+        "count": objs.count()
     }
     
     try:
-        company=Company.objects.get(company_id=comp_id)
-        bank = Banking.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        bank = objs.order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company Does Not Exist")
     response['results'] = BankCompanySerializer(bank, many=True).data
@@ -128,11 +128,13 @@ def getbankshortbycompanyid(request, comp_id):
 @renderer_classes([JSONRenderer])
 #@permission_classes([IsAuthenticated])
 @authentication_classes([TokenAuthentication])
-def getBKDetailsByaccount_name(request, comp_id,name):
+def getBKDetailsByaccount_name(request, comp_id,name,branch_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    banks = Banking.objects.filter(company_id=comp_id, account_name__icontains=name)
+    banks = Banking.objects.filter(company_id=comp_id,
+                                   branch_id=branch_id,
+                                   account_name__icontains=name)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
@@ -148,11 +150,13 @@ def getBKDetailsByaccount_name(request, comp_id,name):
 @renderer_classes([JSONRenderer])
 #@permission_classes([IsAuthenticated])
 @authentication_classes([TokenAuthentication])
-def getBKDetailsByaccount_type(request, comp_id,account_type):
+def getBKDetailsByaccount_type(request, comp_id,account_type,branch_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    banks = Banking.objects.filter(company_id=comp_id, account_type__icontains=account_type)
+    banks = Banking.objects.filter(company_id=comp_id,
+                                   branch_id=branch_id,
+                                   account_type__icontains=account_type)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {

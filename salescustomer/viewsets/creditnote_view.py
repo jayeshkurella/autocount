@@ -161,7 +161,7 @@ def ShortCreditNoteDetails(request):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def cnshortbycompanyid(request, comp_id):
+def cnshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -172,13 +172,13 @@ def cnshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": CreditNote.objects.count()
+        "count": CreditNote.objects.filter(branch_id=branch_id,company_id=comp_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        cn = CreditNote.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        cn = CreditNote.objects.filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -345,6 +345,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
         
         credit_note_items = creditnote_data["credit_note_items"]
         comp_id = Company.objects.get(company_id=creditnote_data["company_id"])
+        branch_id = Branch.objects.get(branch_id=creditnote_data["branch_id"])
         # employee_id = Employee.objects.get(emp_id=creditnote_data["emp_id"])
         cust_id = SalesCustomer.objects.get(
             customer_id=creditnote_data["customer_id"])
@@ -384,6 +385,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
                                                  
                                                   
                                                   attach_file=creditnote_file_data,
+                                                  branch_id=branch_id,
                                                   company_id=comp_id,
                                                   tcs_id=tcs_id,
                                                   # branch_id = branch_id,
@@ -492,7 +494,8 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
                     module='Sales',
                     formname='Credit Note',
                     stage='Add Stages',
-                    date=creditnote_data["cn_date"],               
+                    date=creditnote_data["cn_date"],
+                    branch_id=branch_id,
                     company_id=comp_id)
 
                 
@@ -545,6 +548,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
                         from_acc_head=FROM_COA.account_head,
                         from_acc_subhead=FROM_COA.account_subhead,
                         from_acc_name=FROM_COA.account_name,
+                        branch_id=branch_id,
                         company_id=comp_id,
                         customer_id=cust_id)
                     stkmast.save()
@@ -635,6 +639,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             cnmast.save()
 
@@ -684,6 +689,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             cnmast.save()
 
@@ -715,6 +721,7 @@ class new3creditnoteitemsViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             cnmast.save()
 
@@ -769,6 +776,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
         creditnote = CreditNote.objects.get(cn_id=pk)
         
         comp_id = Company.objects.get(company_id=creditnote_data["company_id"])
+        branch_id = Branch.objects.get(branch_id=creditnote_data["branch_id"])
         cust_id = SalesCustomer.objects.get(
             customer_id=creditnote_data["customer_id"])
 
@@ -840,6 +848,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             track_inventory = item_obj.track_inventory
             if track_inventory == True:
@@ -876,6 +885,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
                     formname='Credit Note',
                     stage='Add Stages',
                     date=creditnote_data["cn_date"],
+                    branch_id=branch_id,
                     company_id=comp_id)
 
                 # This Section Is Stock Journal Transaction
@@ -927,6 +937,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
                         from_acc_subhead=FROM_COA.account_subhead,
                         from_acc_name=FROM_COA.account_name,
                         company_id=comp_id,
+                        branch_id=branch_id,
                         customer_id=cust_id)
         Zero_tax = creditnote_data.get('credit_note_items')
         GST_TAX = None
@@ -987,6 +998,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             cnmast.save()
 
@@ -1020,6 +1032,7 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=account_receivable.account_subhead,
                 from_acc_name=account_receivable.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 customer_id=cust_id)
             cnmast.save()
 
@@ -1031,11 +1044,13 @@ class CreditNoteUpdate3ViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getCNDetailsByCN_number(request, cn_serial,company_id):
+def getCNDetailsByCN_number(request, cn_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    credits = CreditNote.objects.filter(company_id=company_id,cn_serial__icontains=cn_serial)
+    credits = CreditNote.objects.filter(company_id=company_id,
+                                        branch_id=branch_id,
+                                        cn_serial__icontains=cn_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -1054,11 +1069,13 @@ def getCNDetailsByCN_number(request, cn_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getCNshortbyCustomer_name(request,customer_name,company_id):
+def getCNshortbyCustomer_name(request,customer_name,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    credits = CreditNote.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
+    credits = CreditNote.objects.filter(company_id=company_id,
+                                        branch_id=branch_id,
+                                        customer_id__customer_name__icontains=customer_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

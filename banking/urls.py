@@ -95,7 +95,7 @@ urlpatterns = [
     #path('getalltransactionshortbycoaid/<uuid:pk>/', bankTransactionsGenericAPIView.as_view({'get': 'get'})), 
     path('getalltransactionshortbycoaid/<uuid:from_to_id>/', getJRNLBankTransbyCOAID), 
     #Banking
-    path('getbankshortbycompanyid/<uuid:comp_id>/',getbankshortbycompanyid),
+    path('getbankshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/',getbankshortbycompanyid),
     path('getbank/',getallbanks.as_view()),
     
     #TTAA
@@ -137,8 +137,8 @@ urlpatterns = [
   
     path('getexcessamountpaymentbyvendorid/<uuid:pk>/',getexcessamountpaymentbyvendorid),
     path('getvendorpaymentrefbyvendorid/<uuid:pk>/',getvendorpaymentrefbyvendorid),
-    path('getBKDetailsByaccount_name/<uuid:comp_id>/<str:name>/',getBKDetailsByaccount_name),
-    path('getBKDetailsByaccount_type/<uuid:comp_id>/<str:account_type>/',getBKDetailsByaccount_type),
+    path('getBKDetailsByaccount_name/<uuid:comp_id>/<uuid:branch_id>/<str:name>/',getBKDetailsByaccount_name),
+    path('getBKDetailsByaccount_type/<uuid:comp_id>/<uuid:branch_id>/<str:account_type>/',getBKDetailsByaccount_type),
 #region
 
     #Vendor Payment

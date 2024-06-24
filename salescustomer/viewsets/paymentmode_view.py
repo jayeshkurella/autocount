@@ -31,8 +31,8 @@ class paymentModeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
     
-    def get(self,request,comp_id=None):
-        paymentmode = PaymentMode.objects.filter(company_id=comp_id)
+    def get(self,request,comp_id=None,branch_id=None):
+        paymentmode = PaymentMode.objects.filter(company_id=comp_id,branch_id=branch_id)
         print(paymentmode, comp_id)
         serializer = paymentmodeSerializer(paymentmode, many=True)
         return Response(serializer.data)

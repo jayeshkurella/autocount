@@ -31,9 +31,9 @@ class paymenttermViewSet(
 class PaymentTermView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self,request,company_id=None):
+    def get(self,request,company_id=None,branch_id=None):
         if company_id:
-            paymentterm = PaymentTerms.objects.filter(company_id=company_id)
+            paymentterm = PaymentTerms.objects.filter(company_id=company_id,branch_id=branch_id)
             serializer = PaymentTermSerializer(paymentterm, many=True)
             return Response(serializer.data)
         return Response(status=400)

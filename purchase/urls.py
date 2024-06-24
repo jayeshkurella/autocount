@@ -37,7 +37,7 @@ router.register('vendordebitrefund',NewVendor_debitRefundModelViewSets,basename=
 router.register('vendoradvancerefund',Vendor_AdvancedRefundModelViewSets,basename='vendoradvancerefund')# add debit note
 router.register('updatebill', BillUpdate3ViewSet)
 router.register('updatedebitnote',DebitnoteUpdate3ViewSet)
-router.register('updatedebitnote',DebitnoteUpdate3ViewSet)
+
 
 router.register('updatepo', PurchaseOrderUpdateViewSet)
 # router.register('updatepm', UpdtPaymentMadeViewset)
@@ -54,10 +54,10 @@ urlpatterns = [
     path('getvendor/', VendorAndContactGenericAPIView.as_view()),#Vendor and contact get api url   
     path('getvendorbyid/<uuid:pk>/', vendorDetail, name='getvendorbyid'),
     path('getvendorbyname/', vendorname, name='vendor'), #it will return all vendor list
-    path('getvendorshortbycompanyid/<uuid:comp_id>/', vendorshortbycompanyid, name='vendorbycompany'),  #get vendor by company id    
-    path('getvendorshortpaginationbycompanyid/<uuid:comp_id>/', getvendorshortpaginationbycompanyid, name='vendorbycompany'),
-    path('getallvendorshortbycompanyid/<uuid:comp_id>/',vendorallshortbycompanyid),
-    path('getallvendorshortbycompanyid/<uuid:comp_id>/<str:vendor_name>/',vendornameallshortbycompanyid),
+    path('getvendorshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', vendorshortbycompanyid, name='vendorbycompany'),  #get vendor by company id
+    path('getvendorshortpaginationbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', getvendorshortpaginationbycompanyid, name='vendorbycompany'),
+    path('getallvendorshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/',vendorallshortbycompanyid),
+    path('getallvendorshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/<str:vendor_name>/',vendornameallshortbycompanyid),
     path('UpdateById/<int:pk>/', vendorUpdate, name='UpdateById'),
 
 
@@ -66,7 +66,7 @@ urlpatterns = [
     path('getbillbyid/<uuid:pk>/', BillItemGenericAPIView.as_view()),
     #path('getinvoicebycustomerid', sales.views.invoiceList.as_view()),
     #path('invoicestatus', sales.views.invoiceListView.as_view()),
-    path('getbillshortbycompanyid/<uuid:comp_id>/', billshortbycompanyid, name='getbillshortbycompanyid'),
+    path('getbillshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', billshortbycompanyid, name='getbillshortbycompanyid'),
     # path('getbillbyvendorid/<uuid:pk>/', billbyvendorid, name='getbillbyvendorid'),#get invoices by customer id
     # path('getbilljournaltransaction', billjournaltransactionList.as_view()),
     # path('getbilljournaltransactionbybillid/<uuid:pk>/', billjournaltransactionDetail, name='getbilljournaltransactionbybillid'), # get bill journal  transaction by bill id
@@ -86,13 +86,13 @@ urlpatterns = [
     path('DownloadVA/<uuid:comp_id>/<uuid:ca_id>/',download_vendor_advanced_data),
 
    # Get TDS
-    path('gettds/<uuid:comp_id>', tdsList.as_view()),
+    path('gettds/<uuid:comp_id>/<uuid:branch_id>/', tdsList.as_view()),
 
 
     # Expense Record 
     path('getexpense', expenserecordList.as_view()),    
     path('getexpensebyid/<uuid:pk>/', expenserecordList.as_view()),
-    path('getexpenseshortbycompanyid/<uuid:comp_id>/', ershortbycompanyid, name='getexpenseshortbycompanyid'),
+    path('getexpenseshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', ershortbycompanyid, name='getexpenseshortbycompanyid'),
     #path('getexpensejournaltransaction', expensejournaltransactionList.as_view()),
     #path('getexpensejournaltransactionbyerid/<uuid:pk>/', expensejournaltransactionDetail, name='getexpensejournaltransactionbyerid'), # get expense journal  transaction by er id 
     path('expensefile_download/<uuid:er_id>/',ExpenseFileDownloadListAPIView.as_view()),
@@ -103,7 +103,7 @@ urlpatterns = [
     path('getpaymentmade', paymentmadedList.as_view()),
     path('getpaymentmadebyid/<uuid:pk>/',getpaymentmade),# GET Paymentmade 
     #path('getpaymentmadejournaltransactionbypmid/<uuid:pk>/',getpaymentmadejournaltrasctionbyid),#getpaymentmadejournaltrasctionbyid
-    path('getpaymentmadeshortbycompanyid/<uuid:comp_id>/',getpaymentmadeshortbycompanyid),#getshortbycompanyid
+    path('getpaymentmadeshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/',getpaymentmadeshortbycompanyid),#getshortbycompanyid
     path('Downloadpm/<str:file_name>',download_pm),
     path('DownloadPM/<uuid:comp_id>/<uuid:pm_id>/',download_pm_data),
 
@@ -112,7 +112,7 @@ urlpatterns = [
     path('getpurchaseorder', PoItemGenericAPIView.as_view()),#po Item get api url
     path('getpurchaseorderbyid/<uuid:pk>/', PoItemGenericAPIView.as_view()),
     #getshortbycompanyid
-    path('getpurchaseordershortbycompanyid/<uuid:comp_id>/', getpurchaseordershortbycompanyid), 
+    path('getpurchaseordershortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', getpurchaseordershortbycompanyid),
     path('getpoitem', PoItemGenericAPIView.as_view()),#po Item get api url
     path('purchaseorderfile_download/<uuid:purchaseorder_id>/',POFileDownloadListAPIView.as_view()),
     #for view the pdf
@@ -126,7 +126,7 @@ urlpatterns = [
     #Debit Note    
     path('getdebitnote', DebitNoteItemGenericAPIView.as_view()),#credit note Item get api url
     path('getdebitnotebyid/<uuid:pk>/', DebitNoteItemGenericAPIView.as_view()), # get full details by id
-    path('getdebitnoteshortbycompanyid/<uuid:comp_id>/', dnshortbycompanyid, name='getdebitnoteshortbycompanyid'), # get details by company id    
+    path('getdebitnoteshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', dnshortbycompanyid, name='getdebitnoteshortbycompanyid'), # get details by company id
     #path('gedebitnotejournaltransactionbydnid/<uuid:pk>/', debitnotejournaltransactionDetail, name='getdebitnotejournaltransactionbydnid'), # get debit note journal  transaction by debit note id 
     path('debitnotefile_download/<uuid:debitnote_id>/',DebitnoteFileDownloadListAPIView.as_view()),
     #for view the pdf
@@ -139,7 +139,7 @@ urlpatterns = [
    
     #vendor Advanced Refund
     path('getvajournaltransactionbyva_id/<uuid:va_id>/', getVARJournalTransaction, name='getVARJournalTransaction'),
-    path('getvendoradvrefshortbycompanyid/<uuid:comp_id>/', varshortbycompanyid, name='getvendoradvrefshortbycompanyid'), # get details by company id    
+    path('getvendoradvrefshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', varshortbycompanyid, name='getvendoradvrefshortbycompanyid'), # get details by company id
     path('getpurchasevaby_id/<uuid:pk>/', VendorAdvGenericAPIView.as_view()),
     path('varffile_download/<uuid:va_id>/',VARFFileDownloadListAPIView.as_view()),
 
@@ -147,19 +147,19 @@ urlpatterns = [
     path('getbillitembybillid/<uuid:bill_id>/',getbillitembybillid),
     path('getdebitnotebydn_id/<uuid:dn_id>/',getdebitnoteitembydn_id),
     path('getcoatransactionsbyvendor_id/<uuid:from_to_id>',getJRNLTransbyVENDORID),
-    path('getVendorDetailsByVendorName/<uuid:company_id>/<str:vendor_name>/',getVendorDetailsByVendorName),
-    path('getPODetailsByPo_serial/<uuid:company_id>/<str:po_serial>/',getPODetailsByPo_serial),
-    path('getBillDetailsBybill_serial/<uuid:company_id>/<str:bill_serial>/',getBillDetailsBybill_serial),
-    path('getDNDetailsBydn_serial/<uuid:company_id>/<str:dn_serial>/',getDNDetailsBydn_serial),
-    path('getExpenseRecordDetailsByexpense_serial/<uuid:company_id>/<str:expense_serial>/',getExpenseRecordDetailsByexpense_serial),
-    path('getVADetailsBypm_serial/<uuid:comp_id>/<str:payment_serial>/',getVADetailsBypm_serial),
-    path('getPMDetailsBypm_serial/<uuid:company_id>/<str:payment_serial>/',getPMDetailsBypm_serial),
+    path('getVendorDetailsByVendorName/<uuid:company_id>/<uuid:branch_id>/<str:vendor_name>/',getVendorDetailsByVendorName),
+    path('getPODetailsByPo_serial/<uuid:company_id>/<uuid:branch_id>/<str:po_serial>/',getPODetailsByPo_serial),
+    path('getBillDetailsBybill_serial/<uuid:company_id>/<uuid:branch_id>/<str:bill_serial>/',getBillDetailsBybill_serial),
+    path('getDNDetailsBydn_serial/<uuid:company_id>/<uuid:branch_id>/<str:dn_serial>/',getDNDetailsBydn_serial),
+    path('getExpenseRecordDetailsByexpense_serial/<uuid:company_id>/<uuid:branch_id>/<str:expense_serial>/',getExpenseRecordDetailsByexpense_serial),
+    path('getVADetailsBypm_serial/<uuid:comp_id>/<uuid:branch_id>/<str:payment_serial>/',getVADetailsBypm_serial),
+    path('getPMDetailsBypm_serial/<uuid:company_id>/<uuid:branch_id>/<str:payment_serial>/',getPMDetailsBypm_serial),
 
-    path('getVendorDetailsByVendorContact/<uuid:company_id>/<str:vendor_mobile>/',getVendorDetailsByVendorContact),
-    path('getExpenseRecordDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getExpenseRecordDetailsByvendor_name),
-    path('getPODetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getPODetailsByvendor_name),
-    path('getBillDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getBillDetailsByvendor_name),
-    path('getPMDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getPMDetailsByvendor_name),
-    path('getDNDetailsByvendor_name/<uuid:company_id>/<str:vendor_name>/',getDNDetailsByvendor_name),
-    path('getPMAdvshortbyVendor_name/<uuid:company_id>/<str:vendor_name>/',getPMAdvshortbyVendor_name)
+    path('getVendorDetailsByVendorContact/<uuid:company_id>/<uuid:branch_id>/<str:vendor_mobile>/',getVendorDetailsByVendorContact),
+    path('getExpenseRecordDetailsByvendor_name/<uuid:company_id>/<uuid:branch_id>/<str:vendor_name>/',getExpenseRecordDetailsByvendor_name),
+    path('getPODetailsByvendor_name/<uuid:company_id>/<uuid:branch_id>/<str:vendor_name>/',getPODetailsByvendor_name),
+    path('getBillDetailsByvendor_name/<uuid:company_id>/<uuid:branch_id>/<str:vendor_name>/',getBillDetailsByvendor_name),
+    path('getPMDetailsByvendor_name/<uuid:company_id>/<uuid:branch_id>/<str:vendor_name>/',getPMDetailsByvendor_name),
+    path('getDNDetailsByvendor_name/<uuid:company_id>/<uuid:branch_id>/<str:vendor_name>/',getDNDetailsByvendor_name),
+    path('getPMAdvshortbyVendor_name/<uuid:company_id>/<uuid:branch_id>/<str:vendor_name>/',getPMAdvshortbyVendor_name)
 ]

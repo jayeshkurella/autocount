@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view
 from item.models.item_model import Item
 from transaction .models import MasterTransaction
 from coa .models import COA
-from company.models import Company
+from company.models import Company,Branch
 from item.models.stock_model import Stock
 import os
 from pathlib import Path
@@ -40,6 +40,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
             Adj_items=Adj_data['ajustment_items']
             print(Adj_items)
             comp_id = Company.objects.get(company_id=Adj_data["company_id"])
+            branch_id = Branch.objects.get(branch_id=Adj_data['branch_id'])
             coa_id = COA.objects.get(coa_id=Adj_data["coa_id"])
 
             # Adjustment  fields
@@ -49,6 +50,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                 Adj_id = Adj_serializer.save()
                 # Adj_id.attach_file = Adj_file_data
                 Adj_id.company_id=comp_id
+                Adj_id.branch_id = branch_id
                 Adj_id.coa_id=coa_id
                 Adj_id.status='Adjusted'
                 Adj_id.save()
@@ -152,6 +154,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                     stock_in=stock_in,
                     ref_id=Adj_id.adj_id,
                     company_id=comp_id,
+                    branch_id=branch_id,
                     ref_tblname='Adjustment',
                     amount=amount,
                     
@@ -193,6 +196,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
                     from_acc_head=TO_COA.account_head,
                     from_acc_subhead=TO_COA.account_subhead,
                     from_acc_name=TO_COA.account_name,
+                        branch_id=branch_id,
                     company_id=comp_id)
                     stkmast.save()
             
@@ -265,7 +269,7 @@ class AdjustmentViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
-def adjustmentshortbycompanyid(request, company_id):
+def adjustmentshortbycompanyid(request, company_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
@@ -276,14 +280,14 @@ def adjustmentshortbycompanyid(request, company_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Adjustment.objects.filter(company_id=company_id).count()
+        "count": Adjustment.objects.filter(company_id=company_id,branch_id=branch_id).count()
     }
     
     # Get the company object by comp_id and apply pagination
     try:
         company = Company.objects.get(company_id=company_id)
-        adjustments = Adjustment.objects.filter(company_id=company)[offset:offset + limit]
-        print(Adjustment.objects.filter(company_id=company))
+        adjustments = Adjustment.objects.filter(company_id=company,branch_id=branch_id)[offset:offset + limit]
+
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -347,16 +351,16 @@ def getAdjustmentDetailsBystatus(request, track_inventory):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-def getAdjustmentDetailsByReference(request, company_id,reference):
+def getAdjustmentDetailsByReference(request, company_id,reference,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
 
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": Adjustment.objects.filter(ref_no__icontains=reference,company_id=company_id).count()}
+                "count": Adjustment.objects.filter(ref_no__icontains=reference,company_id=company_id,branch_id=branch_id).count()}
 
-    instance = Adjustment.objects.filter(ref_no__icontains=reference,company_id=company_id)[offset:offset + limit]
+    instance = Adjustment.objects.filter(ref_no__icontains=reference,company_id=company_id,branch_id=branch_id)[offset:offset + limit]
     serializer = AdjustmentSerializer(instance, many=True)
 
     response['results'] = serializer.data
@@ -366,16 +370,16 @@ def getAdjustmentDetailsByReference(request, company_id,reference):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-def getAdjustmentDetailsByType(request, company_id,typ):
+def getAdjustmentDetailsByType(request, company_id,typ,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
 
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": Adjustment.objects.filter(adj_type__icontains=typ,company_id=company_id).count()}
+                "count": Adjustment.objects.filter(adj_type__icontains=typ,company_id=company_id,branch_id=branch_id).count()}
 
-    instance = Adjustment.objects.filter(adj_type__icontains=typ,company_id=company_id)[offset:offset + limit]
+    instance = Adjustment.objects.filter(adj_type__icontains=typ,company_id=company_id,branch_id=branch_id)[offset:offset + limit]
     serializer = AdjustmentSerializer(instance, many=True)
 
     response['results'] = serializer.data

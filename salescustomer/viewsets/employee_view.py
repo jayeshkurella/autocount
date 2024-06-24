@@ -32,8 +32,7 @@ class employeeList(generics.ListAPIView):
 
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
-
-def employeeAllList(request,comp_id=None):
-    customer = Employee.objects.filter(company_id=comp_id)
+def employeeAllList(request,comp_id,branch_id):
+    customer = Employee.objects.filter(company_id=comp_id,branch_id=branch_id)
     serializer = employeeAllSerializer(customer, many=True)
     return Response(serializer.data)

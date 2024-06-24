@@ -81,6 +81,7 @@ class itemViewSet(viewsets.ModelViewSet):
             stock_items=Stock.objects.create(
                     item_id=item.item_id,
                     item_name=item.name,
+                    branch_id=item.branch_id,
                     rate=item.opening_stock_rate,
                     amount=item.opening_stock_rate*item.opening_stock,
                     company_id=comp_id,
@@ -160,7 +161,7 @@ class itemList(generics.ListAPIView):
 @authentication_classes([TokenAuthentication])
 
 @renderer_classes([JSONRenderer])
-def getitemshortpaginationbycompanyid(request, comp_id):
+def getitemshortpaginationbycompanyid(request, comp_id,branch_id):
     print(request.user)
     if not check_access(request.user,'item'):
         return Response({"message":"You dont have access to this service"},status=400)
@@ -175,13 +176,13 @@ def getitemshortpaginationbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Item.objects.filter(company_id=comp_id).count()
+        "count": Item.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
 
-        items = Item.objects.filter(company_id=comp_id)[offset:offset + limit]
+        items = Item.objects.filter(company_id=comp_id,branch_id=branch_id)[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -209,9 +210,9 @@ def getitemshortbycompanyid(request, comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def ShortItemAll(request,comp_id):
+def ShortItemAll(request,comp_id,branch_id):
     # companies = Company.objects.filter(user=request.user).values_list('company_id', flat=True)
-    item = Item.objects.filter(company_id=comp_id)
+    item = Item.objects.filter(company_id=comp_id,branch_id=branch_id)
     serializer = ShortItemAllSerializer(item, many=True)
     return Response(serializer.data)
 
@@ -319,7 +320,7 @@ class ItemUpdateViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getItemDetailsByItemName(request,company_id, name):
+def getItemDetailsByItemName(request,company_id, name,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -327,9 +328,9 @@ def getItemDetailsByItemName(request,company_id, name):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count":Item.objects.filter(name__icontains=name,company_id=company_id).count()}
+                "count":Item.objects.filter(name__icontains=name,company_id=company_id,branch_id=branch_id).count()}
     
-    instance = Item.objects.filter(name__icontains=name,company_id=company_id)[offset:offset + limit]
+    instance = Item.objects.filter(name__icontains=name,company_id=company_id,branch_id=branch_id)[offset:offset + limit]
     serializer = ItemSerializer(instance, many=True)
     
     response['results'] = ItemSerializer(instance, many=True).data
@@ -343,7 +344,7 @@ def getItemDetailsByItemName(request,company_id, name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getItemDetailsByItemCatagory(request, company_id,item_category):
+def getItemDetailsByItemCatagory(request, company_id,item_category,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -351,9 +352,9 @@ def getItemDetailsByItemCatagory(request, company_id,item_category):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count":Item.objects.filter(item_category__icontains=item_category,company_id=company_id).count()}
+                "count":Item.objects.filter(item_category__icontains=item_category,company_id=company_id,branch_id=branch_id).count()}
     
-    instance = Item.objects.filter(item_category__icontains=item_category,company_id=company_id)[offset:offset + limit]
+    instance = Item.objects.filter(item_category__icontains=item_category,company_id=company_id,branch_id=branch_id)[offset:offset + limit]
     serializer = ItemSerializer(instance, many=True)
     
     response['results'] = ItemSerializer(instance, many=True).data

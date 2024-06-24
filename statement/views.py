@@ -35,15 +35,15 @@ class FileUploadView(APIView):
     authentication_classes = [TokenAuthentication]
     
 
-    def get(self,request,company_id,filename=None,bank_name=None):
+    def get(self,request,company_id,filename=None,bank_name=None,branch_id=None):
         limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
         offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
         if filename and company_id:
-            data = FileUpload.objects.filter(company_id=company_id,filename__icontains=filename)[offset:offset + limit]
+            data = FileUpload.objects.filter(company_id=company_id,branch_id=branch_id,filename__icontains=filename)[offset:offset + limit]
         elif company_id and bank_name:
-            data = FileUpload.objects.filter(company_id=company_id, bank_id__name__icontains=bank_name)[offset:offset + limit]
+            data = FileUpload.objects.filter(company_id=company_id,branch_id=branch_id, bank_id__name__icontains=bank_name)[offset:offset + limit]
         elif company_id:
-            data = FileUpload.objects.filter(company_id=company_id)[offset:offset + limit]
+            data = FileUpload.objects.filter(company_id=company_id,branch_id=branch_id)[offset:offset + limit]
             # Build the response links for pagination
         else:
             return Response(status=400)

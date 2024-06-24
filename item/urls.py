@@ -36,9 +36,9 @@ urlpatterns = [
     #path('getitem', views.itemCreation, name='item'),
     #path('getitemshort', views.ShortItemDetails, name='item'),
     path('getitemshortbycompanyid/<uuid:comp_id>/', getitemshortbycompanyid, name='item'),
-    path('getitemshortAllbycompanyid/<uuid:comp_id>/',ShortItemAll),
+    path('getitemshortAllbycompanyid/<uuid:comp_id>/<uuid:branch_id>/',ShortItemAll),
     #get the item short by company id wise
-    path('getitemshortpaginationbycompanyid/<uuid:comp_id>/', getitemshortpaginationbycompanyid, name='item'),
+    path('getitemshortpaginationbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', getitemshortpaginationbycompanyid, name='item'),
     # get the item in item id wise
     path('getitembyid/<uuid:pk>/', itemDetail, name='getitembyid'),
     #updating the a item by id wise
@@ -51,19 +51,19 @@ urlpatterns = [
     #Weightd Avarage cost api its inventory methos in inventory section
     path('getwacstockdetailsbyitemid/<uuid:item_id>/', getWACstock_details, name='WACStock_Details'),
     #item stock report to chekc stock in and stock out
-    path('getitemstockreport/<from_date>/<to_date>/<uuid:comp_id>/', getitemstockreport, name='getitemstockreport'),
+    path('getitemstockreport/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/', getitemstockreport, name='getitemstockreport'),
     #geting the only item stock amount value
     path('getitemamountvalue/<uuid:item_id>/', getstockitemamountvalue, name='getstockitemamountvalue'),
     #addjustment short by company id wise
-    path('addjustmentshortbycompanyid/<uuid:company_id>/', adjustmentshortbycompanyid, name='adjustmentshortbycompanyid'),
+    path('addjustmentshortbycompanyid/<uuid:company_id>/<uuid:branch_id>/', adjustmentshortbycompanyid, name='adjustmentshortbycompanyid'),
     #Stock adjustment full view 
     path('fullviewadj/<uuid:adj_id>/',addjustmentfullview, name='addjustmentfullview'),
     #Inventory valutiion 
     path('getstockiteminventoyvalution/<uuid:item_id>/', getstockiteminventoyvalution, name='getstockiteminventoyvalution'),
-    path('getItemDetailsByItemName/<uuid:company_id>/<str:name>/', getItemDetailsByItemName, name='getItemDetailsByItemName'),
-    path('getItemDetailsByItemCatagory/<uuid:company_id>/<str:item_category>/', getItemDetailsByItemCatagory, name='getItemDetailsByItemCatagory'),
+    path('getItemDetailsByItemName/<uuid:company_id>/<uuid:branch_id>/<str:name>/', getItemDetailsByItemName, name='getItemDetailsByItemName'),
+    path('getItemDetailsByItemCatagory/<uuid:company_id>/<uuid:branch_id>/<str:item_category>/', getItemDetailsByItemCatagory, name='getItemDetailsByItemCatagory'),
     path('getAdjustmentDetailsByItemName/<uuid:company_id>/<str:name>/', getAdjustmentDetailsByItemName, name='getAdjustmentDetailsByItemName'),
     path('getAdjustmentDetailsBystatus/<str:track_inventory>/', getAdjustmentDetailsBystatus, name='getAdjustmentDetailsBystatus'),
-    path('getAdjustmentDetailsByReference/<uuid:company_id>/<str:reference>/', getAdjustmentDetailsByReference),
-    path('getAdjustmentDetailsByType/<uuid:company_id>/<str:typ>/', getAdjustmentDetailsByType),
+    path('getAdjustmentDetailsByReference/<uuid:company_id>/<uuid:branch_id>/<str:reference>/', getAdjustmentDetailsByReference),
+    path('getAdjustmentDetailsByType/<uuid:company_id>/<uuid:branch_id>/<str:typ>/', getAdjustmentDetailsByType),
 ]

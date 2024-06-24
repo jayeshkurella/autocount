@@ -34,6 +34,7 @@ class DashboardTotal(models.Model):
 
 class AccountReport(models.Model):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    branch_id = models.UUIDField(blank=True,null=True)
     account_name = models.CharField(max_length=100, blank=True, default='null', null=True)
     account_type = models.CharField(max_length=100, blank=True, default='null', null=True)
     account_head = models.CharField(max_length=100, blank=True, default='null', null=True)
@@ -67,6 +68,7 @@ class AccountBalance(models.Model):
 
 class PurchaseGst(models.Model):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    branch_id = models.UUIDField(blank=True, null=True)
     date = models.DateField(blank=True,null=True)
     bill_serial = models.CharField(max_length=50, blank=True, default='null', null=True)
     module = models.CharField(max_length=20, blank=True, default='null', null=True)
@@ -84,6 +86,7 @@ class PurchaseGst(models.Model):
 
 class SalesGst(models.Model):
     company_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    branch_id = models.UUIDField(blank=True,null=True)
     date = models.DateField(blank=True,null=True)
     invoice_serial = models.CharField(max_length=50, blank=True, default='null', null=True)
     module = models.CharField(max_length=20, blank=True, default='null', null=True)
@@ -112,6 +115,7 @@ class GSTR3B(models.Model):
     cgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     company_id = models.CharField(max_length=100, blank=True, default='null', null=True)
+    branch_id = models.UUIDField(blank=True, null=True)
     supplier_name = models.CharField(max_length=100, blank=True, default='null', null=True)
     class Meta:
         managed = False
@@ -124,7 +128,7 @@ class CashBook(models.Model):
     account = models.CharField(max_length=20, blank=True, default='null', null=True)
     debit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     credit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
-
+    branch_id = models.UUIDField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -140,7 +144,7 @@ class GSTR2A(models.Model):
     igst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     sgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     cgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
-
+    branch_id = models.UUIDField(blank=True, null=True)
     company_id = models.CharField(max_length=100, blank=True, default='null', null=True)
     total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     class Meta:
@@ -157,7 +161,7 @@ class GSTR2B(models.Model):
     igst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     sgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     cgst_total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
-
+    branch_id = models.UUIDField(blank=True, null=True)
     company_id = models.CharField(max_length=100, blank=True, default='null', null=True)
     total = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     class Meta:
@@ -172,6 +176,7 @@ class BankBook(models.Model):
     debit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     credit = models.DecimalField(decimal_places=2, max_digits=15, blank=True, null=True)
     trans_status = models.CharField(max_length=20, blank=True, default='null', null=True)
+    branch_id = models.UUIDField(blank=True, null=True)
     class Meta:
         managed = False
         db_table = 'bank_book'

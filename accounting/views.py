@@ -95,10 +95,10 @@ class new1journalViewSet(viewsets.ModelViewSet):
       
         #check the null fields
         branch_id=journal_data["branch_id"]
-        if branch_id is not None:
-            branch_id=Branch.objects.get(branch_id=branch_id)
+        branch_id=Branch.objects.get(branch_id=branch_id)
             
         company_id=journal_data["company_id"]
+
         if company_id is not None:
             company_id=Company.objects.get(company_id=company_id)
             
@@ -171,6 +171,7 @@ class new1journalViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
                 company_id=company_id,
+                branch_id=branch_id,
                 customer_id=customer,
                 vendor_id=vendor)
             dnmast.save()
@@ -230,23 +231,23 @@ def getmastermanualjournalshortbymjid(request,pk):
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
 
-def getmanualjournalshortbycompanyid(request,comp_id):
+def getmanualjournalshortbycompanyid(request,comp_id,branch_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    
+    objs = ManualJournal.objects.filter(company_id=comp_id,branch_id=branch_id)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": ManualJournal.objects.filter(company_id=comp_id).count()
+        "count": objs.count()
     }
     
     # Get the company object by comp_id and apply pagination
     try:
 
-        manualjournal = ManualJournal.objects.filter(company_id=comp_id).order_by('-created_date')[offset:offset + limit]
+        manualjournal = objs.order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     response['results'] = JoinJournalTransSerializer(manualjournal, many=True).data
@@ -545,11 +546,13 @@ class ManualJournalupdateViewsets(viewsets.ModelViewSet):
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
 
-def getMJDetailsByserial(request, company_id,journal_serial):
+def getMJDetailsByserial(request, company_id,journal_serial,branch_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    mjs = ManualJournal.objects.filter(company_id=company_id,journal_serial_no__icontains=journal_serial)
+    mjs = ManualJournal.objects.filter(company_id=company_id,
+                                       branch_id=branch_id,
+                                       journal_serial_no__icontains=journal_serial)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
@@ -567,11 +570,13 @@ def getMJDetailsByserial(request, company_id,journal_serial):
 @renderer_classes([JSONRenderer])
 @authentication_classes([TokenAuthentication])
 
-def getMJDetailsByreference(request, company_id,journal_ref):
+def getMJDetailsByreference(request, company_id,journal_ref,branch_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-    mjs = ManualJournal.objects.filter(company_id=company_id,journal_ref_no__icontains=journal_ref)
+    mjs = ManualJournal.objects.filter(company_id=company_id,
+                                       branch_id=branch_id,
+                                       journal_ref_no__icontains=journal_ref)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {

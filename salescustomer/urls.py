@@ -68,7 +68,7 @@ urlpatterns = [
     path('', include(router.urls)),
     path('customer', customerList.as_view()),#remove add from here List will be display
     path('getcustomer', customerList.as_view()),   
-    path('getpaymentterms/<uuid:company_id>',PaymentTermView.as_view()),
+    path('getpaymentterms/<uuid:company_id>/<uuid:branch_id>/',PaymentTermView.as_view()),
     #get customer opening balance
     path('getcustomerob', CustomerGenericAPIView.as_view()),#customer opening balance join
     
@@ -76,10 +76,10 @@ urlpatterns = [
     path('getcustomershort', ShortCustomerDetails, name='customer'),
 
     #get customer by company id
-    path('getcustomershortbycompanyid/<uuid:comp_id>/', customershortbycompanyid, name='customer'),
-    path('getcustomershortpaginationbycompanyid/<uuid:comp_id>/', customershortbypaginationcompanyid, name='customer'),
-    path('getallcustomershortbycompanyid/<uuid:comp_id>/', customerallshortbycompanyid, name='customer'),
-    path('getallcustomershortbycompanyid/<uuid:comp_id>/<str:customer_name>/', customernameallshortbycompanyid, name='customer'),
+    path('getcustomershortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', customershortbycompanyid, name='customer'),
+    path('getcustomershortpaginationbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', customershortbypaginationcompanyid, name='customer'),
+    path('getallcustomershortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', customerallshortbycompanyid, name='customer'),
+    path('getallcustomershortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/<str:customer_name>/', customernameallshortbycompanyid, name='customer'),
     #Customer by name   
     path('getcustomerbyname/', customername, name='customer'), 
 
@@ -93,7 +93,7 @@ urlpatterns = [
     path('carffile_download/<uuid:ca_id>/',CARFFileDownloadListAPIView.as_view()),
     path('Downloadcarf/<str:file_name>',download_carf),
     path('DownloadCAR/<uuid:comp_id>/<uuid:pr_id>/',download_carf_data),
-    path('getcarefundshortbycompanyid/<uuid:comp_id>/',carefundshortbycompanyid, name='carefundshortbycompanyid'),
+    path('getcarefundshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/',carefundshortbycompanyid, name='carefundshortbycompanyid'),
     path('getsalescaby_id/<uuid:pk>/', CustomerAdvGenericAPIView.as_view()),
     path('getsalescatransactionbyca_id/<uuid:ca_id>/',salescabyid, name='salescabyid'),
     path('carffile_download/<uuid:ca_id>/',CARFFileDownloadListAPIView.as_view()),
@@ -111,7 +111,7 @@ urlpatterns = [
     path('estimatepdf/<uuid:estimate_id>/',EstimateGeneratePdf.as_view()),
     # for download the pdf
     path('estimatepdf_download/', EstimateDownloadPdf.as_view(),name='DownloadPdf'),
-    path('getestimateshortbycompanyid/<uuid:comp_id>/', getestimateshortbycompanyid, name='estimate'),
+    path('getestimateshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', getestimateshortbycompanyid, name='estimate'),
      path('Downloadest/<str:file_name>',download_est),
     path('DownloadEST/<uuid:comp_id>/<uuid:est_id>/',download_est_data),
 
@@ -131,16 +131,16 @@ urlpatterns = [
     path('salesorderpdf/<uuid:salesorder_id>/',SalesorderGeneratePdf.as_view()),
     # for download the pdf
     path('salesorderpdf_download/', SalesorderDownloadPdf.as_view(),name='DownloadPdf'),
-    path('getsalesordershortbycompanyid/<uuid:comp_id>/', getsalesordershortbycompanyid, name='salesorder'),
+    path('getsalesordershortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', getsalesordershortbycompanyid, name='salesorder'),
      path('Downloadso/<str:file_name>',download_so),
-    path('DownloadSO/<uuid:comp_id>/<uuid:so_id>/',download_so_data),
+    path('DownloadSO/<uuid:comp_id>/<uuid:branch_id>/<uuid:so_id>/',download_so_data),
    
    
     #Delivery challan    
     path('getdc', DcItemGenericAPIView.as_view()),#so Item get api url
     path('getdcbyid/<uuid:pk>/', DcItemGenericAPIView.as_view()),
     path('getdcshort', ShortDeliveryChallanDetails, name='getdcshort'),    
-    path('getdcshortbycompanyid/<uuid:comp_id>/', dcshortbycompanyid, name='dc'),#get dc by company id
+    path('getdcshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', dcshortbycompanyid, name='dc'),#get dc by company id
     path('dcfile_download/<uuid:dc_id>/',DelivarychallanFileDownloadListAPIView.as_view()),
     #for view the pdf
     path('dcpdf/<uuid:dc_id>/',DelivaryChallenGeneratePdf.as_view()),
@@ -153,7 +153,7 @@ urlpatterns = [
     path('getcreditnote', CreditNoteItemGenericAPIView.as_view()),#credit note Item get api url
     path('getcreditnotebyid/<uuid:pk>/', CreditNoteItemGenericAPIView.as_view()), # get full details by id
     path('getcreditnoteshort', ShortCreditNoteDetails, name='getcreditnoteshort'),
-    path('getcreditnoteshortbycompanyid/<uuid:comp_id>/', cnshortbycompanyid, name='getcreditnoteshortbycompanyid'), # get credit note by company id 
+    path('getcreditnoteshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', cnshortbycompanyid, name='getcreditnoteshortbycompanyid'), # get credit note by company id
     path('getsalescnreftransactionshortbycn_id/<uuid:form_id>/', salescntransactionshortbycnid, name='salescntransactionshortbycnid'), # get credit note by company id 
     
     # path('getcreditnotejournaltransactionbycnid/<uuid:pk>/', creditnotejournaltransactionDetail, name='gecreditnotejournaltransactionbycnid'), # get credit note journal  transaction by credit note id 
@@ -175,7 +175,7 @@ urlpatterns = [
     #path('getinvoicebycustomerid', salescustomer.views.invoiceList.as_view()),
     path('getinvoiceshort', ShortInvoiceDetails, name='getinvoiceshort'),
     path('getAllPeginatedInvoiceDetails/', getAllPeginatedInvoiceDetails),
-    path('getinvoiceshortbycompanyid/<uuid:comp_id>/', invoiceshortbycompanyid, name='getinvoiceshortbycompanyid'),
+    path('getinvoiceshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', invoiceshortbycompanyid, name='getinvoiceshortbycompanyid'),
     path('getinvoicebycustomerid/<uuid:pk>/', invoicebycustomerid, name='getinvoicebycustomerid'),#get invoices by customer id
     # path('getinvoicejournaltransaction', invoicejournaltransactionList.as_view()),
     # path('getinvoicejournaltransactionbyinvoiceid/<uuid:pk>/', invoicejournaltransactionDetail, name='getinvoicejournaltransactionbyinvoiceid'), # get invoice journal  transaction by invoice id 
@@ -197,7 +197,7 @@ urlpatterns = [
 
 
    # Payment mode 
-    path('getpaymentmode/<uuid:comp_id>', paymentModeView.as_view()),
+    path('getpaymentmode/<uuid:comp_id>/<uuid:branch_id>/', paymentModeView.as_view()),
 
     # Payment Receive 
 
@@ -205,7 +205,7 @@ urlpatterns = [
     path('getpaymentreceivebyid/<uuid:pk>/', prfullview,name='prfullview'),
     path('getmydata/<uuid:pk>/', prfullview,name='prfullview'),
 
-    path('getprshortbycompanyid/<uuid:comp_id>/', prshortbycompanyid, name='getprshortbycompanyid'),
+    path('getprshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', prshortbycompanyid, name='getprshortbycompanyid'),
     
     
    
@@ -216,10 +216,10 @@ urlpatterns = [
     path('prpdf_download/', PRDownloadPdf.as_view(),name='DownloadPdf'),
 
     # Employee
-    path('getemployee/<uuid:comp_id>', employeeList.as_view()),
-    path('getemployeeAll/<uuid:comp_id>', employeeAllList),
+    path('getemployee/<uuid:comp_id>/<uuid:branch_id>/', employeeList.as_view()),
+    path('getemployeeAll/<uuid:comp_id>/<uuid:branch_id>/', employeeAllList),
     # TCS
-    path('gettcs/<uuid:comp_id>', tcsList.as_view()),
+    path('gettcs/<uuid:comp_id>/<uuid:branch_id>/', tcsList.as_view()),
     
     path('Downloadpr/<str:file_name>',download_pr),
     path('DownloadPR/<uuid:comp_id>/<uuid:pr_id>/',download_pr_data),
@@ -247,24 +247,24 @@ urlpatterns = [
     path('getestimatebyest_id/<uuid:est_id>/',getest_byestid),
     path('getcoatransactionsbycustomer_id/<uuid:from_to_id>',getJRNLTransbyCUSTOMERID),
     path('getjrnlbyformid/<uuid:form_id>',getJRNLbyFormID),
-    path('getCustomerDetailsByCustomerName/<uuid:company_id>/<str:customer_name>/',getCustomerDetailsByCustomerName),
-    path('getCustomerDetailsByCustomerMobileNo/<uuid:company_id>/<str:customer_mobile>/',getCustomerDetailsByCustomerMobileNo),
-    path('getEsatimateDetailsByEstimateNumber/<uuid:company_id>/<str:est_serial>/',getEsatimateDetailsByEstimateNumber),
-    path('getSODetailsBySoNumber/<uuid:company_id>/<str:so_serial>/',getSODetailsBySoNumber),
-    path('getDCDetailsByDC_Serial/<uuid:company_id>/<str:dc_serial>/',getDCDetailsByDC_Serial),
-    path('getInvoiceDetailsByInvoice_Serial/<uuid:company_id>/<str:invoice_serial>/',getInvoiceDetailsByInvoice_Serial),
-    path('getPRDetailsByPR_number/<uuid:company_id>/<str:payment_serial>/',getPRDetailsByPR_number),
-    path('getPRAdvDetailsByPR_number/<uuid:company_id>/<str:payment_serial>/',getPRAdvDetailsByPR_number),
-    path('getCNDetailsByCN_number/<uuid:company_id>/<str:cn_serial>/',getCNDetailsByCN_number),
+    path('getCustomerDetailsByCustomerName/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getCustomerDetailsByCustomerName),
+    path('getCustomerDetailsByCustomerMobileNo/<uuid:company_id>/<uuid:branch_id>/<str:customer_mobile>/',getCustomerDetailsByCustomerMobileNo),
+    path('getEsatimateDetailsByEstimateNumber/<uuid:company_id>/<uuid:branch_id>/<str:est_serial>/',getEsatimateDetailsByEstimateNumber),
+    path('getSODetailsBySoNumber/<uuid:company_id>/<uuid:branch_id>/<str:so_serial>/',getSODetailsBySoNumber),
+    path('getDCDetailsByDC_Serial/<uuid:company_id>/<uuid:branch_id>/<str:dc_serial>/',getDCDetailsByDC_Serial),
+    path('getInvoiceDetailsByInvoice_Serial/<uuid:company_id>/<uuid:branch_id>/<str:invoice_serial>/',getInvoiceDetailsByInvoice_Serial),
+    path('getPRDetailsByPR_number/<uuid:company_id>/<uuid:branch_id>/<str:payment_serial>/',getPRDetailsByPR_number),
+    path('getPRAdvDetailsByPR_number/<uuid:company_id>/<uuid:branch_id>/<str:payment_serial>/',getPRAdvDetailsByPR_number),
+    path('getCNDetailsByCN_number/<uuid:company_id>/<uuid:branch_id>/<str:cn_serial>/',getCNDetailsByCN_number),
     #getEstimateshortbyCustomer_name
-    path('getEstimateshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getEstimateshortbyCustomer_name),
-    path('getCADetailsBypm_serial/<uuid:company_id>/<str:payment_serial>/',getCADetailsBypm_serial),
-    path('getInvoiceshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getInvoiceshortbyCustomer_name),
-    path('getCNshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getCNshortbyCustomer_name),
-    path('getSOshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getSOshortbyCustomer_name),
-    path('getDCshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getDCshortbyCustomer_name),
-    path('getPRshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getPRshortbyCustomer_name),
-    path('getPRAdvshortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getPRAdvshortbyCustomer_name),
-    path('getCAhortbyCustomer_name/<uuid:company_id>/<str:customer_name>/',getCAhortbyCustomer_name),
-    path('getInvoiceSerial/<uuid:comp_id>',getCurrentInvoiceId)
+    path('getEstimateshortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getEstimateshortbyCustomer_name),
+    path('getCADetailsBypm_serial/<uuid:company_id>/<uuid:branch_id>/<str:payment_serial>/',getCADetailsBypm_serial),
+    path('getInvoiceshortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getInvoiceshortbyCustomer_name),
+    path('getCNshortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getCNshortbyCustomer_name),
+    path('getSOshortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getSOshortbyCustomer_name),
+    path('getDCshortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getDCshortbyCustomer_name),
+    path('getPRshortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getPRshortbyCustomer_name),
+    path('getPRAdvshortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getPRAdvshortbyCustomer_name),
+    path('getCAhortbyCustomer_name/<uuid:company_id>/<uuid:branch_id>/<str:customer_name>/',getCAhortbyCustomer_name),
+    path('getInvoiceSerial/<uuid:comp_id>/<uuid:branch_id>/',getCurrentInvoiceId)
     ]

@@ -379,8 +379,18 @@ class COATransactionsGenericAPIView(generics.GenericAPIView, mixins.ListModelMix
 @authentication_classes([TokenAuthentication])
 def getJRNLTransbyCoaId(self,from_to_id):
     objs = TransactionDetail.objects.filter(account=from_to_id)
+    print(objs)
     serializer = TransactionDetailSerializer(objs,many=True)
     return Response(serializer.data,status=200)
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+def getJRNLTransbyId(self,from_to_id):
+    objs = TransactionDetail.objects.filter(L1detail_id=from_to_id)
+    print(objs)
+    serializer = TransactionDetailSerializer(objs,many=True)
+    return Response(serializer.data,status=200)
+
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 

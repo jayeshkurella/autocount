@@ -35,9 +35,9 @@ urlpatterns = [
     path('getmanualjournalshort', views.shortmanualjournalDetails, name='mj'),
     #path('getmanualjournalbyid/<uuid:pk>/', views.manualjournalDetail, name='getmjbyid'),    
     path('updatemanualjournalbyid/<uuid:pk>/', views.manualjournalupdate, name='updatemjbyid'),
-    path('getmanualjournalshortbycompanyid/<uuid:comp_id>/', views.getmanualjournalshortbycompanyid, name='manualjournal'),
-    path('getMJDetailsByserial/<uuid:company_id>/<str:journal_serial>/',views.getMJDetailsByserial),
-    path('getMJDetailsByreference/<uuid:company_id>/<str:journal_ref>/',views.getMJDetailsByreference)
+    path('getmanualjournalshortbycompanyid/<uuid:comp_id>/<uuid:branch_id>/', views.getmanualjournalshortbycompanyid, name='manualjournal'),
+    path('getMJDetailsByserial/<uuid:company_id>/<uuid:branch_id>/<str:journal_serial>/',views.getMJDetailsByserial),
+    path('getMJDetailsByreference/<uuid:company_id>/<uuid:branch_id>/<str:journal_ref>/',views.getMJDetailsByreference)
 ]
 
 # urlpatterns = [

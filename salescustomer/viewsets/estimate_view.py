@@ -97,8 +97,8 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
             tcs_id=None
         
         Branch_id = estimate_data["branch_id"]
-        if Branch_id is not None:
-            Branch_id = Branch.objects.get(branch_id=Branch_id)
+        branch_id = Branch.objects.get(branch_id=Branch_id)
+
 
         estimate_items = estimate_data["estimate_items"]
         comp_id = Company.objects.get(company_id=estimate_data["company_id"])
@@ -136,7 +136,7 @@ class estimateitemsViewSet(viewsets.ModelViewSet):
                                               igst_total=estimate_data['igst_total'],
                                               attach_file=estimate_file_data,
                                               company_id=comp_id,
-                                              branch_id=Branch_id,
+                                              branch_id=branch_id,
                                               customer_id=cust_id,
                                               tcs_id=tcs_id,
                                               emp_id=employee_id)
@@ -313,7 +313,7 @@ class estimateList(generics.ListAPIView):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def getestimateshortbycompanyid(request, comp_id):
+def getestimateshortbycompanyid(request, comp_id,branch_id):
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
@@ -323,13 +323,12 @@ def getestimateshortbycompanyid(request, comp_id):
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": Estimate.objects.filter(company_id=comp_id).count()
+        "count": Estimate.objects.filter(company_id=comp_id,branch_id=branch_id).count()
     }
     
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        estimate = Estimate.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+        estimate = Estimate.objects.filter(company_id=comp_id,branch_id=branch_id).order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
     
@@ -562,7 +561,7 @@ def getest_byestid(request, est_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getEsatimateDetailsByEstimateNumber(request, est_serial,company_id):
+def getEsatimateDetailsByEstimateNumber(request, est_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
@@ -570,9 +569,9 @@ def getEsatimateDetailsByEstimateNumber(request, est_serial,company_id):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": Estimate.objects.filter(company_id=company_id,est_serial__icontains=est_serial).count()}
+                "count": Estimate.objects.filter(company_id=company_id,est_serial__icontains=est_serial,branch_id=branch_id).count()}
     
-    instance = Estimate.objects.filter(company_id=company_id,est_serial__icontains=est_serial)[offset:offset + limit]
+    instance = Estimate.objects.filter(company_id=company_id,est_serial__icontains=est_serial,branch_id=branch_id)[offset:offset + limit]
     serializer = EstimateSerializer(instance, many=True)
     
     response['results'] = EstimateSerializer(instance, many=True).data
@@ -584,7 +583,7 @@ import time
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getEstimateshortbyCustomer_name(request,customer_name,company_id):
+def getEstimateshortbyCustomer_name(request,customer_name,company_id,branch_id):
     
     
     
@@ -594,9 +593,11 @@ def getEstimateshortbyCustomer_name(request,customer_name,company_id):
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": SalesCustomer.objects.filter(company_id=company_id).count()}
+                "count": SalesCustomer.objects.filter(company_id=company_id,branch_id=branch_id).count()}
     start_time = time.time()
-    coa = Estimate.objects.filter(company_id=company_id,customer_id__customer_name__icontains=customer_name)
+    coa = Estimate.objects.filter(company_id=company_id,
+                                  branch_id=branch_id,
+                                  customer_id__customer_name__icontains=customer_name)
 
     serializer = EstimateSerializer(coa, many=True)
     

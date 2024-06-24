@@ -872,6 +872,7 @@ def generate_invoice_pdf(data,output_path):
     company_id = data['company_id']['company_id']
     obj = Company.objects.get(company_id=company_id)
     print(obj.logo_image)
+    print(data)
     html = render(None, "core/invoice.html", data)
     return html
     # return None

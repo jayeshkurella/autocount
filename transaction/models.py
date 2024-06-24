@@ -46,7 +46,8 @@ class MasterTransaction(BaseDateid):
     comp_yearid= models.CharField(max_length=150, blank=True, default='null', null=True)
     company_id=models.ForeignKey(Company,on_delete=models.SET_NULL,null=True)
     branch_id=models.ForeignKey(Branch,on_delete=models.SET_NULL,null=True)
-    attach_file = models.FileField(default='null', blank=True, null=True)  
+    attach_file = models.FileField(default='null', blank=True, null=True)
+
     class Meta:
         verbose_name_plural = 'Master_Transaction'
         ordering = ['-created_date']

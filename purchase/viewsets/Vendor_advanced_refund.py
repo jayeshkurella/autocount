@@ -70,8 +70,8 @@ class Vendor_AdvancedRefundModelViewSets(viewsets.ModelViewSet):
         print(vendor_advanced_data)
         va_file_data = request.FILES.get('attach_file')
         branch_id=vendor_advanced_data["branch_id"]
-        if branch_id is not None:
-            branch_id=Branch.objects.get(branch_id=branch_id)
+        branch_id = Branch.objects.get(branch_id=branch_id)
+
 
         company_id=vendor_advanced_data["company_id"]
         if company_id is not None:
@@ -330,24 +330,24 @@ def getVARJournalTransaction(self,va_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def varshortbycompanyid(request, comp_id):
+def varshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-
+    objs = VendorAdvanced.objects.filter(company_id=comp_id,branch_id=branch_id)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": VendorAdvanced.objects.filter(company_id=comp_id).count()
+        "count": objs.count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = VendorAdvanced.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        items = objs.order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -432,17 +432,18 @@ def download_va(request, file_name):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getVADetailsBypm_serial(request, payment_serial,comp_id):
+def getVADetailsBypm_serial(request, payment_serial,comp_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    
+    objs = VendorAdvanced.objects.filter(payment_serial__icontains=payment_serial,
+                                             company_id=comp_id,branch_id=branch_id)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-                "count": VendorAdvanced.objects.filter(company_id=comp_id).count()}
+                "count": objs.count()}
     
-    instance = VendorAdvanced.objects.filter(payment_serial__icontains=payment_serial,company_id=comp_id)[offset:offset + limit]
+    instance = objs[offset:offset + limit]
     response['results'] = VendorAdvancedSerializer(instance, many=True).data
     return Response(response)
 
@@ -450,10 +451,12 @@ def getVADetailsBypm_serial(request, payment_serial,comp_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPMAdvshortbyVendor_name(request, vendor_name, company_id):
+def getPMAdvshortbyVendor_name(request, vendor_name, company_id,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    cas = VendorAdvanced.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    cas = VendorAdvanced.objects.filter(company_id=company_id,
+                                        branch_id=branch_id,
+                                        vendor_id__vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

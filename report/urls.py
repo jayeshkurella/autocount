@@ -31,10 +31,10 @@ urlpatterns = [
     #Balance Sheat  Deatils
     path('getbalancesheat_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getbalancesheat_to_from_date),
     path('getbalancesheat_range_date/<from_date>/<to_date>/<uuid:comp_id>/',BalanceSheetView.as_view()),
-    path('getbalancesheet/<from_date>/<to_date>/<uuid:comp_id>/',BalanceSheetReportView.as_view()),
+    path('getbalancesheet/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/',BalanceSheetReportView.as_view()),
 
     path('getprofit_and_loss_to_from_date/<from_date>/<to_date>/<uuid:comp_id>/',views.getprofit_loss_to_from_date),
-    path('getprofit_and_loss/<from_date>/<to_date>/<uuid:comp_id>/',ProfitLossReportView.as_view()),
+    path('getprofit_and_loss/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/',ProfitLossReportView.as_view()),
 
     path('DownloadReport/<report_file>', views.download_a_report),
  
@@ -46,38 +46,38 @@ urlpatterns = [
 #GST Report
 #this Report Description Added in View File check first domain Konwladge
     path('getsalesgstreport/<from_date>/<to_date>/<uuid:comp_id>/',views.getsales_gstreport_bycompanyid),
-    path('getsalesgst/<from_date>/<to_date>/<uuid:comp_id>/',views.getsales_gst_bycompanyid),
+    path('getsalesgst/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/',views.getsales_gst_bycompanyid),
     path('getpurchasegstreport/<from_date>/<to_date>/<uuid:comp_id>/',views.getpurchase_gstreport_bycompanyid),
-    path('getpurchasegst/<from_date>/<to_date>/<uuid:comp_id>/',views.getpurchase_gst_bycompanyid),
+    path('getpurchasegst/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/',views.getpurchase_gst_bycompanyid),
     path('get3Breportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get3Bs_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
-    path('get3Breport/<from_date>/<to_date>/<uuid:comp_id>/', views.getGSTR3bBydate),
-    path('get2Areport/<from_date>/<to_date>/<uuid:comp_id>/', views.getGSTR2aBydate),
-    path('get2Breport/<from_date>/<to_date>/<uuid:comp_id>/', views.getGSTR2bBydate),
+    path('get3Breport/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/', views.getGSTR3bBydate),
+    path('get2Areport/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/', views.getGSTR2aBydate),
+    path('get2Breport/<from_date>/<to_date>/<uuid:comp_id>/<uuid:branch_id>/', views.getGSTR2bBydate),
     path('get2Areportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get2A_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
     path('get2Breportscompanyid/<from_date>/<to_date>/<uuid:comp_id>/', views.get2B_gstreport_bycompanyid, name='get3B_gstreport_bycompanyid'),
     
     
     #Cash Book report Api Expolre Cash Book Report Domain Knowladge and the check the 
     #code and implemented report 
-    path('daybookreport/<uuid:comp_id>/<date>/',views.getDayBookReportLbydate),
+    path('daybookreport/<uuid:comp_id>/<uuid:branch_id>/<date>/',views.getDayBookReportLbydate),
     path('cashbookreport/<uuid:comp_id>/<from_date>/<to_date>/',views.getCashBookReportLbydate),
-    path('cashbook/<uuid:comp_id>/<from_date>/<to_date>/',views.getCashBookBydate),
+    path('cashbook/<uuid:comp_id>/<uuid:branch_id>/<from_date>/<to_date>/',views.getCashBookBydate),
     path('bankbookreport/<uuid:comp_id>/<from_date>/<to_date>/',views.getBankBookReportLbydate),
-    path('bankbook/<uuid:comp_id>/<from_date>/<to_date>/',views.getBankBookBydate),
+    path('bankbook/<uuid:comp_id>/<uuid:branch_id>/<from_date>/<to_date>/',views.getBankBookBydate),
     
     #Excel Report  and Download excel report 
     
     #Invoice Excel Report creating and Download this excel
-    path('InvoiceExcelReport/<uuid:comp_id>/<from_date>/<to_date>/',views.InvoiceExcelReport),
+    path('InvoiceExcelReport/<uuid:comp_id>/<uuid:branch_id>/<from_date>/<to_date>/',views.InvoiceExcelReport),
     path('Downloadexcel/<str:file_name>',views.download_Inv_Report_Excel),
     #Payment Recived Excel Report creating and Download this excel
-    path('PRExcelReport/<uuid:comp_id>/<from_date>/<to_date>/',views.PMRecieveExcelReport),
+    path('PRExcelReport/<uuid:comp_id>/<uuid:branch_id>/<from_date>/<to_date>/',views.PMRecieveExcelReport),
     path('DownloadPRexcel/<str:file_name>',views.download_PR_Report_Excel),
     #Bill Excel Report creating and Download this excel
-    path('BillExcelReport/<uuid:comp_id>/<from_date>/<to_date>/',views.BillExcelReport),
+    path('BillExcelReport/<uuid:comp_id>/<uuid:branch_id>/<from_date>/<to_date>/',views.BillExcelReport),
     path('DownloadBLexcel/<str:file_name>',views.download_Bill_Report_Excel),
     #Payment Made Excel Report creating and Download this excel
-    path('PMExcelReport/<uuid:comp_id>/<from_date>/<to_date>/',views.PMExcelReport),
+    path('PMExcelReport/<uuid:comp_id>/<uuid:branch_id>/<from_date>/<to_date>/',views.PMExcelReport),
     path('DownloadPMexcel/<str:file_name>',views.download_PM_Report_Excel),
     path('dashboard-report/<uuid:company_id>/',DashboardReportView.as_view())
 ]

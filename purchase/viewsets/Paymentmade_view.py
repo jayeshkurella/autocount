@@ -179,24 +179,24 @@ def getpaymentmade(request, pk):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def getpaymentmadeshortbycompanyid(request, comp_id):
+def getpaymentmadeshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-
+    objs = PaymentMade.objects.filter(company_id=comp_id,branch_id=branch_id)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": PaymentMade.objects.count()
+        "count": objs.count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
-        company = Company.objects.get(company_id=comp_id)
-        items = PaymentMade.objects.filter(company_id=company).order_by('-created_date')[offset:offset + limit]
+
+        items = objs.order_by('-created_date')[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -460,11 +460,13 @@ class MultipleBill_Paid_At_onetime(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPMDetailsBypm_serial(request, payment_serial,company_id):
+def getPMDetailsBypm_serial(request, payment_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    pms = PaymentMade.objects.filter(company_id=company_id,payment_serial__icontains=payment_serial)
+    pms = PaymentMade.objects.filter(company_id=company_id,
+                                     branch_id=branch_id,
+                                     payment_serial__icontains=payment_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -480,10 +482,12 @@ def getPMDetailsBypm_serial(request, payment_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getPMDetailsByvendor_name(request, company_id,vendor_name):
+def getPMDetailsByvendor_name(request, company_id,vendor_name,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    pms = PaymentMade.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    pms = PaymentMade.objects.filter(company_id=company_id,
+                                     branch_id=branch_id,
+                                     vendor_id__vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

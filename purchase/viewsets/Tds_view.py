@@ -29,7 +29,7 @@ class tdsList(APIView):
     authentication_classes=[TokenAuthentication]
     
     # @api_view Allow to define function that match http methods
-    def get(self, request, comp_id=None):
-        tds = TDS.objects.filter(company_id=comp_id)
+    def get(self, request, comp_id,branch_id):
+        tds = TDS.objects.filter(company_id=comp_id,branch_id=branch_id)
         serializer = tdsSerializer(tds, many=True)
         return Response(serializer.data)

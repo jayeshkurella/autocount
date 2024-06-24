@@ -15,7 +15,7 @@ from rest_framework import viewsets, generics, mixins
 from rest_framework.decorators import api_view
 from purchase.serializers.Vendor_serializers import VendordDNSerializer
 from purchase.models.Debitnote_model import DebitNote
-from company.models import Company,Company_Year
+from company.models import Company,Company_Year,Branch
 from company.serializers import CompanySerializer
 from purchase.serializers.Debitnote_serializers import DebitnoteSerializer,ShortDebitNoteSerializer,JoinDebitNoteItemSerializer,FoRPaginationShortDebitNoteSerializer
 from purchase.models import DebitItem
@@ -139,24 +139,24 @@ def debitnoteUpdate(request, pk):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 #
-def dnshortbycompanyid(request, comp_id):
+def dnshortbycompanyid(request, comp_id,branch_id):
     
     # Get the 'limit' and 'offset' parameters from the query string
     limit = int(request.GET.get('limit', 10))  # Default limit is 10 if not provided
     offset = int(request.GET.get('offset', 0))  # Default offset is 0 if not provided
-
+    objs = DebitNote.objects.filter(company_id=comp_id,branch_id=branch_id)
     # Build the response links for pagination
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {
         'next': url + f"?limit={limit}&offset={offset + limit}",
         'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
-        "count": DebitNote.objects.filter(company_id=comp_id).count()
+        "count": objs.count()
     }
 
     # Get the company object by comp_id and apply pagination
     try:
 
-        items = DebitNote.objects.filter(company_id=comp_id)[offset:offset + limit]
+        items = objs[offset:offset + limit]
     except Company.DoesNotExist:
         return Response("Company not found.", status=404)
 
@@ -238,6 +238,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
             
             
         comp_id = debitnote_data["company_id"]
+        branch_id = Branch.objects.get(branch_id=debitnote_data['branch_id'])
         if comp_id is not None:
             comp_id = Company.objects.get(company_id=comp_id)
             
@@ -404,7 +405,8 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
                             formname='Debit Note',
                             module='Purchase',
                             stage='Add Stages',
-                            date=debitnote_data["dn_date"],                
+                            date=debitnote_data["dn_date"],
+                                branch_id=branch_id,
                             company_id=comp_id)
                             current_assets_last_stock.amount = current_assets_last_stock.amount- remaining_unsold_items*stock_in_item.rate
                             current_stock = current_stock-remaining_unsold_items
@@ -428,7 +430,8 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
                             module='Purchase',
                             formname='Debit Note',
                             stage='Add Stages',
-                            date=debitnote_data["dn_date"],                
+                            date=debitnote_data["dn_date"],
+                                branch_id=branch_id,
                             company_id=comp_id)
                             
                             #append(Stock(0, item_to_sell, stock_in_item.rate))
@@ -470,6 +473,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
                             from_acc_subhead=account_payable.account_subhead,
                             from_acc_name=account_payable.account_name,
                             company_id=comp_id,
+                            branch_id=branch_id,
                             vendor_id=vendor_id)
                         stkmast.save()
                         print(stkmast.from_acc_type)
@@ -531,6 +535,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 vendor_id=vendor_id)
             dnmast.save()
                                                          
@@ -572,6 +577,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 vendor_id=vendor_id)
             dnmast.save()
             print('Sucessfully complted')
@@ -608,6 +614,7 @@ class DebitnoteItemViewSet(viewsets.ModelViewSet):
                 from_acc_head=FROM_COA.account_head,
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
+                branch_id=branch_id,
                 company_id=comp_id,
                 vendor_id=vendor_id)
             dnmast.save()
@@ -666,6 +673,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
 
         debitnote = DebitNote.objects.get(dn_id=pk)
         comp_id = Company.objects.get(company_id=debitnote_data["company_id"])
+        branch_id = Branch.objects.get(branch_id=debitnote_data["branch_id"])
         ven_id = Vendor.objects.get(
             vendor_id=debitnote_data["vendor_id"])
         debitnote.debit_note_items.all().delete()
@@ -785,6 +793,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
                                 module='Purchase',
                                 stage='Add Stages',
                                 date=debitnote_data["dn_date"],
+                                branch_id=branch_id,
                                 company_id=comp_id)
                             current_assets_last_stock.amount = current_assets_last_stock.amount - remaining_unsold_items * stock_in_item.rate
                             current_stock = current_stock - remaining_unsold_items
@@ -808,6 +817,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
                                 formname='Debit Note',
                                 stage='Add Stages',
                                 date=debitnote_data["dn_date"],
+                                branch_id=branch_id,
                                 company_id=comp_id)
 
                             # append(Stock(0, item_to_sell, stock_in_item.rate))
@@ -847,6 +857,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
                             from_acc_subhead=account_payable.account_subhead,
                             from_acc_name=account_payable.account_name,
                             company_id=comp_id,
+                            branch_id=branch_id,
                             vendor_id=ven_id)
                         stkmast.save()
                         print(stkmast.from_acc_type)
@@ -907,6 +918,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 vendor_id=ven_id)
 
 
@@ -939,6 +951,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 vendor_id=ven_id)
             dnmast.save()
             print('Sucessfully complted')
@@ -972,6 +985,7 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
                 from_acc_subhead=FROM_COA.account_subhead,
                 from_acc_name=FROM_COA.account_name,
                 company_id=comp_id,
+                branch_id=branch_id,
                 vendor_id=ven_id)
 
           
@@ -984,11 +998,13 @@ class DebitnoteUpdate3ViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getDNDetailsBydn_serial(request, dn_serial,company_id):
+def getDNDetailsBydn_serial(request, dn_serial,company_id,branch_id):
     
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    dns = DebitNote.objects.filter(company_id=company_id, dn_serial__icontains=dn_serial)
+    dns = DebitNote.objects.filter(company_id=company_id,
+                                   branch_id=branch_id,
+                                   dn_serial__icontains=dn_serial)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,
@@ -1003,10 +1019,12 @@ def getDNDetailsBydn_serial(request, dn_serial,company_id):
 @api_view(['GET'])
 @authentication_classes([TokenAuthentication])
 
-def getDNDetailsByvendor_name(request, company_id,vendor_name):
+def getDNDetailsByvendor_name(request, company_id,vendor_name,branch_id):
     limit = int(request.GET['limit'])
     offset = int(request.GET['offset'])
-    dns = DebitNote.objects.filter(company_id=company_id, vendor_id__vendor_name__icontains=vendor_name)
+    dns = DebitNote.objects.filter(company_id=company_id,
+                                   branch_id=branch_id,
+                                   vendor_id__vendor_name__icontains=vendor_name)
     url = str(request.build_absolute_uri()).split("?")[0]
     response = {'next': url + f"?limit={limit}&offset={offset + limit}",
                 'previous': url + f"?limit={limit}&offset={offset - limit}" if offset > 0 else None,

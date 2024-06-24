@@ -19,6 +19,7 @@ class Adjustment(BaseDateid):
     attach_file = models.FileField(default='null', blank=True, null=True)
     status= models.CharField(max_length=50, default='null', blank=True, null=True)
     company_id = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True)
+    branch_id = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True)
     warehouse_id=models.CharField(max_length=50, default='null', blank=True, null=True)
     company_yearid = models.ForeignKey(Company_Year, on_delete=models.SET_NULL, null=True)
     adjusted_qty=models.IntegerField(default=0,null=True)
