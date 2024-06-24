@@ -74,9 +74,10 @@ class SubUserView(APIView):
                         create_user.save()
                         token, created = Token.objects.get_or_create(user=create_user)
                         request.user.sub_users.add(create_user)
-                        print(role)
+                        branches = role_detail.pop('branches')
                         subuser = UserAccess.objects.create(**role_detail)
                         subuser.user=create_user
+                        subuser.branches.set(branches)
                         subuser.save()
                         return Response(status=201)
         return Response({"message":"user is not admin"},status=400)
@@ -107,7 +108,10 @@ class SubUserView(APIView):
                         usr_obj.save()
                         subuser = UserAccess.objects.get(user=usr_obj)
                         for key, value in role_detail.items():
-                            setattr(subuser, key, value)
+                            if key == "branches":
+                                subuser.branches.set(value)
+                            else:
+                                setattr(subuser, key, value)
                         subuser.save()
                         return Response(status=201)
                 except user.DoesNotExist:
@@ -119,7 +123,10 @@ class SubUserView(APIView):
                         usr_obj.save()
                         subuser = UserAccess.objects.get(user=usr_obj)
                         for key,value in role_detail.items():
-                            setattr(subuser,key,value)
+                            if key == "branches":
+                                subuser.branches.set(value)
+                            else:
+                                setattr(subuser,key,value)
                         subuser.save()
                         return Response(status=201)
         return Response({"message":"user is not admin"},status=400)

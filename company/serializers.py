@@ -22,6 +22,12 @@ class CompanySerializer(serializers.ModelSerializer):
         model = Company
         exclude =  ['invoice_sequence','is_copied_coa','is_new_company','company_edit_id','report_basis']
 
+    def __init__(self, *args, **kwargs):
+        # Extract and remove the custom argument from kwargs
+        self.user = kwargs.pop('user', None)
+        # Call the parent's __init__ method with the remaining kwargs
+        super(CompanySerializer, self).__init__(*args, **kwargs)
+
     def to_representation(self,instance):
         ret = super().to_representation(instance)
         obj = instance.subscribe_companies.all()[0]
@@ -31,7 +37,12 @@ class CompanySerializer(serializers.ModelSerializer):
         ret['end_date'] = obj.end_date
         ret['branches'] = []
         user = instance.user
-        if user:
+        if self.user:
+            access = self.user.user_access.all()[0]
+            if access:
+                branches = access.branches.order_by('created_date')
+                ret['branches'] = BranchSerializer(branches, many=True).data
+        elif user:
             access = user.user_access.all()[0]
             if access:
                 branches = access.branches.order_by('created_date')

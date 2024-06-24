@@ -311,7 +311,7 @@ def AllCompanyNameDetails(request):
 
     company = Company.objects.filter(Q(user=request.user) |Q(user=request.user.sub_users.all()[0])).order_by('-created_date')
 
-    serializer = CompanySerializer(company, many=True)
+    serializer = CompanySerializer(company, many=True,user=request.user)
     return Response(serializer.data)
 
 
