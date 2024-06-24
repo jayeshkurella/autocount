@@ -40,7 +40,8 @@ class CustomPermission(BasePermission):
                         if comp.user == user:
                             if request.path.startswith('/company/') or request.path.startswith('/coa/'):
                                 return True
-
+                            if branch_id:
+                                return user.user_access.all()[0].branches.filter(branch_id=branch_id)
                             else:
                                 return False
 
@@ -68,11 +69,11 @@ class CustomPermission(BasePermission):
                         return True
                 print(company_id)
                 try:
-                    # comp = Company.objects.get(company_id=company_id)
-                    #
-                    # if comp.user == user:
-                    if branch_id:
-                        return user.user_access.all()[0].branches.filter(branch_id=branch_id).exists()
+                    comp = Company.objects.get(company_id=company_id)
+
+                    if comp.user == user:
+                        if branch_id:
+                            return user.user_access.all()[0].branches.filter(branch_id=branch_id).exists()
                     else:
                         return False
                 except:
