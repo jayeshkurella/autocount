@@ -23,7 +23,7 @@ from salescustomer.models.Tcs_model import TCS
 from purchase.models.Tds_model import TDS
 from salescustomer.models.Employee_model import Employee
 from transaction.models import Charges
-from registration.models import Subscribe
+from registration.models import Subscribe,UserAccess
 from salescustomer.models.Paymentterms_model import PaymentTerms
 from django.db import connections
 import copy
@@ -63,7 +63,7 @@ class companyViewSet(viewsets.ModelViewSet):
 
             if Company.objects.filter(user=request.user,financial_year=financial_year).exists():
                 return Response({"message":"Financial Year Company already Exist"},status=400)
-        print(is_copied_coa,company_id)
+
         data = request.data
         if company_id:
             data._mutable=True
@@ -80,29 +80,29 @@ class companyViewSet(viewsets.ModelViewSet):
                 user_id=request.user
             )
             sub.company_id.add(company)
-            print(company_id)
+
             if company_id:
                 obj = Company.objects.get(company_id=company_id)
                 company.logo_image = obj.logo_image
                 company.save()
-
-            Base_COAS = BaseCOA.objects.all()
-            for basecoa in Base_COAS:
-                COA.objects.create(
-                    account_head=basecoa.account_head,
-                    account_subhead=basecoa.account_subhead,
-                    account_name=basecoa.account_name,
-                    account_type=basecoa.account_type,
-                    isdefault=True,
-                    company_id=company
-                )
-            for each in ["Card", "Cash", "Online"]:
-                PaymentMode.objects.create(
-                    payment_mode=each,
-                    company_id=company
-                )
+                print("Company Created")
+            # Base_COAS = BaseCOA.objects.all()
+            # for basecoa in Base_COAS:
+            #     COA.objects.create(
+            #         account_head=basecoa.account_head,
+            #         account_subhead=basecoa.account_subhead,
+            #         account_name=basecoa.account_name,
+            #         account_type=basecoa.account_type,
+            #         isdefault=True,
+            #         company_id=company
+            #     )
+            # for each in ["Card", "Cash", "Online"]:
+            #     PaymentMode.objects.create(
+            #         payment_mode=each,
+            #         company_id=company
+            #     )
             if company_id:  # No need for comparison with True
-                rows = COA.objects.filter(company_id=company_id,isdefault=False)
+                rows = COA.objects.filter(company_id=company_id)
                 items = Item.objects.filter(company_id=company_id)
                 customers = SalesCustomer.objects.filter(company_id=company_id)
                 vendors = Vendor.objects.filter(company_id=company_id)
@@ -111,16 +111,50 @@ class companyViewSet(viewsets.ModelViewSet):
                 tcs = TCS.objects.filter(company_id=company_id)
                 charges = Charges.objects.filter(company_id=company_id)
                 employees = Employee.objects.filter(company_id=company_id)
+                modes = PaymentMode.objects.filter(company_id=company_id)
+                branches = Branch.objects.filter(company_id=company_id)
+                users = request.user.sub_users.all()
 
+                b_dict = {}
+                for branch in branches.order_by('created_date'):
+                    print(branch)
+                    new_branch = Branch.objects.create(
+                        company_name=company.company_name,
+                        company_id=company,
+                        branch_name=branch.branch_name,
+                        address=branch.address,
+                        city=branch.city,
+                        email=branch.email,
+                        phone=branch.phone,
+                        pincode=branch.pincode,
+                        primary_contact=branch.primary_contact,
+                        state=branch.state,
+                        website=branch.website,
+                        gstin=branch.gstin
+                    )
+                    b_dict[branch] = new_branch
+                print("Branch Created")
+                for usr in users:
+                    access = UserAccess.objects.get(user=usr)
+                    temp = []
+                    bchs = access.branches.all()
+
+                    for branch in bchs:
+                        new_branch = b_dict[branch]
+                        temp.append(new_branch)
+
+                    access.branches.add(*temp)
+                print("Users Updated Branches")
                 for row in rows:
                     COA.objects.create(
                         account_head=row.account_head,
                         account_subhead=row.account_subhead,
                         account_name=row.account_name,
                         account_type=row.account_type,
-                        isdefault=False,
+                        isdefault=row.isdefault,
                         company_id=company
                     )
+                print("Coa Created")
                 for item in items:
                     purchase_account = COA.objects.get(coa_id=item.purchase_account)
                     sales_account = COA.objects.get(coa_id=item.sales_account)
@@ -129,10 +163,12 @@ class companyViewSet(viewsets.ModelViewSet):
                         inventory = COA.objects.get(coa_id=item.inventory_account)
                         coa_inventory,_ = COA.objects.get_or_create(
                             company_id=company,
+                            # branch_id
                             account_type=inventory.account_type,
                             account_head=inventory.account_head,
                             account_subhead=inventory.account_subhead,
                             account_name=inventory.account_name,
+                            isdefault=False
                         )
                     id = copy.deepcopy(item.item_id)
                     coa_purchase,_ = COA.objects.get_or_create(
@@ -141,6 +177,7 @@ class companyViewSet(viewsets.ModelViewSet):
                         account_head=purchase_account.account_head,
                         account_subhead=purchase_account.account_subhead,
                         account_name=purchase_account.account_name,
+                        isdefault=False
                     )
                     coa_sales,_ = COA.objects.get_or_create(
                         company_id=company,
@@ -148,61 +185,74 @@ class companyViewSet(viewsets.ModelViewSet):
                         account_head=sales_account.account_head,
                         account_subhead=sales_account.account_subhead,
                         account_name=sales_account.account_name,
+                        isdefault=False
                     )
                     item.purchase_account = coa_purchase.coa_id
                     item.sales_account = coa_sales.coa_id
                     item.inventory_account = coa_inventory.coa_id if coa_inventory else None
                     item.item_id = None
                     item.company_id = company
+                    item.branch_id = b_dict[item.branch_id]
                     item.save()
                     if item.track_inventory:
                         stocks = Stock.objects.filter(item_id=id)
                         for stock in stocks:
                             stock.st_id = None
                             stock.company_id = company
+                            stock.branch_id = item.branch_id
                             stock.item_id = item.item_id
                             stock.save()
-
+                print("Items Created")
                 for customer in customers:
                     customer.customer_id = None
                     customer.company_id = company
+                    customer.branch_id = b_dict.get(customer.branch_id,None)
                     customer.save()
+                print("Customer Created")
                 for vendor in vendors:
                     vendor.vendor_id = None
                     vendor.company_id = company
+                    vendor.branch_id = b_dict.get(vendor.branch_id,None)
                     vendor.save()
+                print("Vendors Created")
                 for term in terms:
                     term.payment_id = None
                     term.company_id = company
+                    term.branch_id = b_dict.get(term.branch_id,None)
                     term.save()
+                print("Terms Created")
                 for td in tds:
                     td.tds_id = None
                     td.company_id = company
+                    td.branch_id = b_dict.get(td.branch_id,None)
                     td.save()
+                print("Tds Created")
+                for md in modes:
+                    md.payment_id = None
+                    md.company_id = company
+                    md.branch_id = b_dict.get(md.branch_id,None)
+                    md.save()
+                print("Payment Mode Created")
                 for tc in tcs:
                     tc.tcs_id = None
                     tc.company_id = company
+                    tc.branch_id = b_dict.get(tc.branch_id,None)
                     tc.save()
+                print("Tcs Created")
                 for charge in charges:
                     charge.chg_id = None
                     charge.company_id = company
+                    charge.branch_id = b_dict.get(charge.branch_id,None)
                     charge.save()
+                print("Charges Created")
                 for employee in employees:
                     employee.emp_id = None
                     employee.company_id = company
+                    employee.branch_id =b_dict.get(employee.branch_id,None)
                     employee.save()
-                try:
+                print("Employee Created")
 
-                    with connections['ocr'].cursor() as cursor:
-
-                        new_company_id = company.company_id
-                        cursor.execute(
-                            f"INSERT INTO classifier_headersparams (name,user_id,company_id,form_params,params,img_ext_id) (SELECT t.name,t.user_id,'{new_company_id}',t.form_params,t.params,t.img_ext_id FROM classifier_headersparams t WHERE  t. company_id='{company_id}')")
-                        print("Inserted")
-                except Exception as e:
-                    print(e)
-
-                coas_balance = AccountBalance.objects.filter(company_id=company_id)
+                coas_balance = AccountBalance.objects.filter(company_id=company_id,isdefault=False)
                 for each in coas_balance:
                     coa_id = each.coa_id
                     account_n = each.account_name
@@ -221,11 +271,13 @@ class companyViewSet(viewsets.ModelViewSet):
                         debit = abs(account_balance)
                     try:
                         if debit > 0 or credit > 0:
+                            print(account_n,account_t,account_s,account_h)
                             obj = COA.objects.get(
                                 account_name=account_n,
                                 account_head=account_h,
                                 account_subhead=account_s,
                                 account_type=account_t,
+                                isdefault=False,
                                 company_id=company)
                             obj.OpenBalance = account_balance
                             obj.save()
@@ -269,10 +321,12 @@ class companyViewSet(viewsets.ModelViewSet):
                                 mt.from_acc_subhead = obj.account_subhead
                                 mt.from_acc_name = obj.account_name
                             mt.save()
+
                     except Exception as e:
+                        raise Exception("Test")
                         print(e)
-
-
+                print("Opening balance Transfered")
+            # raise Exception("Test")
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)
@@ -281,12 +335,14 @@ class companyViewSet(viewsets.ModelViewSet):
 #endregion Commenting by Sk comapny creation default COA
 
 #this Section Code is Class return all the company data
-class companyList(generics.ListAPIView):
+class companyList(APIView):
   # Add order_by here
-    serializer_class = CompanySerializer
-    authentication_classes=[TokenAuthentication]
-    
 
+    authentication_classes=[TokenAuthentication]
+    def get(self,request):
+        serializer = CompanySerializer(self.get_queryset(),many=True,user=request.user)
+        print(serializer.data)
+        return Response(serializer.data,status=200)
     def get_queryset(self):
         return Company.objects.filter(user=self.request.user).order_by('-created_date')
     

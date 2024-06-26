@@ -1287,15 +1287,21 @@ from .models import AccountReport
 class ProfitLossReportView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self, request, from_date, to_date, comp_id,branch_id):
+    def get(self, request, from_date, to_date, comp_id,branch_id=None):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
-        objs = AccountReport.objects.filter(
-            account_type__in=['Expenses', 'Income'],
-            branch_id=branch_id,
-            company_id=comp_id, trans_date__range=(from_date, to_date))
+        if branch_id:
+            objs = AccountReport.objects.filter(
+                account_type__in=['Expenses', 'Income'],
+                branch_id=branch_id,
+                company_id=comp_id, trans_date__range=(from_date, to_date))
 
+        else:
+            objs = AccountReport.objects.filter(
+                account_type__in=['Expenses', 'Income'],
+
+                company_id=comp_id, trans_date__range=(from_date, to_date))
         objects = objs.values('account', 'account_head', 'account_subhead', 'account_type', 'account_name').annotate(
             total=Sum('total'))
         ttl = objs.values('account_type').annotate(type_total=Sum('total')).exclude(total=0)
@@ -1317,15 +1323,21 @@ class ProfitLossReportView(APIView):
 class BalanceSheetReportView(APIView):
     authentication_classes = [TokenAuthentication]
 
-    def get(self, request, from_date, to_date, comp_id,branch_id):
+    def get(self, request, from_date, to_date, comp_id,branch_id=None):
         start = time.time()
         from_date = datetime.datetime.strptime(from_date, '%Y-%m-%d').date()
         to_date = datetime.datetime.strptime(to_date, '%Y-%m-%d').date()
+        if branch_id:
+            objs = AccountReport.objects.filter(
+                account_type__in=['Liabilities', 'Assets'],
+                branch_id=branch_id,
+                company_id=comp_id, trans_date__range=(from_date, to_date))
+        else:
 
-        objs = AccountReport.objects.filter(
-            account_type__in=['Liabilities', 'Assets'],
-            branch_id=branch_id,
-            company_id=comp_id, trans_date__range=(from_date, to_date))
+            objs = AccountReport.objects.filter(
+                account_type__in=['Liabilities', 'Assets'],
+
+                company_id=comp_id, trans_date__range=(from_date, to_date))
 
         objects = objs.values('account', 'account_head', 'account_subhead', 'account_type', 'account_name').annotate(
             total=Sum('total')).exclude(
@@ -1348,7 +1360,7 @@ class BalanceSheetReportView(APIView):
                     dt[account_head][account_subhead].append(account_name)
                 else:
                     dt[account_head][account_subhead] = [account_name]
-        print(dt)
+        print(dt,"**********")
         ttl = objs.values('account_type').annotate(type_total=Sum('total'))
 
         if not ttl:
@@ -1361,10 +1373,16 @@ class BalanceSheetReportView(APIView):
 
             result[each['account_type']] = each['type_total']
             # p&L
-        objs = AccountReport.objects.filter(
-            account_type__in=['Expenses', 'Income'],
-            branch_id=branch_id,
-            company_id=comp_id, trans_date__range=(from_date, to_date))
+        if branch_id:
+            objs = AccountReport.objects.filter(
+                account_type__in=['Expenses', 'Income'],
+                branch_id=branch_id,
+                company_id=comp_id, trans_date__range=(from_date, to_date))
+        else:
+            objs = AccountReport.objects.filter(
+                account_type__in=['Expenses', 'Income'],
+
+                company_id=comp_id, trans_date__range=(from_date, to_date))
         ttl = objs.values('account_type').annotate(type_total=Sum('total'))
         res = {}
 

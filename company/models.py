@@ -121,7 +121,7 @@ def update_company_name(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=Company)
 def create_main_branch(sender, instance, created, **kwargs):
-    if created:
+    if created and instance.is_new_company == True:
         branch = Branch.objects.create(
             company_name=instance.company_name,
             company_id=instance,

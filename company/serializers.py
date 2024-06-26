@@ -40,7 +40,9 @@ class CompanySerializer(serializers.ModelSerializer):
         if self.user:
             access = self.user.user_access.all()[0]
             if access:
-                branches = access.branches.order_by('created_date')
+                branches = access.branches.filter(company_id=instance.company_id)
+                print([each.branch_id for each in branches])
+                branches = branches.order_by('created_date')
                 ret['branches'] = BranchSerializer(branches, many=True).data
         elif user:
             access = user.user_access.all()[0]
