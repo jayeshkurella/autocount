@@ -1,0 +1,64 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      - DB_NAME=AutoDBLocal
+      - DB_USER=your_db_user
+      - DB_PASSWORD=blessedt123
+      - POSTGRES_PASSWORD=blessedt123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+  pgbouncer:
+    image: edoburu/pgbouncer
+    expose:
+      - 6432
+    restart: always
+    volumes:
+      - ./pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
+      - ./userlist.txt:/etc/pgbouncer/userlist.txt
+    environment:
+      - DB_HOST=blesseddbnew.chmxi54sbih1.ap-south-1.rds.amazonaws.com
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=blessedt123
+      - DB_NAME=AutoDBLocal
+    depends_on:
+      - postgres
+  web:
+    build:
+       context: .
+       dockerfile: Dockerfile
+    platform: linux/amd64
+    restart: always
+    image: 484965972490.dkr.ecr.ap-south-1.amazonaws.com/autocount/auto-api:v94
+    environment:
+      - DEBUG=False
+      - DJANGO_SETTINGS_MODULE=autocount.settings
+      - DB_NAME=AutoDBLocal
+      - DB_USER=postgres
+      - DB_PASSWORD=blessedt123
+      - DB_HOST=pgbouncer
+      - DB_PORT=6432
+      - PORT=8000
+      - POSTGRES_PASSWORD=blessedt123
+      - AWS_ACCESS_KEY=AKIAXB2RZPIFHH3GUA2Z
+      - AWS_SECRET_ACCESS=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
+      - RAZORPAY_PUBLIC_KEY=rzp_live_pw3FZK9Yn9fAog
+      - RAZORPAY_SECRET_KEY=SQjeIYHXmvLd29ZHGcmYFA39
+      - AES_KEY=U2FsdGVkX1+n93hCzK1HSIu8H9E+9dUjX1sO8M8J5rw=
+      - AES_IV=U2FsdGVkX1+uA2Y3RdJGkA==
+      - SMTP_SERVER=email-smtp.us-east-1.amazonaws.com
+      - SMTP_USERNAME=AKIAXB2RZPIFN7WO5HVD
+      - SMTP_PASSWORD=BMRNf0gYet4n9HdBu8A1eDF+wqrTv9d3fFwHmqlE60Bn
+      - SMTP_EMAIL=support@auto-counts.com
+      - FRONTEND_URL=http://test.auto-counts.com.s3-website.ap-south-1.amazonaws.com
+      - SCHEMA=http
+      - HOST=13.202.196.186:8001
+    depends_on:
+      - pgbouncer
+    ports:
+      - "0.0.0.0:8000:8000"
+volumes:
+  postgres_data:
